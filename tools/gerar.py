@@ -214,10 +214,13 @@ def gerar(fonte: Path, saida: Path) -> dict:
         })
 
     cursos.sort(key=lambda c: (c['ordem'], c['area'], c['titulo']))
+    ini = saida / 'index.html'
+    ini.write_text(ini.read_text(encoding='utf-8').replace('__GOOGLE_CLIENT_ID__', cfg.get('google_client_id', '')), encoding='utf-8')
+
     # Catálogo privado: só o servidor (Worker) o lê; o browser recebe apenas as UC do formando.
     privado = saida / '_privado'
     privado.mkdir()
-    catalogo = {'formador': cfg['formador'], 'fichas_url': cfg['fichas_url'], 'areas': cfg.get('areas', {}), 'gestao': cfg.get('gestao', []),
+    catalogo = {'formador': cfg['formador'], 'fichas_url': cfg['fichas_url'], 'areas': cfg.get('areas', {}), 'gestao': cfg.get('gestao', []), 'google_client_id': cfg.get('google_client_id', ''),
                 'cursos': [{k: v for k, v in c.items() if k != 'pasta'} for c in cursos]}
     (privado / 'catalogo.json').write_text(json.dumps(catalogo, ensure_ascii=False), encoding='utf-8')
     return {'cursos': cursos}

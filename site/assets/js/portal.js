@@ -65,7 +65,48 @@
     $('#contagem').textContent = plural(vis, 'formação', 'formações');
   }
 
+  async function concluirEntrada(r) {
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.ok) { mostrarEntrada(d.erro || 'Não foi possível entrar.'); return; }
+    const dados = await carregarSessao();
+    if (!dados.ok) { mostrarEntrada(dados.erro || 'Não foi possível entrar.'); return; }
+    CAT = dados;
+    abrirTurma();
+  }
+
+  let googlePronto = false;
+  function botaoGoogle() {
+    const el = $('#google-entrar');
+    const cliente = el?.dataset.cliente;
+    if (googlePronto || !cliente || cliente.startsWith('__')) return;
+    googlePronto = true;
+    const iniciar = () => {
+      google.accounts.id.initialize({
+        client_id: cliente,
+        auto_select: false,
+        callback: async ({ credential }) => {
+          try {
+            const r = await fetch('/api/google', {
+              method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ credential }),
+            });
+            await concluirEntrada(r);
+          } catch { mostrarEntrada('Sem ligação ao servidor. Tente outra vez.'); }
+        },
+      });
+      google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'pt-PT' });
+      $('#formador-google').hidden = false;
+    };
+    if (window.google?.accounts?.id) { iniciar(); return; }
+    const sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client';
+    sc.async = true;
+    sc.onload = iniciar;
+    document.head.appendChild(sc);
+  }
+
   function mostrarEntrada(erro) {
+    botaoGoogle();
     $('#entrada').hidden = false;
     $('#cab-turma').hidden = true;
     $('#formacoes').hidden = true;
@@ -85,12 +126,7 @@
           method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ email: $('#email').value, senha: $('#senha').value }),
         });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || !d.ok) { mostrarEntrada(d.erro || 'Não foi possível entrar.'); return; }
-        const dados = await carregarSessao();
-        if (!dados.ok) { mostrarEntrada(dados.erro || 'Não foi possível entrar.'); return; }
-        CAT = dados;
-        abrirTurma();
+        await concluirEntrada(r);
       } catch {
         mostrarEntrada('Sem ligação ao servidor. Tente outra vez.');
       } finally { btn.disabled = false; }

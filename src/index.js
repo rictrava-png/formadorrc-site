@@ -85,6 +85,36 @@ async function revalidar(env, s) {
   }
 }
 
+/* ------------------------------------------------------------ Google (só formador) */
+
+let chavesGoogle = null; // { exp, keys }
+
+async function certificadosGoogle() {
+  if (chavesGoogle && chavesGoogle.exp > Date.now()) return chavesGoogle.keys;
+  const r = await fetch('https://www.googleapis.com/oauth2/v3/certs', { cf: { cacheTtl: 3600 } });
+  const { keys } = await r.json();
+  chavesGoogle = { exp: Date.now() + 3600e3, keys };
+  return keys;
+}
+
+/** Valida o ID token do «Entrar com Google»; devolve o e-mail confirmado ou null. */
+async function validarTokenGoogle(token, clienteId, chaves = null) {
+  const partes = String(token || '').split('.');
+  if (partes.length !== 3 || !clienteId) return null;
+  const [h, p, a] = partes;
+  const cab = JSON.parse(new TextDecoder().decode(deB64url(h)));
+  if (cab.alg !== 'RS256') return null;
+  const jwk = (chaves || (await certificadosGoogle())).find((k) => k.kid === cab.kid);
+  if (!jwk) return null;
+  const chave = await crypto.subtle.importKey('jwk', jwk, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  const ok = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', chave, deB64url(a), enc.encode(`${h}.${p}`));
+  if (!ok) return null;
+  const d = JSON.parse(new TextDecoder().decode(deB64url(p)));
+  const emissorOk = d.iss === 'accounts.google.com' || d.iss === 'https://accounts.google.com';
+  if (!emissorOk || d.aud !== clienteId || !d.exp || d.exp < agora() || d.email_verified !== true) return null;
+  return String(d.email).toLowerCase();
+}
+
 /* ------------------------------------------------------------ catálogo privado */
 
 async function catalogo(env, request) {
@@ -95,6 +125,8 @@ async function catalogo(env, request) {
 const podeVer = (s, idCurso) => s.p === 'Formador' || (s.u || []).includes(idCurso);
 
 /* ------------------------------------------------------------ pedidos */
+
+export { validarTokenGoogle };
 
 export default {
   async fetch(request, env) {
@@ -118,6 +150,23 @@ export default {
       if (!r.ok) {
         await new Promise((res) => setTimeout(res, 800)); // trava tentativas sucessivas
         return json({ ok: false, erro: r.erro || 'E-mail ou senha incorretos.' }, 401);
+      }
+      const { cookie } = await novaSessao(env, r);
+      return json({ ok: true }, 200, { 'set-cookie': cookie });
+    }
+
+    if (caminho === '/api/google' && request.method === 'POST') {
+      let corpo;
+      try { corpo = await request.json(); } catch { return json({ ok: false, erro: 'Pedido inválido.' }, 400); }
+      const cat = await catalogo(env, request);
+      let email = null;
+      try { email = await validarTokenGoogle(corpo.credential, cat.google_client_id); } catch { email = null; }
+      if (!email) return json({ ok: false, erro: 'Não foi possível confirmar a conta Google.' }, 401);
+      let r;
+      try { r = await perguntarSheets(env, { acao: 'verificar', email }); }
+      catch { return json({ ok: false, erro: 'Não foi possível validar o acesso. Tente daqui a pouco.' }, 502); }
+      if (!r.ok || r.perfil !== 'Formador') {
+        return json({ ok: false, erro: 'O acesso com Google é só para o formador. Entre com o e-mail e a senha.' }, 403);
       }
       const { cookie } = await novaSessao(env, r);
       return json({ ok: true }, 200, { 'set-cookie': cookie });

@@ -13,7 +13,7 @@ Não se edita `site/` à mão: volta-se a gerar.
 
 ## Acessos (login)
 
-Os formandos entram com **e-mail e senha**, geridos na Google Sheet «Portal Formação — Acessos»:
+Os formandos entram com **e-mail e senha**; o formador também pode usar «Entrar com Google» (cliente OAuth em `formacoes.json` › `google_client_id`, projeto Google Cloud glass-amplifier-359923, só perfil Formador). Acessos geridos na Google Sheet «Portal Formação — Acessos»:
 
 | Folha | Para quê |
 |---|---|
