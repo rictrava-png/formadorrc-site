@@ -23,7 +23,7 @@ Os formandos entram com **e-mail e senha**, geridos na Google Sheet «Portal For
 
 - O código da Sheet está em `tools/apps-script/Codigo.gs` (implementado como Aplicação Web).
 - O servidor (`src/index.js`) pergunta à Sheet no login e volta a confirmar a cada 10 minutos: desativar um formando ou mudar as UC da turma tem efeito em pouco tempo.
-- Variáveis no Cloudflare (Settings › Variables and Secrets): `GAS_URL` (URL /exec), `GAS_CHAVE` (menu «Mostrar chave do site») e `SESSAO_SEGREDO` (texto aleatório longo).
+- `GAS_URL` (URL /exec) fica em `wrangler.jsonc` › `vars`. No Cloudflare (Settings › Variables and Secrets) só é preciso o secret `GAS_CHAVE` (menu «Mostrar chave do site»); `SESSAO_SEGREDO` é opcional.
 - Os materiais (`/m/…`) só são servidos a quem tem sessão e acesso a essa UC. O catálogo completo fica em `site/_privado/` e nunca é público.
 - Teste local: `.dev.vars` com as três variáveis e `npx wrangler dev`.
 

@@ -9,7 +9,7 @@
  * Variáveis secretas (Cloudflare › Worker › Settings › Variables and Secrets):
  *  GAS_URL         endereço /exec do Apps Script do Sheets de acessos
  *  GAS_CHAVE       chave secreta (a mesma que o Apps Script mostra no menu)
- *  SESSAO_SEGREDO  texto aleatório longo para assinar as sessões
+ *  SESSAO_SEGREDO  (opcional) texto aleatório para assinar as sessões; sem ele usa-se a GAS_CHAVE
  */
 
 const COOKIE = 'formadorrc_sessao';
@@ -30,7 +30,7 @@ const json = (dados, estado = 200, extra = {}) =>
 /* ------------------------------------------------------------ sessão */
 
 async function chaveHmac(env) {
-  return crypto.subtle.importKey('raw', enc.encode(env.SESSAO_SEGREDO), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+  return crypto.subtle.importKey('raw', enc.encode(env.SESSAO_SEGREDO || 'sessao:' + env.GAS_CHAVE), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
 }
 
 async function assinar(env, dados) {
@@ -102,7 +102,7 @@ export default {
     const caminho = url.pathname;
 
     // Configuração em falta: avisa em vez de falhar em silêncio
-    if (caminho.startsWith('/api/') && (!env.GAS_URL || !env.GAS_CHAVE || !env.SESSAO_SEGREDO)) {
+    if (caminho.startsWith('/api/') && (!env.GAS_URL || !env.GAS_CHAVE)) {
       return json({ ok: false, erro: 'O login ainda não está configurado no servidor.' }, 503);
     }
 
