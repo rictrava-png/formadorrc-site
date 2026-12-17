@@ -144,5 +144,55 @@
       "ordem": 16
     }
   },
-  "sal": "073976083ed54d89780abfae7a11fb09"
+  "sal": "073976083ed54d89780abfae7a11fb09",
+  "gestao": [
+    {
+      "titulo": "Formandos e turmas",
+      "descricao": "Acessos, senhas, turmas e UC de cada turma (Google Sheet).",
+      "icone": "users",
+      "url": "https://docs.google.com/spreadsheets/d/1ue-C4aGprtiqfUXI5g7LNd7yLMEsLnpuwj6y1eRdqJo/edit"
+    },
+    {
+      "titulo": "Materiais das formações",
+      "descricao": "Pasta ##_Formação_2026 no Google Drive — origem do site.",
+      "icone": "folder-open",
+      "url": "https://drive.google.com/drive/folders/18XTFiuhYDV5_KQwNibDe-Z_VtQnYXWL4"
+    },
+    {
+      "titulo": "Manuais UFCD",
+      "descricao": "Manuais gerais das UC no Google Drive.",
+      "icone": "book-open",
+      "url": "https://drive.google.com/drive/folders/1UASuu6hwsGL6l7YsYDXoeaG8Ub3LJ4dR"
+    },
+    {
+      "titulo": "Site e domínio",
+      "descricao": "Cloudflare — publicação, domínio formadorrc.pt e variáveis.",
+      "icone": "cloud",
+      "url": "https://dash.cloudflare.com/5ac07b0d13fd8aad5c83b56f8bb0a94e/workers/services/view/ricardocarvalho-formacao/production"
+    },
+    {
+      "titulo": "Visitas e erros",
+      "descricao": "Cloudflare — métricas e registos do site.",
+      "icone": "chart-line",
+      "url": "https://dash.cloudflare.com/5ac07b0d13fd8aad5c83b56f8bb0a94e/workers/services/view/ricardocarvalho-formacao/production/metrics"
+    },
+    {
+      "titulo": "Código do site",
+      "descricao": "Repositório formadorrc-site no GitHub (atualiza o site sozinho).",
+      "icone": "code-xml",
+      "url": "https://github.com/rictrava-png/formadorrc-site"
+    },
+    {
+      "titulo": "Script de acessos",
+      "descricao": "Apps Script que liga a Sheet ao login do site.",
+      "icone": "file-code",
+      "url": "https://script.google.com/home/projects/1X0hGZIkHLwDMb4pFuayqa-s10d2EQ8ko8oQUnAVRWZRCzqltD-0T3jKB/edit"
+    },
+    {
+      "titulo": "Fichas online",
+      "descricao": "App das fichas (Apps Script) usada nas sessões.",
+      "icone": "clipboard-check",
+      "url": "https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec"
+    }
+  ]
 }

@@ -165,6 +165,7 @@ export default {
         utilizador: { nome: s.n, email: s.e, perfil: s.p },
         turma: { nome: s.p === 'Formador' ? 'Todas as formações' : 'A minha formação', formador: s.p === 'Formador' },
         cursos,
+        ...(s.p === 'Formador' ? { gestao: cat.gestao || [] } : {}),
       }, 200, extra);
     }
 

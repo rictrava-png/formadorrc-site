@@ -217,7 +217,7 @@ def gerar(fonte: Path, saida: Path) -> dict:
     # Catálogo privado: só o servidor (Worker) o lê; o browser recebe apenas as UC do formando.
     privado = saida / '_privado'
     privado.mkdir()
-    catalogo = {'formador': cfg['formador'], 'fichas_url': cfg['fichas_url'], 'areas': cfg.get('areas', {}),
+    catalogo = {'formador': cfg['formador'], 'fichas_url': cfg['fichas_url'], 'areas': cfg.get('areas', {}), 'gestao': cfg.get('gestao', []),
                 'cursos': [{k: v for k, v in c.items() if k != 'pasta'} for c in cursos]}
     (privado / 'catalogo.json').write_text(json.dumps(catalogo, ensure_ascii=False), encoding='utf-8')
     return {'cursos': cursos}

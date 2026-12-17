@@ -110,8 +110,21 @@
     $('#turma-etiqueta').textContent = CAT.turma.formador ? 'Área do formador' : 'Bem-vindo(a)';
     $('#turma-nome').textContent = CAT.turma.formador ? CAT.turma.nome : (CAT.utilizador?.nome || 'A minha formação');
     paginaInicio();
+    paginaGestao();
     comum();
     window.lucide?.createIcons();
+  }
+
+  function paginaGestao() {
+    const lista = CAT.gestao || [];
+    $('#gestao').hidden = !lista.length;
+    $('#gestao-lista').innerHTML = lista.map((g) => `
+      <a class="gestao__item" href="${esc(g.url)}" target="_blank" rel="noopener">
+        <span class="gestao__icone"><i data-lucide="${esc(g.icone || 'external-link')}"></i></span>
+        <span class="gestao__texto"><strong>${esc(g.titulo)}</strong><small>${esc(g.descricao || '')}</small></span>
+        <i data-lucide="arrow-up-right" class="gestao__seta"></i>
+      </a>`).join('');
+    if (lista.length && location.hash === '#gestao') requestAnimationFrame(() => $('#gestao').scrollIntoView());
   }
 
   function paginaInicio() {
@@ -232,6 +245,8 @@
         location.href = '/';
       };
     }
+    const navG = $('#nav-gestao');
+    if (navG) navG.hidden = !(CAT && CAT.gestao && CAT.gestao.length);
     const nav = $('#nav-turma');
     if (nav) nav.hidden = !comTurma || document.body.dataset.pagina === 'inicio';
   }
