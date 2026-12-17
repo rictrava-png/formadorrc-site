@@ -1,0 +1,181 @@
+/**
+ * formadorrc.pt — servidor de login.
+ *
+ * Os ficheiros do site são estáticos (pasta «site»). Este Worker:
+ *  - valida o login (e-mail + senha) no Sheets «Portal Formação — Acessos», através do Apps Script;
+ *  - guarda a sessão num cookie assinado (HMAC);
+ *  - só entrega os materiais (/m/<hash>/…) das UC a que o formando tem direito.
+ *
+ * Variáveis secretas (Cloudflare › Worker › Settings › Variables and Secrets):
+ *  GAS_URL         endereço /exec do Apps Script do Sheets de acessos
+ *  GAS_CHAVE       chave secreta (a mesma que o Apps Script mostra no menu)
+ *  SESSAO_SEGREDO  texto aleatório longo para assinar as sessões
+ */
+
+const COOKIE = 'formadorrc_sessao';
+const DURACAO_SESSAO = 30 * 24 * 3600;   // 30 dias
+const REVALIDAR_APOS = 10 * 60;           // confirma no Sheets de 10 em 10 minutos
+
+const enc = new TextEncoder();
+const b64url = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const deB64url = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const agora = () => Math.floor(Date.now() / 1000);
+
+const json = (dados, estado = 200, extra = {}) =>
+  new Response(JSON.stringify(dados), {
+    status: estado,
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...extra },
+  });
+
+/* ------------------------------------------------------------ sessão */
+
+async function chaveHmac(env) {
+  return crypto.subtle.importKey('raw', enc.encode(env.SESSAO_SEGREDO), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign', 'verify']);
+}
+
+async function assinar(env, dados) {
+  const corpo = b64url(enc.encode(JSON.stringify(dados)));
+  const assinatura = await crypto.subtle.sign('HMAC', await chaveHmac(env), enc.encode(corpo));
+  return `${corpo}.${b64url(assinatura)}`;
+}
+
+async function lerSessao(env, request) {
+  const cookie = request.headers.get('cookie') || '';
+  const m = cookie.match(new RegExp(`(?:^|;\\s*)${COOKIE}=([^;]+)`));
+  if (!m) return null;
+  const [corpo, assinatura] = m[1].split('.');
+  if (!corpo || !assinatura) return null;
+  const valida = await crypto.subtle.verify('HMAC', await chaveHmac(env), deB64url(assinatura), enc.encode(corpo));
+  if (!valida) return null;
+  const s = JSON.parse(new TextDecoder().decode(deB64url(corpo)));
+  if (!s.exp || s.exp < agora()) return null;
+  return s;
+}
+
+const cabecalhoCookie = (valor, maxAge) =>
+  `${COOKIE}=${valor}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+
+async function novaSessao(env, u) {
+  const s = { e: u.email, n: u.nome, p: u.perfil, u: u.ucs || [], t: agora(), exp: agora() + DURACAO_SESSAO };
+  return { sessao: s, cookie: cabecalhoCookie(await assinar(env, s), DURACAO_SESSAO) };
+}
+
+/* ------------------------------------------------------------ Apps Script */
+
+async function perguntarSheets(env, dados) {
+  const r = await fetch(env.GAS_URL, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...dados, chave: env.GAS_CHAVE }),
+    redirect: 'follow',
+  });
+  if (!r.ok) throw new Error(`Apps Script respondeu ${r.status}`);
+  return r.json();
+}
+
+/** Confirma no Sheets se a sessão continua válida (ativo, turma, UC); devolve sessão atualizada ou null. */
+async function revalidar(env, s) {
+  if (agora() - s.t < REVALIDAR_APOS) return { sessao: s, cookie: null };
+  try {
+    const r = await perguntarSheets(env, { acao: 'verificar', email: s.e });
+    if (!r.ok) return null;
+    return novaSessao(env, r);
+  } catch {
+    return { sessao: s, cookie: null }; // Sheets indisponível: mantém a sessão atual
+  }
+}
+
+/* ------------------------------------------------------------ catálogo privado */
+
+async function catalogo(env, request) {
+  const r = await env.ASSETS.fetch(new Request(new URL('/_privado/catalogo.json', request.url)));
+  return r.json();
+}
+
+const podeVer = (s, idCurso) => s.p === 'Formador' || (s.u || []).includes(idCurso);
+
+/* ------------------------------------------------------------ pedidos */
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const caminho = url.pathname;
+
+    // Configuração em falta: avisa em vez de falhar em silêncio
+    if (caminho.startsWith('/api/') && (!env.GAS_URL || !env.GAS_CHAVE || !env.SESSAO_SEGREDO)) {
+      return json({ ok: false, erro: 'O login ainda não está configurado no servidor.' }, 503);
+    }
+
+    if (caminho === '/api/login' && request.method === 'POST') {
+      let corpo;
+      try { corpo = await request.json(); } catch { return json({ ok: false, erro: 'Pedido inválido.' }, 400); }
+      const email = String(corpo.email || '').trim().toLowerCase();
+      const senha = String(corpo.senha || '');
+      if (!email || !senha) return json({ ok: false, erro: 'Indique o e-mail e a senha.' }, 400);
+      let r;
+      try { r = await perguntarSheets(env, { acao: 'login', email, senha }); }
+      catch { return json({ ok: false, erro: 'Não foi possível validar o acesso. Tente daqui a pouco.' }, 502); }
+      if (!r.ok) {
+        await new Promise((res) => setTimeout(res, 800)); // trava tentativas sucessivas
+        return json({ ok: false, erro: r.erro || 'E-mail ou senha incorretos.' }, 401);
+      }
+      const { cookie } = await novaSessao(env, r);
+      return json({ ok: true }, 200, { 'set-cookie': cookie });
+    }
+
+    if (caminho === '/api/sair') {
+      return json({ ok: true }, 200, { 'set-cookie': cabecalhoCookie('', 0) });
+    }
+
+    if (caminho === '/api/formacoes') {
+      // Lista para o menu do Sheets («Atualizar lista de formações»)
+      if (request.headers.get('x-chave') !== env.GAS_CHAVE && url.searchParams.get('chave') !== env.GAS_CHAVE) {
+        return json({ ok: false }, 403);
+      }
+      const cat = await catalogo(env, request);
+      return json({ ok: true, formacoes: cat.cursos.map((c) => ({ id: c.id, etiqueta: c.codigo ? `${c.codigo} · ${c.titulo}` : c.titulo })) });
+    }
+
+    // A partir daqui é preciso sessão
+    const precisaSessao = caminho === '/api/eu' || caminho.startsWith('/m/') || caminho.startsWith('/_privado/');
+    if (!precisaSessao) return env.ASSETS.fetch(request);
+
+    if (caminho.startsWith('/_privado/')) return new Response('Não encontrado', { status: 404 });
+
+    const lida = await lerSessao(env, request);
+    if (!lida) {
+      return caminho === '/api/eu' ? json({ ok: false }, 401) : Response.redirect(new URL('/', url), 302);
+    }
+    const atual = await revalidar(env, lida);
+    if (!atual) {
+      const sair = { 'set-cookie': cabecalhoCookie('', 0) };
+      return caminho === '/api/eu'
+        ? json({ ok: false, erro: 'O seu acesso foi desativado.' }, 401, sair)
+        : new Response(null, { status: 302, headers: { location: '/', ...sair } });
+    }
+    const s = atual.sessao;
+    const extra = atual.cookie ? { 'set-cookie': atual.cookie } : {};
+    const cat = await catalogo(env, request);
+
+    if (caminho === '/api/eu') {
+      const cursos = cat.cursos.filter((c) => podeVer(s, c.id));
+      return json({
+        ok: true,
+        formador: cat.formador, fichas_url: cat.fichas_url, areas: cat.areas,
+        utilizador: { nome: s.n, email: s.e, perfil: s.p },
+        turma: { nome: s.p === 'Formador' ? 'Todas as formações' : 'A minha formação', formador: s.p === 'Formador' },
+        cursos,
+      }, 200, extra);
+    }
+
+    // Materiais: /m/<hash>/… só para quem tem direito à UC desse hash
+    const hash = caminho.split('/')[2];
+    const curso = cat.cursos.find((c) => c.base === `m/${hash}`);
+    if (!curso || !podeVer(s, curso.id)) return new Response('Sem acesso a este material.', { status: 403 });
+    const resposta = await env.ASSETS.fetch(request);
+    const r = new Response(resposta.body, resposta);
+    r.headers.set('cache-control', 'private, max-age=3600');
+    if (extra['set-cookie']) r.headers.append('set-cookie', extra['set-cookie']);
+    return r;
+  },
+};

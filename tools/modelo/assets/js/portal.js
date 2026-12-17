@@ -9,22 +9,10 @@
   const raiz = (p) => (p && !p.startsWith('/') ? '/' + p : p);
 
   let CAT;
-  const CHAVE = 'formadorrc.codigo';
-  const normalizar = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-  const guardado = {
-    ler() { try { return localStorage.getItem(CHAVE) || ''; } catch { return ''; } },
-    gravar(v) { try { localStorage.setItem(CHAVE, v); } catch { /* sem armazenamento */ } },
-    apagar() { try { localStorage.removeItem(CHAVE); } catch { /* sem armazenamento */ } },
-  };
-  async function hashCodigo(codigo) {
-    const dados = new TextEncoder().encode(normalizar(codigo));
-    const buf = await crypto.subtle.digest('SHA-256', dados);
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
-  }
-  async function carregarTurma(codigo) {
-    if (normalizar(codigo).length < 6) return null;
-    const r = await fetch(`/t/${await hashCodigo(codigo)}.json`, { cache: 'no-cache' });
-    if (!r.ok) return null;
+  async function carregarSessao() {
+    const r = await fetch('/api/eu', { cache: 'no-store', credentials: 'same-origin' });
+    if (r.status === 401) { const d = await r.json().catch(() => ({})); return { erro: d.erro || '' }; }
+    if (!r.ok) throw new Error(r.status);
     return r.json();
   }
   const area = (nome) => (CAT.areas && CAT.areas[nome]) || { cor: '#0B3B4F', icone: 'book-open' };
@@ -77,21 +65,30 @@
     $('#entrada').hidden = false;
     $('#cab-turma').hidden = true;
     $('#formacoes').hidden = true;
-    const e = $('#erro-codigo');
+    const e = $('#erro-login');
     e.hidden = !erro;
     if (erro) e.textContent = erro;
-    $('#form-codigo').onsubmit = async (ev) => {
+    $('#ver-senha').onclick = () => {
+      const s = $('#senha');
+      s.type = s.type === 'password' ? 'text' : 'password';
+    };
+    $('#form-login').onsubmit = async (ev) => {
       ev.preventDefault();
-      const codigo = $('#codigo').value;
-      const btn = ev.submitter || $('#form-codigo button');
+      const btn = $('#entrar');
       btn.disabled = true;
       try {
-        const dados = await carregarTurma(codigo);
-        if (!dados) { mostrarEntrada('Código inválido. Confirme o código com o formador.'); return; }
-        guardado.gravar(normalizar(codigo));
+        const r = await fetch('/api/login', {
+          method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ email: $('#email').value, senha: $('#senha').value }),
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.ok) { mostrarEntrada(d.erro || 'Não foi possível entrar.'); return; }
+        const dados = await carregarSessao();
+        if (!dados.ok) { mostrarEntrada(dados.erro || 'Não foi possível entrar.'); return; }
         CAT = dados;
-        history.replaceState(null, '', '/');
         abrirTurma();
+      } catch {
+        mostrarEntrada('Sem ligação ao servidor. Tente outra vez.');
       } finally { btn.disabled = false; }
     };
   }
@@ -106,8 +103,8 @@
     $('#entrada').hidden = true;
     $('#cab-turma').hidden = false;
     $('#formacoes').hidden = false;
-    $('#turma-etiqueta').textContent = CAT.turma.formador ? 'Área do formador' : 'A sua turma';
-    $('#turma-nome').textContent = CAT.turma.nome;
+    $('#turma-etiqueta').textContent = CAT.turma.formador ? 'Área do formador' : 'Bem-vindo(a)';
+    $('#turma-nome').textContent = CAT.turma.formador ? CAT.turma.nome : (CAT.utilizador?.nome || 'A minha formação');
     paginaInicio();
     comum();
     window.lucide?.createIcons();
@@ -168,7 +165,7 @@
     const id = new URLSearchParams(location.search).get('id');
     const c = CAT.cursos.find((x) => x.id === id);
     if (!c) { location.replace('/'); return; }
-    if (CAT.cursos.length === 1 && !CAT.turma.formador) $('#trilho-atual').closest('.trilho').firstElementChild.textContent = CAT.turma.nome;
+    if (CAT.cursos.length === 1 && !CAT.turma.formador) $('#trilho-atual').closest('.trilho').firstElementChild.textContent = 'A minha formação';
     const a = area(c.area);
     document.title = `${c.codigo ? c.codigo + ' · ' : ''}${c.titulo} · ${CAT.formador.nome}`;
     document.documentElement.style.setProperty('--area', a.cor);
@@ -225,7 +222,11 @@
     const sair = $('#sair');
     if (sair) {
       sair.hidden = !comTurma;
-      sair.onclick = () => { guardado.apagar(); try { sessionStorage.clear(); } catch { /* */ } location.href = '/'; };
+      sair.onclick = async () => {
+        try { await fetch('/api/sair', { method: 'POST', credentials: 'same-origin' }); } catch { /* */ }
+        try { sessionStorage.clear(); } catch { /* */ }
+        location.href = '/';
+      };
     }
     const nav = $('#nav-turma');
     if (nav) nav.hidden = !comTurma || document.body.dataset.pagina === 'inicio';
@@ -233,21 +234,13 @@
 
   async function iniciar() {
     const pagina = document.body.dataset.pagina;
-    const daLigacao = new URLSearchParams(location.search).get('c');
-    const codigo = daLigacao || guardado.ler();
     if (pagina === 'inicio' || pagina === 'curso') {
       let dados = null;
-      try { dados = codigo ? await carregarTurma(codigo) : null; } catch { dados = null; }
-      if (dados) {
-        CAT = dados;
-        guardado.gravar(normalizar(codigo));
-        if (daLigacao && pagina === 'inicio') history.replaceState(null, '', '/');
-      } else if (codigo) {
-        guardado.apagar();
-      }
+      try { dados = await carregarSessao(); } catch { dados = { erro: 'Sem ligação ao servidor. Recarregue a página.' }; }
+      if (dados && dados.ok) CAT = dados;
       if (pagina === 'inicio') {
         if (CAT) abrirTurma();
-        else mostrarEntrada(codigo ? 'Este código já não é válido. Peça o código atual ao formador.' : '');
+        else mostrarEntrada(dados && dados.erro);
       }
       if (pagina === 'curso') {
         if (!CAT) { location.replace('/'); return; }

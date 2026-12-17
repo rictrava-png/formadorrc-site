@@ -11,19 +11,21 @@ Não se edita `site/` à mão: volta-se a gerar.
 | `site/` | Resultado publicado pelo Cloudflare |
 | `wrangler.jsonc` | Configuração do Cloudflare (publica `site/`) |
 
-## Turmas e acesso
+## Acessos (login)
 
-O site não mostra nada sem código. Cada turma está em `tools/formacoes.json` › `turmas`:
+Os formandos entram com **e-mail e senha**, geridos na Google Sheet «Portal Formação — Acessos»:
 
-```json
-{ "nome": "UC 0404 · CFGE Fafe 2026", "formacoes": ["UC0404_Organizacao_pessoal_gestao_tempo"] }
-```
+| Folha | Para quê |
+|---|---|
+| Formandos | E-mail, Nome, Senha, Turma, Ativo (Sim/Não), Perfil (Formando/Formador), Último acesso |
+| Turmas | Cada turma e as UC que vê (menus com a lista da folha Formações) |
+| Formações | Lista das formações do site — menu «Portal Formação › Atualizar lista de formações» |
 
-- O código é criado automaticamente na primeira geração (campo `codigo`).
-- Link direto da turma: `https://formadorrc.pt/?c=CÓDIGO`
-- `codigo_formador` dá acesso a todas as formações.
-- Para fechar uma turma: `"ativa": false`.
-- Os materiais ficam em `/m/<hash>/` (endereços não adivinháveis); não há catálogo público.
+- O código da Sheet está em `tools/apps-script/Codigo.gs` (implementado como Aplicação Web).
+- O servidor (`src/index.js`) pergunta à Sheet no login e volta a confirmar a cada 10 minutos: desativar um formando ou mudar as UC da turma tem efeito em pouco tempo.
+- Variáveis no Cloudflare (Settings › Variables and Secrets): `GAS_URL` (URL /exec), `GAS_CHAVE` (menu «Mostrar chave do site») e `SESSAO_SEGREDO` (texto aleatório longo).
+- Os materiais (`/m/…`) só são servidos a quem tem sessão e acesso a essa UC. O catálogo completo fica em `site/_privado/` e nunca é público.
+- Teste local: `.dev.vars` com as três variáveis e `npx wrangler dev`.
 
 ## Atualizar
 

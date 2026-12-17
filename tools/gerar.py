@@ -116,37 +116,6 @@ def fichas_de(pasta: Path) -> list[dict]:
         fichas = [f for f in fichas if not f['versao_de_teste']]
     return fichas
 
-# ------------------------------------------------------------------ turmas
-
-ALFABETO = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'  # sem 0/O, 1/I/L
-
-
-def normalizar_codigo(codigo: str) -> str:
-    return re.sub(r'[^A-Z0-9]', '', codigo.upper())
-
-
-def hash_codigo(codigo: str) -> str:
-    """Nome do ficheiro da turma: o mesmo cálculo é feito no browser (SHA-256 do código normalizado)."""
-    return hashlib.sha256(normalizar_codigo(codigo).encode()).hexdigest()[:24]
-
-
-def novo_codigo() -> str:
-    c = ''.join(secrets.choice(ALFABETO) for _ in range(6))
-    return f'{c[:3]}-{c[3:]}'
-
-
-def garantir_codigos(cfg: dict) -> bool:
-    """Cria o «sal», o código de formador e os códigos de turma que faltem (e grava-os)."""
-    alterou = False
-    if not cfg.get('sal'):
-        cfg['sal'] = secrets.token_hex(16); alterou = True
-    if not cfg.get('codigo_formador'):
-        cfg['codigo_formador'] = novo_codigo(); alterou = True
-    for t in cfg.get('turmas', []):
-        if not t.get('codigo'):
-            t['codigo'] = novo_codigo(); alterou = True
-    return alterou
-
 # ------------------------------------------------------------------ manuais
 
 EXCLUIR_MANUAL = re.compile(r'Formador|Resolu|Refer[eê]ncia|Corre[cç]|Solu[cç]', re.I)
@@ -168,7 +137,9 @@ def escolher_manual(pasta: Path):
 def gerar(fonte: Path, saida: Path) -> dict:
     cfg = json.loads((RAIZ / 'tools' / 'formacoes.json').read_text(encoding='utf-8'))
     meta_todas = cfg.get('formacoes', {})
-    alterou_cfg = garantir_codigos(cfg)
+    if not cfg.get('sal'):
+        cfg['sal'] = secrets.token_hex(16)
+        (RAIZ / 'tools' / 'formacoes.json').write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     sal = cfg['sal']
 
     if saida.exists():
@@ -227,6 +198,7 @@ def gerar(fonte: Path, saida: Path) -> dict:
         cursos.append({
             'id': id_curso,
             'pasta': pasta.name,
+            'base': base,
             'titulo': titulo,
             'codigo': meta.get('codigo', ''),
             'area': meta.get('area', 'Formação'),
@@ -242,28 +214,13 @@ def gerar(fonte: Path, saida: Path) -> dict:
         })
 
     cursos.sort(key=lambda c: (c['ordem'], c['area'], c['titulo']))
-    comum = {'formador': cfg['formador'], 'fichas_url': cfg['fichas_url'], 'areas': cfg.get('areas', {})}
-    (saida / 't').mkdir()
-
-    def publicar_turma(codigo, turma, lista):
-        dados = dict(comum, turma=turma, cursos=[{k: v for k, v in c.items() if k != 'pasta'} for c in lista])
-        (saida / 't' / f'{hash_codigo(codigo)}.json').write_text(json.dumps(dados, ensure_ascii=False), encoding='utf-8')
-
-    publicar_turma(cfg['codigo_formador'], {'nome': 'Todas as formações', 'formador': True}, cursos)
-    resumo = []
-    for t in cfg.get('turmas', []):
-        if t.get('ativa') is False:
-            continue
-        lista = [c for c in cursos if c['pasta'] in t['formacoes']]
-        em_falta = set(t['formacoes']) - {c['pasta'] for c in lista}
-        if em_falta:
-            print(f"AVISO: turma «{t['nome']}» refere pastas inexistentes: {', '.join(sorted(em_falta))}")
-        publicar_turma(t['codigo'], {'nome': t['nome']}, lista)
-        resumo.append((t['nome'], t['codigo'], len(lista)))
-
-    if alterou_cfg:
-        (RAIZ / 'tools' / 'formacoes.json').write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    return {'cursos': cursos, 'turmas': resumo}
+    # Catálogo privado: só o servidor (Worker) o lê; o browser recebe apenas as UC do formando.
+    privado = saida / '_privado'
+    privado.mkdir()
+    catalogo = {'formador': cfg['formador'], 'fichas_url': cfg['fichas_url'], 'areas': cfg.get('areas', {}),
+                'cursos': [{k: v for k, v in c.items() if k != 'pasta'} for c in cursos]}
+    (privado / 'catalogo.json').write_text(json.dumps(catalogo, ensure_ascii=False), encoding='utf-8')
+    return {'cursos': cursos}
 
 
 def main():
@@ -277,9 +234,7 @@ def main():
     for c in cat['cursos']:
         nf = sum(len(s['fichas']) for s in c['sessoes']) + len(c['avaliacao'])
         print(f"{c['titulo'][:50]:50} sessões:{len(c['sessoes']):2}  fichas:{nf:2}  manual:{'sim' if c['manual'] else 'não'}")
-    print()
-    for nome, codigo, n in cat['turmas']:
-        print(f"TURMA {nome[:45]:45} código {codigo}  ({n} UC)")
+
 
 
 if __name__ == '__main__':

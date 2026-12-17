@@ -1,9 +1,13 @@
 {
-  // Site estático: o Cloudflare publica a pasta «site» tal como está (sem compilação).
+  // Site estático (pasta «site») + servidor de login (src/index.js).
   "name": "ricardocarvalho-formacao",
+  "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./site",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*", "/m/*", "/_privado/*"]
+  },
+  "observability": { "enabled": true }
 }

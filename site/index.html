@@ -12,7 +12,7 @@
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 <script src="/assets/js/portal.js" defer></script>
 <title>Ricardo Carvalho · Formação profissional</title>
-<meta name="description" content="Portal de formação de Ricardo Carvalho, formador certificado. Acesso por código de turma.">
+<meta name="description" content="Portal de formação de Ricardo Carvalho, formador certificado. Acesso reservado a formandos.">
 <meta name="robots" content="noindex">
 </head>
 <body data-pagina="inicio">
@@ -26,14 +26,15 @@
     <div>
       <span class="etiqueta"><i data-lucide="graduation-cap"></i>Portal de formação</span>
       <h1>Bem-vindo à sua <span>formação.</span></h1>
-      <p class="lead">Aqui encontra as apresentações, as fichas online e os manuais da sua turma. Introduza o código que o formador lhe deu na primeira sessão.</p>
-      <form class="busca codigo" id="form-codigo" autocomplete="off">
-        <i data-lucide="key-round"></i>
-        <input id="codigo" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Código da turma (ex.: ABC-123)" aria-label="Código da turma">
-        <button type="submit">Entrar</button>
+      <p class="lead">Aqui encontra as apresentações, as fichas online e os manuais da sua formação. Entre com o e-mail e a senha que o formador lhe deu.</p>
+      <form class="login" id="form-login" autocomplete="on">
+        <label class="campo"><i data-lucide="mail"></i><input id="email" type="email" name="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail" required></label>
+        <label class="campo"><i data-lucide="lock-keyhole"></i><input id="senha" type="password" name="password" autocomplete="current-password" placeholder="Senha" aria-label="Senha" required>
+          <button type="button" class="ver-senha" id="ver-senha" aria-label="Mostrar senha"><i data-lucide="eye"></i></button></label>
+        <button class="btn btn--acento" type="submit" id="entrar"><i data-lucide="log-in"></i>Entrar</button>
       </form>
-      <p class="aviso" id="erro-codigo" role="alert" hidden></p>
-      <p class="ajuda">Também pode entrar pelo link ou pelo QR code apresentado na sessão.</p>
+      <p class="aviso" id="erro-login" role="alert" hidden></p>
+      <p class="ajuda">Esqueceu-se da senha? Peça-a ao formador.</p>
     </div>
     <div class="mosaico" aria-hidden="true">
       <div class="mosaico__item" style="--area:#1D4ED8"><i data-lucide="monitor"></i></div>
@@ -73,7 +74,7 @@
   <section class="seccao" id="como"><div class="envolve">
     <div class="seccao__cab"><h2>Como funciona</h2><p>Antes, durante e depois de cada sessão.</p></div>
     <div class="passos">
-      <div class="passo"><div class="passo__icone"><i data-lucide="key-round"></i></div><h3>Entrar com o código</h3><p>Use o código, o link ou o QR code da sua turma. O portal lembra-se dele neste dispositivo.</p></div>
+      <div class="passo"><div class="passo__icone"><i data-lucide="log-in"></i></div><h3>Entrar com o seu e-mail</h3><p>Use o e-mail e a senha que o formador lhe deu. Fica com sessão iniciada neste dispositivo.</p></div>
       <div class="passo"><div class="passo__icone"><i data-lucide="presentation"></i></div><h3>Rever a apresentação</h3><p>Abra a apresentação da sessão no computador ou no telemóvel e avance com as setas.</p></div>
       <div class="passo"><div class="passo__icone"><i data-lucide="clipboard-check"></i></div><h3>Fazer a ficha online</h3><p>Responda à ficha da sessão no browser e mantenha-a aberta até terminar.</p></div>
       <div class="passo"><div class="passo__icone"><i data-lucide="file-down"></i></div><h3>Descarregar os materiais</h3><p>Guarde o PDF de cada sessão e o manual da formação para estudar quando quiser.</p></div>
