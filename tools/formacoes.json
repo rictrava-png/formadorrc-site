@@ -5,6 +5,36 @@
     "resumo": "Materiais de apoio às sessões de formação: apresentações interativas, documentos em PDF e fichas online para consulta antes e depois de cada sessão."
   },
   "fichas_url": "https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec",
+  "areas": {
+    "Informática": {
+      "cor": "#1D4ED8",
+      "icone": "monitor"
+    },
+    "Multimédia": {
+      "cor": "#C026D3",
+      "icone": "image"
+    },
+    "Marketing": {
+      "cor": "#EA580C",
+      "icone": "megaphone"
+    },
+    "Comunicação": {
+      "cor": "#B45309",
+      "icone": "pen-line"
+    },
+    "Competências transversais": {
+      "cor": "#0F766E",
+      "icone": "users"
+    },
+    "Cidadania e saúde": {
+      "cor": "#15803D",
+      "icone": "heart-pulse"
+    },
+    "Intervenção social": {
+      "cor": "#BE123C",
+      "icone": "hand-heart"
+    }
+  },
   "formacoes": {
     "INFO_Utilizador_Groz-Beckert": {
       "titulo": "Informática na ótica do utilizador",
@@ -70,6 +100,48 @@
       "codigo": "UC 6671",
       "area": "Cidadania e saúde",
       "ordem": 8
+    },
+    "UC00067_Escrita_criativa": {
+      "titulo": "Aplicar a escrita criativa em contexto profissional",
+      "codigo": "UC 00067",
+      "area": "Comunicação",
+      "ordem": 10
+    },
+    "UC00606_Programas_linguagem_estruturada": {
+      "titulo": "Desenvolver programas em linguagem estruturada",
+      "codigo": "UC 00606",
+      "area": "Informática",
+      "ordem": 11
+    },
+    "UC00622_Aplicacoes_HTML5": {
+      "titulo": "Aplicações HTML5",
+      "codigo": "UC 00622",
+      "area": "Informática",
+      "ordem": 12
+    },
+    "UC01424_Coordenar_motivar_equipas": {
+      "titulo": "Coordenar e motivar equipas de trabalho",
+      "codigo": "UC 01424",
+      "area": "Competências transversais",
+      "ordem": 13
+    },
+    "UC02199_Elaborar_storyboard": {
+      "titulo": "Elaborar storyboard",
+      "codigo": "UC 02199",
+      "area": "Multimédia",
+      "ordem": 14
+    },
+    "UC02745_Produtos_audiovisuais_marca": {
+      "titulo": "Conceber produtos audiovisuais para comunicação de marca",
+      "codigo": "UC 02745",
+      "area": "Multimédia",
+      "ordem": 15
+    },
+    "UFCD8968_Tecnico_Juventude": {
+      "titulo": "Técnico de Juventude – contextos e práticas de atuação",
+      "codigo": "UC 8968",
+      "area": "Intervenção social",
+      "ordem": 16
     }
   }
 }

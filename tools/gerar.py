@@ -9,7 +9,7 @@ Estrutura esperada em cada formação:
     <Formação>/S01/Apresentacao_<CÓDIGO>-S01.html   (+ .pdf com o mesmo nome)
     <Formação>/S01/Ficha_<CÓDIGO>-S01.gs            (ficha online; o código é a chave FICHAS['…'])
     <Formação>/Avaliacao/*.gs  ou  TESTE_FINAL/*.gs (fichas de avaliação da formação)
-    <Formação>/*Manual_Formando*.pdf                (manual do formando)
+    <Formação>/*Manual_Formando*.pdf                (manual do formando; na falta dele, o manual geral da UC)
 
 Os metadados (título, entidade, duração…) vêm de tools/formacoes.json.
 O que é publicado: apresentações SEM notas do formador, PDF, fichas online e manual do formando.
@@ -114,6 +114,22 @@ def fichas_de(pasta: Path) -> list[dict]:
         fichas = [f for f in fichas if not f['versao_de_teste']]
     return fichas
 
+# ------------------------------------------------------------------ manuais
+
+EXCLUIR_MANUAL = re.compile(r'Formador|Resolu|Refer[eê]ncia|Corre[cç]|Solu[cç]', re.I)
+
+
+def escolher_manual(pasta: Path):
+    """Manual para formandos: o «Manual_Formando» ou, na falta dele, o manual geral da UC
+    (nunca o do formador, de resoluções ou de referência)."""
+    formando = sorted(pasta.glob('*Manual_Formando*.pdf'))
+    if formando:
+        return formando[0], 'Manual do formando'
+    gerais = [p for p in pasta.glob('*Manual*.pdf') if not EXCLUIR_MANUAL.search(p.name)]
+    if gerais:
+        return sorted(gerais, key=lambda p: len(p.name))[0], 'Manual da formação'
+    return None, ''
+
 # ---------------------------------------------------------------- geração
 
 def gerar(fonte: Path, saida: Path) -> dict:
@@ -130,8 +146,8 @@ def gerar(fonte: Path, saida: Path) -> dict:
         if meta.get('publicar') is False:
             continue
         sessoes_dir = sorted(d for d in pasta.iterdir() if d.is_dir() and re.fullmatch(r'S\d+', d.name))
-        manuais = sorted(pasta.glob('*Manual_Formando*.pdf'))
-        if not sessoes_dir and not manuais:
+        manual_pdf, manual_titulo = escolher_manual(pasta)
+        if not sessoes_dir and not manual_pdf:
             continue
 
         id_curso = slug(pasta.name)
@@ -168,9 +184,9 @@ def gerar(fonte: Path, saida: Path) -> dict:
                 avaliacao += fichas_de(pasta / sub)
 
         manual = None
-        if manuais:
-            shutil.copy2(manuais[0], destino / 'manual-formando.pdf')
-            manual = f'f/{id_curso}/manual-formando.pdf'
+        if manual_pdf:
+            shutil.copy2(manual_pdf, destino / 'manual.pdf')
+            manual = f'f/{id_curso}/manual.pdf'
 
         cursos.append({
             'id': id_curso,
@@ -182,13 +198,15 @@ def gerar(fonte: Path, saida: Path) -> dict:
             'duracao': meta.get('duracao', ''),
             'resumo': meta.get('resumo', ''),
             'ordem': meta.get('ordem', 100),
-            'manual_formando': manual,
+            'manual': manual,
+            'manual_titulo': manual_titulo if manual else '',
             'sessoes': sessoes,
             'avaliacao': avaliacao,
         })
 
     cursos.sort(key=lambda c: (c['ordem'], c['area'], c['titulo']))
-    catalogo = {'formador': cfg['formador'], 'fichas_url': cfg['fichas_url'], 'cursos': cursos}
+    catalogo = {'formador': cfg['formador'], 'fichas_url': cfg['fichas_url'],
+                'areas': cfg.get('areas', {}), 'cursos': cursos}
     (saida / 'catalogo.json').write_text(json.dumps(catalogo, ensure_ascii=False, indent=1), encoding='utf-8')
     return catalogo
 
@@ -203,7 +221,7 @@ def main():
     cat = gerar(a.fonte, a.saida)
     for c in cat['cursos']:
         nf = sum(len(s['fichas']) for s in c['sessoes']) + len(c['avaliacao'])
-        print(f"{c['titulo'][:50]:50} sessões:{len(c['sessoes']):2}  fichas:{nf:2}  manual:{'sim' if c['manual_formando'] else 'não'}")
+        print(f"{c['titulo'][:50]:50} sessões:{len(c['sessoes']):2}  fichas:{nf:2}  manual:{'sim' if c['manual'] else 'não'}")
 
 
 if __name__ == '__main__':

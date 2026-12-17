@@ -1,156 +1,197 @@
-/* Portal de formação — lê catalogo.json (gerado por tools/gerar.py) e desenha as páginas. */
-const $ = (sel) => document.querySelector(sel);
+/* formadorrc.pt — lê /catalogo.json (gerado por tools/gerar.py) e desenha as páginas. */
+(() => {
+  const $ = (sel) => document.querySelector(sel);
+  const esc = (s = '') =>
+    String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const semAcentos = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const icone = (nome) => `<i data-lucide="${esc(nome)}"></i>`;
+  const raiz = (p) => (p && !p.startsWith('/') ? '/' + p : p);
 
-const esc = (s = '') =>
-  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  let CAT;
+  const area = (nome) => (CAT.areas && CAT.areas[nome]) || { cor: '#0B3B4F', icone: 'book-open' };
+  const urlFicha = (codigo) => `${CAT.fichas_url}?f=${encodeURIComponent(codigo)}`;
+  const totalFichas = (c) => c.sessoes.reduce((n, s) => n + s.fichas.length, 0) + c.avaliacao.length;
 
-const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
-const semAcentos = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  /* ------------------------------------------------------------ início */
 
-let CAT;
+  function cartao(c) {
+    const a = area(c.area);
+    const chips = [
+      c.sessoes.length && `<span class="chip">${icone('layers')}${plural(c.sessoes.length, 'sessão', 'sessões')}</span>`,
+      totalFichas(c) && `<span class="chip">${icone('clipboard-check')}${plural(totalFichas(c), 'ficha', 'fichas')}</span>`,
+      c.duracao && `<span class="chip">${icone('clock')}${esc(c.duracao)}</span>`,
+    ].filter(Boolean).join('');
+    const entidade = [c.entidade, c.empresa].filter(Boolean).join(' · ');
+    const busca = semAcentos([c.titulo, c.codigo, c.area, c.entidade, c.empresa].join(' '));
+    return `
+      <a class="curso" href="/curso.html?id=${encodeURIComponent(c.id)}" style="--area:${esc(a.cor)}"
+         data-area="${esc(c.area)}" data-busca="${esc(busca)}">
+        <div class="capa">
+          ${c.codigo ? `<span class="capa__codigo">${esc(c.codigo)}</span>` : ''}
+          ${c.manual ? `<span class="capa__manual">${icone('book-open')}Manual disponível</span>` : ''}
+          <span class="capa__icone">${icone(a.icone)}</span>
+        </div>
+        <div class="curso__corpo">
+          <span class="curso__area">${esc(c.area)}</span>
+          <h3 class="curso__titulo">${esc(c.titulo)}</h3>
+          ${entidade ? `<span class="curso__entidade">${esc(entidade)}</span>` : ''}
+          <div class="curso__meta">${chips || `<span class="chip">${icone('book-open')}Manual</span>`}</div>
+        </div>
+        <div class="curso__rodape">Ver formação ${icone('arrow-right')}</div>
+      </a>`;
+  }
 
-async function carregar() {
-  const r = await fetch('catalogo.json', { cache: 'no-cache' });
-  if (!r.ok) throw new Error('catálogo indisponível');
-  return r.json();
-}
+  function filtrar() {
+    const q = semAcentos($('#busca').value.trim());
+    const ativa = document.querySelector('.filtro[aria-pressed="true"]')?.dataset.area || '';
+    let vis = 0;
+    document.querySelectorAll('.curso').forEach((el) => {
+      const ok = (!ativa || el.dataset.area === ativa) && (!q || el.dataset.busca.includes(q));
+      el.hidden = !ok;
+      if (ok) vis++;
+    });
+    $('#sem-resultados').hidden = vis > 0;
+    $('#contagem').textContent = plural(vis, 'formação', 'formações');
+  }
 
-const urlFicha = (codigo) => `${CAT.fichas_url}?f=${encodeURIComponent(codigo)}`;
-const nomeCurso = (c) => (c.codigo ? `${c.codigo} · ${c.titulo}` : c.titulo);
-const totalFichas = (c) => c.sessoes.reduce((n, s) => n + s.fichas.length, 0) + c.avaliacao.length;
+  function paginaInicio() {
+    const cs = CAT.cursos;
+    if (CAT.formador.resumo) $('#formador-resumo').textContent = CAT.formador.resumo;
+    const nSess = cs.reduce((n, c) => n + c.sessoes.length, 0);
+    const nFich = cs.reduce((n, c) => n + totalFichas(c), 0);
+    $('#numeros').innerHTML = [[cs.length, 'formação', 'formações'], [nSess, 'sessão', 'sessões'], [nFich, 'ficha online', 'fichas online']]
+      .map(([n, a, b]) => `<div><strong>${n}</strong><span>${n === 1 ? a : b}</span></div>`).join('');
 
-/* ---------------------------------------------------------------- início */
+    $('#mosaico').innerHTML = cs.slice(0, 12).map((c) => {
+      const a = area(c.area);
+      return `<div class="mosaico__item" style="--area:${esc(a.cor)}">${icone(a.icone)}<span>${esc(c.titulo)}</span></div>`;
+    }).join('');
 
-function cartaoCurso(c, i) {
-  const meta = [
-    c.duracao && `<span><i data-lucide="clock"></i>${esc(c.duracao)}</span>`,
-    c.sessoes.length && `<span><i data-lucide="layers"></i>${plural(c.sessoes.length, 'sessão', 'sessões')}</span>`,
-    totalFichas(c) && `<span><i data-lucide="clipboard-check"></i>${plural(totalFichas(c), 'ficha', 'fichas')}</span>`,
-    c.entidade && `<span><i data-lucide="building-2"></i>${esc(c.entidade)}</span>`,
-  ].filter(Boolean).join('');
-  return `
-    <a class="curso" href="curso.html?id=${encodeURIComponent(c.id)}" data-area="${esc(c.area)}"
-       data-busca="${esc(semAcentos([c.titulo, c.codigo, c.area, c.entidade, c.empresa].join(' ')))}">
-      <span class="curso__icone" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
-      <span class="curso__area">${esc(c.area)}${c.codigo ? ' · ' + esc(c.codigo) : ''}</span>
-      <h3 class="curso__titulo">${esc(c.titulo)}</h3>
-      ${c.resumo ? `<p class="curso__resumo">${esc(c.resumo)}</p>` : ''}
-      <span class="curso__meta">${meta}</span>
-      <span class="curso__seta"><i data-lucide="arrow-right"></i></span>
-    </a>`;
-}
-
-function filtrar() {
-  const q = semAcentos($('#busca').value.trim());
-  const area = document.querySelector('.filtro[aria-pressed="true"]')?.dataset.area || '';
-  let vis = 0;
-  document.querySelectorAll('.curso').forEach((el) => {
-    const ok = (!area || el.dataset.area === area) && (!q || el.dataset.busca.includes(q));
-    el.hidden = !ok;
-    if (ok) vis++;
-  });
-  $('#sem-resultados').hidden = vis > 0;
-}
-
-function paginaInicio() {
-  const f = CAT.formador;
-  $('#formador-nome').textContent = f.nome;
-  $('#formador-titulo').textContent = f.titulo;
-  $('#formador-resumo').textContent = f.resumo;
-  const cs = CAT.cursos;
-  const nSess = cs.reduce((n, c) => n + c.sessoes.length, 0);
-  const nFich = cs.reduce((n, c) => n + totalFichas(c), 0);
-  $('#numeros').innerHTML = [
-    [cs.length, 'formação', 'formações'], [nSess, 'sessão', 'sessões'], [nFich, 'ficha online', 'fichas online'],
-  ].map(([n, a, b]) => `<div><strong>${n}</strong><span>${n === 1 ? a : b}</span></div>`).join('');
-
-  const areas = [...new Set(cs.map((c) => c.area))];
-  $('#filtros').innerHTML = ['Todas', ...areas]
-    .map((a, i) => `<button class="filtro" type="button" data-area="${i ? esc(a) : ''}" aria-pressed="${i === 0}">${esc(a)}</button>`)
-    .join('');
-  $('#filtros').addEventListener('click', (e) => {
-    const b = e.target.closest('.filtro');
-    if (!b) return;
-    document.querySelectorAll('.filtro').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    const areas = [...new Set(cs.map((c) => c.area))];
+    $('#filtros').innerHTML = [`<button class="filtro" type="button" data-area="" aria-pressed="true">Todas</button>`]
+      .concat(areas.map((n) => `<button class="filtro" type="button" data-area="${esc(n)}" aria-pressed="false" style="--area:${esc(area(n).cor)}"><span class="ponto"></span>${esc(n)}</button>`))
+      .join('');
+    $('#filtros').addEventListener('click', (e) => {
+      const b = e.target.closest('.filtro');
+      if (!b) return;
+      document.querySelectorAll('.filtro').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      filtrar();
+    });
+    $('#busca').addEventListener('input', filtrar);
+    $('#form-busca').addEventListener('submit', (e) => {
+      e.preventDefault();
+      filtrar();
+      $('#formacoes').scrollIntoView();
+    });
+    $('#lista-cursos').innerHTML = cs.map(cartao).join('');
     filtrar();
-  });
-  $('#busca').addEventListener('input', filtrar);
-  $('#lista-cursos').innerHTML = cs.map(cartaoCurso).join('');
-}
-
-/* ---------------------------------------------------------------- curso */
-
-function botoesFichas(fichas = []) {
-  if (!fichas.length) return '';
-  const itens = fichas.map((f) => `
-    <a class="ficha-link" href="${esc(urlFicha(f.codigo))}" target="_blank" rel="noopener">
-      <i data-lucide="clipboard-check"></i><span>${esc(f.titulo)}</span>${f.duracao ? `<small>${esc(f.duracao)}</small>` : ''}</a>`).join('');
-  return `<div class="fichas"><span class="fichas__titulo">Fichas online</span>${itens}</div>`;
-}
-
-function linhaSessao(s) {
-  const acoes = [
-    s.apresentacao && `<a class="btn" href="${esc(s.apresentacao)}"><i data-lucide="presentation"></i>Abrir apresentação</a>`,
-    s.pdf && `<a class="btn btn--sec" href="${esc(s.pdf)}" download><i data-lucide="file-down"></i>PDF</a>`,
-  ].filter(Boolean).join('');
-  return `
-    <article class="sessao" id="s${s.numero}">
-      <div class="sessao__num"><small>Sessão</small>${String(s.numero).padStart(2, '0')}</div>
-      <div class="sessao__corpo">
-        <h3>${esc(s.titulo)}</h3>
-        ${s.resumo && s.resumo !== s.titulo ? `<p>${esc(s.resumo)}</p>` : ''}
-        ${botoesFichas(s.fichas)}
-      </div>
-      <div class="sessao__acoes">${acoes}</div>
-    </article>`;
-}
-
-function paginaCurso() {
-  const id = new URLSearchParams(location.search).get('id');
-  const c = CAT.cursos.find((x) => x.id === id);
-  if (!c) return location.replace('index.html');
-  document.title = `${nomeCurso(c)} · ${CAT.formador.nome}`;
-  $('#curso-area').textContent = c.codigo ? `${c.area} · ${c.codigo}` : c.area;
-  $('#curso-titulo').textContent = c.titulo;
-  $('#curso-resumo').textContent = c.resumo || '';
-  $('#curso-ficha').innerHTML = [
-    c.entidade && ['Entidade formadora', c.entidade],
-    c.empresa && ['Empresa', c.empresa],
-    c.duracao && ['Duração', c.duracao],
-    ['Formador', CAT.formador.nome],
-  ].filter(Boolean).map(([t, v]) => `<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join('');
-
-  $('#curso-manual').innerHTML = c.manual_formando
-    ? `<a class="btn" href="${esc(c.manual_formando)}" download><i data-lucide="book-open"></i>Manual do formando (PDF)</a>`
-    : '';
-  $('#lista-sessoes').innerHTML = c.sessoes.map(linhaSessao).join('') ||
-    '<p class="vazio">As sessões desta formação vão aparecer aqui.</p>';
-  const av = $('#avaliacao');
-  if (c.avaliacao.length) {
-    av.hidden = false;
-    $('#lista-avaliacao').innerHTML = botoesFichas(c.avaliacao);
   }
-}
 
-/* ---------------------------------------------------------------- arranque */
+  /* ------------------------------------------------------------ formação */
 
-function comum() {
-  document.querySelectorAll('[data-formador]').forEach((n) => (n.textContent = CAT.formador.nome));
-  const ano = $('#ano');
-  if (ano) ano.textContent = new Date().getFullYear();
-}
-
-(async () => {
-  try {
-    CAT = await carregar();
-  } catch {
-    const m = document.querySelector('main');
-    if (m) m.insertAdjacentHTML('afterbegin', '<p class="envolve erro">Não foi possível carregar as formações. Tente recarregar a página.</p>');
-    return;
+  function botoesFichas(fichas = []) {
+    return fichas.map((f) => `
+      <a class="btn btn--ficha" href="${esc(urlFicha(f.codigo))}" target="_blank" rel="noopener">
+        ${icone('clipboard-check')}${esc(f.titulo)}${f.duracao ? ` <small>· ${esc(f.duracao)}</small>` : ''}</a>`).join('');
   }
-  const pagina = document.body.dataset.pagina;
-  if (pagina === 'inicio') paginaInicio();
-  if (pagina === 'curso') paginaCurso();
-  comum();
-  window.lucide?.createIcons();
+
+  function sessao(s) {
+    const acoes = [
+      s.apresentacao && `<a class="btn" href="${esc(raiz(s.apresentacao))}">${icone('presentation')}Abrir apresentação</a>`,
+      s.pdf && `<a class="btn btn--claro" href="${esc(raiz(s.pdf))}" download>${icone('file-down')}PDF</a>`,
+      botoesFichas(s.fichas),
+    ].filter(Boolean).join('');
+    return `
+      <article class="sessao" id="s${s.numero}">
+        <div class="sessao__num">${String(s.numero).padStart(2, '0')}</div>
+        <div>
+          <span class="sessao__etiq">Sessão ${s.numero}</span>
+          <h3>${esc(s.titulo)}</h3>
+          ${s.resumo && s.resumo !== s.titulo ? `<p>${esc(s.resumo)}</p>` : ''}
+          <div class="sessao__acoes">${acoes}</div>
+        </div>
+      </article>`;
+  }
+
+  function paginaCurso() {
+    const id = new URLSearchParams(location.search).get('id');
+    const c = CAT.cursos.find((x) => x.id === id);
+    if (!c) { location.replace('/'); return; }
+    const a = area(c.area);
+    document.title = `${c.codigo ? c.codigo + ' · ' : ''}${c.titulo} · ${CAT.formador.nome}`;
+    document.documentElement.style.setProperty('--area', a.cor);
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', a.cor);
+
+    $('#trilho-atual').textContent = c.codigo || c.titulo;
+    $('#banda-icone').innerHTML = icone(a.icone);
+    $('#banda-area').innerHTML = `${esc(c.area)}${c.codigo ? `<small>${esc(c.codigo)}</small>` : ''}`;
+    $('#curso-titulo').textContent = c.titulo;
+    $('#curso-resumo').textContent = c.resumo || '';
+    $('#curso-resumo').hidden = !c.resumo;
+
+    const manualBtn = (cls) => c.manual
+      ? `<a class="btn ${cls}" href="${esc(raiz(c.manual))}" download>${icone('book-open')}${esc(c.manual_titulo || 'Manual')} (PDF)</a>` : '';
+    $('#banda-acoes').innerHTML = [
+      c.sessoes.length && `<a class="btn btn--branco" href="#s${c.sessoes[0].numero}">${icone('play')}Começar pela sessão ${c.sessoes[0].numero}</a>`,
+      manualBtn('btn--vidro'),
+    ].filter(Boolean).join('');
+
+    $('#curso-ficha').innerHTML = [
+      c.entidade && ['Entidade', c.entidade],
+      c.empresa && ['Empresa', c.empresa],
+      c.duracao && ['Duração', c.duracao],
+      c.sessoes.length && ['Sessões', c.sessoes.length],
+      totalFichas(c) && ['Fichas online', totalFichas(c)],
+      ['Formador', CAT.formador.nome],
+    ].filter(Boolean).map(([t, v]) => `<div><dt>${esc(t)}</dt><dd>${esc(v)}</dd></div>`).join('');
+    $('#lateral-manual').innerHTML = manualBtn('');
+
+    let html = '';
+    if (c.sessoes.length) {
+      html += `<div class="bloco__titulo"><h2>Sessões</h2><span>${plural(c.sessoes.length, 'sessão', 'sessões')}</span></div>
+               <div class="sessoes">${c.sessoes.map(sessao).join('')}</div>`;
+    } else {
+      html += `<div class="so-manual"><i class="grande" data-lucide="book-open"></i>
+               <h2>Materiais desta formação</h2>
+               <p>Para já, está disponível o manual. As sessões vão aparecendo aqui à medida que forem publicadas.</p>
+               ${manualBtn('')}</div>`;
+    }
+    if (c.avaliacao.length) {
+      html += `<section class="avaliacao"><h2>Avaliação</h2><p>Ficha de diagnóstico e testes da formação.</p>
+               <div class="avaliacao__lista">${botoesFichas(c.avaliacao)}</div></section>`;
+    }
+    $('#conteudo').innerHTML = html;
+  }
+
+  /* ------------------------------------------------------------ arranque */
+
+  function comum() {
+    document.querySelectorAll('[data-formador]').forEach((n) => (n.textContent = CAT.formador.nome));
+    const ano = $('#ano');
+    if (ano) ano.textContent = new Date().getFullYear();
+  }
+
+  async function iniciar() {
+    const pagina = document.body.dataset.pagina;
+    if (pagina === 'inicio' || pagina === 'curso') {
+      try {
+        const r = await fetch('/catalogo.json', { cache: 'no-cache' });
+        if (!r.ok) throw new Error(r.status);
+        CAT = await r.json();
+      } catch {
+        document.querySelector('main')?.insertAdjacentHTML('afterbegin',
+          '<p class="envolve erro">Não foi possível carregar as formações. Tente recarregar a página.</p>');
+        window.lucide?.createIcons();
+        return;
+      }
+      if (pagina === 'inicio') paginaInicio();
+      if (pagina === 'curso') paginaCurso();
+      comum();
+    }
+    window.lucide?.createIcons();
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
+  else iniciar();
 })();
