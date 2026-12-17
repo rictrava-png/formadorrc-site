@@ -157,19 +157,19 @@
       "titulo": "Sheet de acessos",
       "descricao": "A mesma informação na Google Sheet (base de dados).",
       "icone": "users",
-      "url": "https://docs.google.com/spreadsheets/d/1ue-C4aGprtiqfUXI5g7LNd7yLMEsLnpuwj6y1eRdqJo/edit"
+      "url": "https://docs.google.com/spreadsheets/d/1ue-C4aGprtiqfUXI5g7LNd7yLMEsLnpuwj6y1eRdqJo/edit?authuser=rictrava@gmail.com"
     },
     {
       "titulo": "Materiais das formações",
       "descricao": "Pasta ##_Formação_2026 no Google Drive — origem do site.",
       "icone": "folder-open",
-      "url": "https://drive.google.com/drive/folders/18XTFiuhYDV5_KQwNibDe-Z_VtQnYXWL4"
+      "url": "https://drive.google.com/drive/folders/18XTFiuhYDV5_KQwNibDe-Z_VtQnYXWL4?authuser=rictrava@gmail.com"
     },
     {
       "titulo": "Manuais UFCD",
       "descricao": "Manuais gerais das UC no Google Drive.",
       "icone": "book-open",
-      "url": "https://drive.google.com/drive/folders/1UASuu6hwsGL6l7YsYDXoeaG8Ub3LJ4dR"
+      "url": "https://drive.google.com/drive/folders/1UASuu6hwsGL6l7YsYDXoeaG8Ub3LJ4dR?authuser=rictrava@gmail.com"
     },
     {
       "titulo": "Site e domínio",
@@ -193,7 +193,7 @@
       "titulo": "Script de acessos",
       "descricao": "Apps Script que liga a Sheet ao login do site.",
       "icone": "file-code",
-      "url": "https://script.google.com/home/projects/1X0hGZIkHLwDMb4pFuayqa-s10d2EQ8ko8oQUnAVRWZRCzqltD-0T3jKB/edit"
+      "url": "https://script.google.com/home/projects/1X0hGZIkHLwDMb4pFuayqa-s10d2EQ8ko8oQUnAVRWZRCzqltD-0T3jKB/edit?authuser=rictrava@gmail.com"
     },
     {
       "titulo": "Fichas online",
