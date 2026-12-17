@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Ricardo Carvalho">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B3B4F">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,11 +17,11 @@
 <body data-pagina="curso">
 <header class="topo"><div class="envolve">
   <a class="marca" href="/"><span class="marca__mono">RC</span><span class="marca__nome"><span data-formador>Ricardo Carvalho</span><small>Formação profissional</small></span></a>
-  <nav aria-label="Principal"><a href="/#formacoes"><i data-lucide="layout-grid"></i><span class="txt">Formações</span></a><a href="/#como"><i data-lucide="circle-help"></i><span class="txt">Como funciona</span></a></nav>
+  <nav aria-label="Principal"><a href="/" id="nav-turma" hidden><i data-lucide="layout-grid"></i><span class="txt">A minha turma</span></a><a href="/#como"><i data-lucide="circle-help"></i><span class="txt">Como funciona</span></a><button type="button" class="sair" id="sair" hidden><i data-lucide="log-out"></i><span class="txt">Sair</span></button></nav>
 </div></header>
 <main>
   <section class="banda" id="banda"><div class="envolve">
-    <nav class="trilho" aria-label="Caminho"><a href="/">Início</a><span>›</span><a href="/#formacoes">Formações</a><span>›</span><span id="trilho-atual"></span></nav>
+    <nav class="trilho" aria-label="Caminho"><a href="/">A minha turma</a><span>›</span><span id="trilho-atual"></span></nav>
     <div class="banda__topo"><div class="banda__icone" id="banda-icone"></div><div class="banda__area" id="banda-area"></div></div>
     <h1 id="curso-titulo"></h1>
     <p class="lead" id="curso-resumo"></p>

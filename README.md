@@ -11,6 +11,20 @@ Não se edita `site/` à mão: volta-se a gerar.
 | `site/` | Resultado publicado pelo Cloudflare |
 | `wrangler.jsonc` | Configuração do Cloudflare (publica `site/`) |
 
+## Turmas e acesso
+
+O site não mostra nada sem código. Cada turma está em `tools/formacoes.json` › `turmas`:
+
+```json
+{ "nome": "UC 0404 · CFGE Fafe 2026", "formacoes": ["UC0404_Organizacao_pessoal_gestao_tempo"] }
+```
+
+- O código é criado automaticamente na primeira geração (campo `codigo`).
+- Link direto da turma: `https://formadorrc.pt/?c=CÓDIGO`
+- `codigo_formador` dá acesso a todas as formações.
+- Para fechar uma turma: `"ativa": false`.
+- Os materiais ficam em `/m/<hash>/` (endereços não adivinháveis); não há catálogo público.
+
 ## Atualizar
 
 ```bash

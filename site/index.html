@@ -12,41 +12,70 @@
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
 <script src="/assets/js/portal.js" defer></script>
 <title>Ricardo Carvalho · Formação profissional</title>
-<meta name="description" content="Apresentações, fichas online e manuais das formações de Ricardo Carvalho, formador certificado.">
+<meta name="description" content="Portal de formação de Ricardo Carvalho, formador certificado. Acesso por código de turma.">
+<meta name="robots" content="noindex">
 </head>
 <body data-pagina="inicio">
 <header class="topo"><div class="envolve">
   <a class="marca" href="/"><span class="marca__mono">RC</span><span class="marca__nome"><span data-formador>Ricardo Carvalho</span><small>Formação profissional</small></span></a>
-  <nav aria-label="Principal"><a href="/#formacoes"><i data-lucide="layout-grid"></i><span class="txt">Formações</span></a><a href="/#como"><i data-lucide="circle-help"></i><span class="txt">Como funciona</span></a></nav>
+  <nav aria-label="Principal"><a href="/" id="nav-turma" hidden><i data-lucide="layout-grid"></i><span class="txt">A minha turma</span></a><a href="/#como"><i data-lucide="circle-help"></i><span class="txt">Como funciona</span></a><button type="button" class="sair" id="sair" hidden><i data-lucide="log-out"></i><span class="txt">Sair</span></button></nav>
 </div></header>
 <main>
-  <section class="destaque"><div class="envolve">
+  <!-- Entrada (sem código) -->
+  <section class="destaque" id="entrada"><div class="envolve">
     <div>
       <span class="etiqueta"><i data-lucide="graduation-cap"></i>Portal de formação</span>
-      <h1>Formação prática, <span>sessão a sessão.</span></h1>
-      <p class="lead" id="formador-resumo">Apresentações, fichas online e manuais de cada formação, num só lugar.</p>
-      <form class="busca" id="form-busca" role="search">
-        <i data-lucide="search"></i>
-        <input id="busca" type="search" placeholder="Procurar formação, código ou entidade" aria-label="Procurar formação" autocomplete="off">
-        <button type="submit">Procurar</button>
+      <h1>Bem-vindo à sua <span>formação.</span></h1>
+      <p class="lead">Aqui encontra as apresentações, as fichas online e os manuais da sua turma. Introduza o código que o formador lhe deu na primeira sessão.</p>
+      <form class="busca codigo" id="form-codigo" autocomplete="off">
+        <i data-lucide="key-round"></i>
+        <input id="codigo" type="text" inputmode="text" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="Código da turma (ex.: ABC-123)" aria-label="Código da turma">
+        <button type="submit">Entrar</button>
       </form>
-      <div class="numeros" id="numeros"></div>
+      <p class="aviso" id="erro-codigo" role="alert" hidden></p>
+      <p class="ajuda">Também pode entrar pelo link ou pelo QR code apresentado na sessão.</p>
     </div>
-    <div class="mosaico" id="mosaico" aria-hidden="true"></div>
+    <div class="mosaico" aria-hidden="true">
+      <div class="mosaico__item" style="--area:#1D4ED8"><i data-lucide="monitor"></i></div>
+      <div class="mosaico__item" style="--area:#C026D3"><i data-lucide="image"></i></div>
+      <div class="mosaico__item" style="--area:#EA580C"><i data-lucide="megaphone"></i></div>
+      <div class="mosaico__item" style="--area:#0F766E"><i data-lucide="users"></i></div>
+      <div class="mosaico__item" style="--area:#15803D"><i data-lucide="heart-pulse"></i></div>
+      <div class="mosaico__item" style="--area:#B45309"><i data-lucide="pen-line"></i></div>
+      <div class="mosaico__item" style="--area:#BE123C"><i data-lucide="presentation"></i></div>
+      <div class="mosaico__item" style="--area:#0E5470"><i data-lucide="clipboard-check"></i></div>
+      <div class="mosaico__item" style="--area:#1D4ED8"><i data-lucide="file-down"></i></div>
+    </div>
   </div></section>
 
-  <section class="seccao" id="formacoes"><div class="envolve">
+  <!-- Turma (com código) -->
+  <section class="destaque destaque--turma" id="cab-turma" hidden><div class="envolve">
+    <div>
+      <span class="etiqueta"><i data-lucide="users"></i><span id="turma-etiqueta">A sua turma</span></span>
+      <h1 id="turma-nome"></h1>
+      <div class="numeros" id="numeros"></div>
+    </div>
+  </div></section>
+
+  <section class="seccao" id="formacoes" hidden><div class="envolve">
     <div class="seccao__cab"><h2>Formações</h2><p id="contagem"></p></div>
-    <div class="filtros" id="filtros" role="group" aria-label="Filtrar por área"></div>
+    <div id="ferramentas" hidden>
+      <form class="busca busca--clara" id="form-busca" role="search">
+        <i data-lucide="search"></i>
+        <input id="busca" type="search" placeholder="Procurar formação, código ou entidade" aria-label="Procurar formação" autocomplete="off">
+      </form>
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar por área"></div>
+    </div>
     <div class="cursos" id="lista-cursos"></div>
     <p class="vazio" id="sem-resultados" hidden>Nenhuma formação corresponde à pesquisa.</p>
   </div></section>
 
-  <section class="seccao" id="como" style="padding-top:0"><div class="envolve">
-    <div class="seccao__cab"><h2>Como funciona</h2><p>Para os formandos, antes, durante e depois de cada sessão.</p></div>
+  <section class="seccao" id="como"><div class="envolve">
+    <div class="seccao__cab"><h2>Como funciona</h2><p>Antes, durante e depois de cada sessão.</p></div>
     <div class="passos">
+      <div class="passo"><div class="passo__icone"><i data-lucide="key-round"></i></div><h3>Entrar com o código</h3><p>Use o código, o link ou o QR code da sua turma. O portal lembra-se dele neste dispositivo.</p></div>
       <div class="passo"><div class="passo__icone"><i data-lucide="presentation"></i></div><h3>Rever a apresentação</h3><p>Abra a apresentação da sessão no computador ou no telemóvel e avance com as setas.</p></div>
-      <div class="passo"><div class="passo__icone"><i data-lucide="clipboard-check"></i></div><h3>Fazer a ficha online</h3><p>Responda à ficha da sessão no próprio browser. Mantenha a ficha aberta até terminar.</p></div>
+      <div class="passo"><div class="passo__icone"><i data-lucide="clipboard-check"></i></div><h3>Fazer a ficha online</h3><p>Responda à ficha da sessão no browser e mantenha-a aberta até terminar.</p></div>
       <div class="passo"><div class="passo__icone"><i data-lucide="file-down"></i></div><h3>Descarregar os materiais</h3><p>Guarde o PDF de cada sessão e o manual da formação para estudar quando quiser.</p></div>
     </div>
   </div></section>

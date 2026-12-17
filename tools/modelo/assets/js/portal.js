@@ -9,6 +9,24 @@
   const raiz = (p) => (p && !p.startsWith('/') ? '/' + p : p);
 
   let CAT;
+  const CHAVE = 'formadorrc.codigo';
+  const normalizar = (c) => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const guardado = {
+    ler() { try { return localStorage.getItem(CHAVE) || ''; } catch { return ''; } },
+    gravar(v) { try { localStorage.setItem(CHAVE, v); } catch { /* sem armazenamento */ } },
+    apagar() { try { localStorage.removeItem(CHAVE); } catch { /* sem armazenamento */ } },
+  };
+  async function hashCodigo(codigo) {
+    const dados = new TextEncoder().encode(normalizar(codigo));
+    const buf = await crypto.subtle.digest('SHA-256', dados);
+    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+  }
+  async function carregarTurma(codigo) {
+    if (normalizar(codigo).length < 6) return null;
+    const r = await fetch(`/t/${await hashCodigo(codigo)}.json`, { cache: 'no-cache' });
+    if (!r.ok) return null;
+    return r.json();
+  }
   const area = (nome) => (CAT.areas && CAT.areas[nome]) || { cor: '#0B3B4F', icone: 'book-open' };
   const urlFicha = (codigo) => `${CAT.fichas_url}?f=${encodeURIComponent(codigo)}`;
   const totalFichas = (c) => c.sessoes.reduce((n, s) => n + s.fichas.length, 0) + c.avaliacao.length;
@@ -55,18 +73,54 @@
     $('#contagem').textContent = plural(vis, 'formação', 'formações');
   }
 
+  function mostrarEntrada(erro) {
+    $('#entrada').hidden = false;
+    $('#cab-turma').hidden = true;
+    $('#formacoes').hidden = true;
+    const e = $('#erro-codigo');
+    e.hidden = !erro;
+    if (erro) e.textContent = erro;
+    $('#form-codigo').onsubmit = async (ev) => {
+      ev.preventDefault();
+      const codigo = $('#codigo').value;
+      const btn = ev.submitter || $('#form-codigo button');
+      btn.disabled = true;
+      try {
+        const dados = await carregarTurma(codigo);
+        if (!dados) { mostrarEntrada('Código inválido. Confirme o código com o formador.'); return; }
+        guardado.gravar(normalizar(codigo));
+        CAT = dados;
+        history.replaceState(null, '', '/');
+        abrirTurma();
+      } finally { btn.disabled = false; }
+    };
+  }
+
+  function abrirTurma() {
+    const cs = CAT.cursos;
+    if (cs.length === 1 && !CAT.turma.formador && !sessionStorage.getItem('formadorrc.visto')) {
+      try { sessionStorage.setItem('formadorrc.visto', '1'); } catch { /* */ }
+      location.href = `/curso.html?id=${encodeURIComponent(cs[0].id)}`;
+      return;
+    }
+    $('#entrada').hidden = true;
+    $('#cab-turma').hidden = false;
+    $('#formacoes').hidden = false;
+    $('#turma-etiqueta').textContent = CAT.turma.formador ? 'Área do formador' : 'A sua turma';
+    $('#turma-nome').textContent = CAT.turma.nome;
+    paginaInicio();
+    comum();
+    window.lucide?.createIcons();
+  }
+
   function paginaInicio() {
     const cs = CAT.cursos;
-    if (CAT.formador.resumo) $('#formador-resumo').textContent = CAT.formador.resumo;
     const nSess = cs.reduce((n, c) => n + c.sessoes.length, 0);
     const nFich = cs.reduce((n, c) => n + totalFichas(c), 0);
     $('#numeros').innerHTML = [[cs.length, 'formação', 'formações'], [nSess, 'sessão', 'sessões'], [nFich, 'ficha online', 'fichas online']]
       .map(([n, a, b]) => `<div><strong>${n}</strong><span>${n === 1 ? a : b}</span></div>`).join('');
 
-    $('#mosaico').innerHTML = cs.slice(0, 12).map((c) => {
-      const a = area(c.area);
-      return `<div class="mosaico__item" style="--area:${esc(a.cor)}">${icone(a.icone)}<span>${esc(c.titulo)}</span></div>`;
-    }).join('');
+    $('#ferramentas').hidden = cs.length < 5;
 
     const areas = [...new Set(cs.map((c) => c.area))];
     $('#filtros').innerHTML = [`<button class="filtro" type="button" data-area="" aria-pressed="true">Todas</button>`]
@@ -79,11 +133,7 @@
       filtrar();
     });
     $('#busca').addEventListener('input', filtrar);
-    $('#form-busca').addEventListener('submit', (e) => {
-      e.preventDefault();
-      filtrar();
-      $('#formacoes').scrollIntoView();
-    });
+    $('#form-busca').addEventListener('submit', (e) => { e.preventDefault(); filtrar(); });
     $('#lista-cursos').innerHTML = cs.map(cartao).join('');
     filtrar();
   }
@@ -118,6 +168,7 @@
     const id = new URLSearchParams(location.search).get('id');
     const c = CAT.cursos.find((x) => x.id === id);
     if (!c) { location.replace('/'); return; }
+    if (CAT.cursos.length === 1 && !CAT.turma.formador) $('#trilho-atual').closest('.trilho').firstElementChild.textContent = CAT.turma.nome;
     const a = area(c.area);
     document.title = `${c.codigo ? c.codigo + ' · ' : ''}${c.titulo} · ${CAT.formador.nome}`;
     document.documentElement.style.setProperty('--area', a.cor);
@@ -167,28 +218,43 @@
   /* ------------------------------------------------------------ arranque */
 
   function comum() {
-    document.querySelectorAll('[data-formador]').forEach((n) => (n.textContent = CAT.formador.nome));
+    if (CAT) document.querySelectorAll('[data-formador]').forEach((n) => (n.textContent = CAT.formador.nome));
     const ano = $('#ano');
     if (ano) ano.textContent = new Date().getFullYear();
+    const comTurma = Boolean(CAT);
+    const sair = $('#sair');
+    if (sair) {
+      sair.hidden = !comTurma;
+      sair.onclick = () => { guardado.apagar(); try { sessionStorage.clear(); } catch { /* */ } location.href = '/'; };
+    }
+    const nav = $('#nav-turma');
+    if (nav) nav.hidden = !comTurma || document.body.dataset.pagina === 'inicio';
   }
 
   async function iniciar() {
     const pagina = document.body.dataset.pagina;
+    const daLigacao = new URLSearchParams(location.search).get('c');
+    const codigo = daLigacao || guardado.ler();
     if (pagina === 'inicio' || pagina === 'curso') {
-      try {
-        const r = await fetch('/catalogo.json', { cache: 'no-cache' });
-        if (!r.ok) throw new Error(r.status);
-        CAT = await r.json();
-      } catch {
-        document.querySelector('main')?.insertAdjacentHTML('afterbegin',
-          '<p class="envolve erro">Não foi possível carregar as formações. Tente recarregar a página.</p>');
-        window.lucide?.createIcons();
-        return;
+      let dados = null;
+      try { dados = codigo ? await carregarTurma(codigo) : null; } catch { dados = null; }
+      if (dados) {
+        CAT = dados;
+        guardado.gravar(normalizar(codigo));
+        if (daLigacao && pagina === 'inicio') history.replaceState(null, '', '/');
+      } else if (codigo) {
+        guardado.apagar();
       }
-      if (pagina === 'inicio') paginaInicio();
-      if (pagina === 'curso') paginaCurso();
-      comum();
+      if (pagina === 'inicio') {
+        if (CAT) abrirTurma();
+        else mostrarEntrada(codigo ? 'Este código já não é válido. Peça o código atual ao formador.' : '');
+      }
+      if (pagina === 'curso') {
+        if (!CAT) { location.replace('/'); return; }
+        paginaCurso();
+      }
     }
+    comum();
     window.lucide?.createIcons();
   }
 
