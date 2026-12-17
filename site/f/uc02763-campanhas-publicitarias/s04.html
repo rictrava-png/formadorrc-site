@@ -1,0 +1,897 @@
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style><!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O Lugar na Cabeça</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+<style>
+
+/* Conceito: cartografia mental — o posicionamento como coordenada. Grelha de mapa nos
+   separadores, marcador em cruz, coordenadas em mono; musgo para o território,
+   laranja-sinalização para a decisão, azul-mapa para o que se mede. */
+:root{
+  --bg:#F4F1EA; --card:#FFFFFF; --ink:#16262E; --muted:#5A6B73; --line:#DDD6C7;
+  --plum:#2F5D3A; --plum-soft:#E3EDE3; --amber:#C4531E; --amber-soft:#FAE7DB; --teal:#1D5B7A; --teal-soft:#DFEBF2; --red:#A32F2F; --red-soft:#F7E3E1;
+  --deep:#16262E; --on-deep:#F4F1EA; --on-deep-mut:#9FB2B9;
+  --f-disp:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"Courier New",monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0F1A1F; --card:#16252C; --ink:#E8EDE9; --muted:#9AAEB5; --line:#273A42;
+  --plum:#7FC08C; --plum-soft:#18301E; --amber:#F08A4B; --amber-soft:#39210F; --teal:#6EB8DA; --teal-soft:#102A36; --red:#FF8B80; --red-soft:#3A1715;
+  --deep:#0A1216; --on-deep:#E8EDE9; --on-deep-mut:#9AAEB5; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0F1A1F; --card:#16252C; --ink:#E8EDE9; --muted:#9AAEB5; --line:#273A42;
+  --plum:#7FC08C; --plum-soft:#18301E; --amber:#F08A4B; --amber-soft:#39210F; --teal:#6EB8DA; --teal-soft:#102A36; --red:#FF8B80; --red-soft:#3A1715;
+  --deep:#0A1216; --on-deep:#E8EDE9; --on-deep-mut:#9AAEB5; color-scheme:dark}
+
+.tag{font-family:var(--f-mono);font-size:.68em;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;display:flex;gap:.6em;align-items:baseline;flex-wrap:wrap}
+.tag b{color:var(--plum);font-weight:600}
+h1,h2{font-family:var(--f-disp);font-weight:800;line-height:1;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.4rem,5.6vw,4.8rem)}
+h2{font-size:clamp(1.7rem,3.3vw,2.9rem)}
+
+/* capa e separadores: grelha de mapa + marcador */
+.cover,.sep{position:relative;overflow:hidden}
+.cover{background:var(--deep);color:var(--on-deep)}
+.cover .tag,.sep .tag{color:var(--on-deep-mut)}
+.cover .tag b,.sep .tag b{color:var(--amber)}
+.grid-map{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(var(--on-deep-mut) 1px,transparent 1px),linear-gradient(90deg,var(--on-deep-mut) 1px,transparent 1px);
+  background-size:clamp(44px,6vw,86px) clamp(44px,6vw,86px);mask-image:radial-gradient(circle at 70% 40%,#000 10%,transparent 72%);opacity:.18}
+.cover>*:not(.grid-map):not(.mark),.sep>*:not(.grid-map):not(.mark){position:relative;z-index:1}
+.mark{position:absolute;left:68%;top:38%;width:clamp(90px,13vw,190px);height:clamp(90px,13vw,190px);transform:translate(-50%,-50%);pointer-events:none;z-index:0}
+.mark::before,.mark::after{content:"";position:absolute;background:var(--amber)}
+.mark::before{left:50%;top:0;bottom:0;width:2px;transform:translateX(-50%)}
+.mark::after{top:50%;left:0;right:0;height:2px;transform:translateY(-50%)}
+.mark i{position:absolute;inset:22%;border:2px solid var(--amber);border-radius:50%;display:block}
+.cover .big{font-family:var(--f-disp);font-weight:800;font-size:clamp(2.8rem,8.2vw,6.6rem);line-height:.92;letter-spacing:-.02em;text-transform:uppercase}
+.cover .big span{color:var(--amber);display:block}
+.coord{font-family:var(--f-mono);font-size:.74em;color:var(--on-deep-mut);letter-spacing:.06em}
+.sep{background:var(--plum);color:#fff;justify-content:center}
+.sep h1{color:#fff}
+.sep p{color:rgba(255,255,255,.86);max-width:52ch}
+.sep .num{font-family:var(--f-mono);font-size:clamp(3rem,10vw,7rem);opacity:.26;line-height:1;font-weight:700}
+
+/* quadro de dois eixos, usado no mapa de posicionamento */
+.mapa{display:grid;grid-template-columns:auto 1fr 1fr;grid-template-rows:auto 1fr 1fr auto;gap:2px;background:var(--line);border:1px solid var(--line);font-size:.9em}
+.mapa>*{background:var(--card);padding:.7em .8em;min-height:3.2em}
+.mapa .hd{background:var(--deep);color:var(--on-deep);font-weight:700;font-family:var(--f-mono);font-size:.78em;text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center}
+.mapa .side{background:var(--deep);color:var(--on-deep);font-weight:700;font-family:var(--f-mono);font-size:.78em;writing-mode:horizontal-tb;display:flex;align-items:center;text-transform:uppercase;letter-spacing:.04em}
+.mapa .cel b{display:block;color:var(--plum)}
+.mapa .cel.livre{background:var(--amber-soft)}
+.mapa .cel small{color:var(--muted)}
+.mapa .axis{grid-column:2/4;background:transparent;text-align:center;font-family:var(--f-mono);font-size:.76em;color:var(--muted);min-height:0;padding:.3em}
+
+/* bilhete de território, para o leilão */
+.terr{display:grid;gap:.5em;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.terr div{border:2px dashed var(--line);border-radius:4px;padding:.7em .8em;text-align:center}
+.terr b{display:block;font-family:var(--f-disp);font-weight:800;font-size:1.02em;text-transform:uppercase;letter-spacing:-.01em;color:var(--ink)}
+.terr span{font-family:var(--f-mono);font-size:.7em;color:var(--amber)}
+.terr .caro{border-color:var(--amber);background:var(--amber-soft)}
+
+/* fórmula da declaração, linha a linha */
+.form6{display:grid;gap:.35em}
+.form6>div{display:grid;grid-template-columns:minmax(120px,.3fr) 1fr;gap:.8em;border-bottom:1px solid var(--line);padding:.45em 0}
+.form6 b{font-family:var(--f-mono);font-size:.82em;color:var(--amber);text-transform:uppercase;letter-spacing:.03em}
+@media (max-width:640px){.form6>div{grid-template-columns:1fr;gap:.1em}}
+
+/* contador grande, para as votações da prova cega */
+.votos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:clamp(10px,1.6vw,20px)}
+.votos div{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:1em;text-align:center}
+.votos strong{display:block;font-family:var(--f-disp);font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;color:var(--plum)}
+.votos span{font-size:.82em;color:var(--muted)}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.2vw + .45vh,21px);line-height:1.45;overflow:hidden;margin:0}
+[hidden]{display:none!important}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-left:max(16px,env(safe-area-inset-left,0px),calc((100% - 1180px)/2));padding-right:max(16px,env(safe-area-inset-right,0px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,2vh,22px)}
+@media (min-width:700px){.slide{padding-left:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));padding-right:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2))}}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .3s ease-out}
+@keyframes entra{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia: etiquetas como cabeçalhos de cena de um guião */
+.tag{font-family:var(--f-mono);font-size:.7em;letter-spacing:.03em;color:var(--muted);text-transform:uppercase;display:flex;gap:.6em;align-items:baseline;flex-wrap:wrap}
+.tag b{color:var(--plum);font-weight:700}
+h1,h2{font-family:var(--f-disp);font-weight:800;line-height:.98;letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.6rem,6.4vw,5.6rem)}
+h2{font-size:clamp(1.8rem,3.6vw,3.1rem)}
+h3{font-weight:700;font-size:1.05em;margin:0 0 .3em;line-height:1.2}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.15em;max-width:60ch}
+.muted{color:var(--muted)}
+.small{font-size:.86em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.32em}
+ul.l li::marker{color:var(--plum)}
+
+.grid{display:grid;gap:clamp(10px,1.5vw,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.95em 1.05em;min-width:0}
+.card .k{font-family:var(--f-mono);font-size:.66em;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.35em}
+.card.ok{background:var(--teal-soft);border-color:var(--teal)}
+.card.no{background:var(--red-soft);border-color:var(--red)}
+.card.pl{background:var(--plum-soft);border-color:var(--plum)}
+.card.am{background:var(--amber-soft);border-color:var(--amber)}
+.def{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--plum);padding:.8em 1.05em;font-size:1.08em;max-width:68ch}
+.def small{display:block;font-size:.72em;color:var(--muted);margin-top:.35em;font-family:var(--f-mono)}
+.spot{background:var(--amber);color:#2A1A00;padding:.6em 1em;font-weight:700;max-width:fit-content;border-radius:2px}
+.spot *{color:#2A1A00}
+.tw{overflow-x:auto;min-width:0}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+table.t th{background:var(--deep);color:var(--on-deep);text-align:left;font-family:var(--f-mono);font-size:.66em;letter-spacing:.04em;text-transform:uppercase;padding:.6em .8em;font-weight:700}
+table.t td{border-bottom:1px solid var(--line);padding:.5em .8em;vertical-align:top}
+table.t td:first-child{font-weight:700}
+
+/* capa: claquete */
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:3px;padding:.5em 1em;font-weight:700;align-self:flex-start}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.ans{background:var(--amber-soft);border-left:5px solid var(--amber);padding:.7em 1em}
+.quiz{display:grid;gap:.5em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:3px;padding:.4em .85em;text-align:left}
+.opt.certo{border-color:var(--teal);background:var(--teal-soft)}
+.opt.errado{border-color:var(--red);background:var(--red-soft)}
+.fb{font-weight:700;min-height:1.3em}
+.flip{background:var(--card);border:2px dashed var(--plum);border-radius:4px;color:var(--ink);padding:.8em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.45em;color:var(--plum);font-weight:700;font-family:var(--f-mono);font-size:.8em}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.55em .8em;border-radius:4px}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--plum);flex:none}
+
+/* fluxo */
+.flow{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.flow>div{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.8em .9em;position:relative;min-width:0}
+.flow>div:not(:last-child)::after{content:"→";position:absolute;right:-.9em;top:50%;translate:0 -50%;font-weight:800;color:var(--plum);z-index:1}
+.flow .n{font-family:var(--f-mono);font-size:.66em;color:var(--plum);font-weight:700;display:block;text-transform:uppercase}
+.flow .hl{background:var(--amber-soft);border-color:var(--amber)}
+
+/* linha de tempo à escala (0–30 s ou atos) */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:14px;background:var(--bg);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden;border-radius:1px}
+.seg i{position:absolute;inset:0;background:var(--plum);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .25s}
+.seclabel{font-family:var(--f-mono);font-size:.64em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw;text-transform:uppercase}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:.35em .75em;font-family:var(--f-mono);font-size:.68em}
+.count{font-family:var(--f-mono);font-size:.72em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--deep);color:var(--on-deep);padding:18px max(16px,env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.7em;letter-spacing:.06em;color:var(--amber);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--bg);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.7em;letter-spacing:.06em;text-transform:uppercase;color:var(--plum);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--plum);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.6em;font-variant-numeric:tabular-nums;font-size:.8em}
+
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;overflow:visible;background:var(--bg)}
+  body{font-size:18px}
+  h1{font-size:4.4rem} h2{font-size:2.7rem} .cover .big{font-size:6.6rem}
+  .top,.ctrl,#notas,#indice,.btn{display:none!important}
+  #deck{height:auto}
+  .slide{position:relative;inset:auto;visibility:visible!important;height:720px;overflow:hidden;break-after:page;animation:none!important;padding-block:40px 32px}
+  .ans[hidden],.flip .back[hidden]{display:block!important}
+  .opt[data-ok]{border-color:var(--teal);background:var(--teal-soft)}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+
+</style>
+<body>
+
+<div class="top"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <div class="grid-map" aria-hidden="true"></div>
+  <div class="mark" aria-hidden="true"><i></i></div>
+  <span class="tag"><b>UC02763</b> · Sessão 4 de 15 · 3h20</span>
+  <div class="big">O lugar<br><span>na cabeça</span></div>
+  <p class="lead">Posicionamento: porque é que as pessoas escolhem uma marca quando o produto é quase igual — e como se decide que lugar queremos ocupar.</p>
+  <p class="coord">LAT. PREÇO · LONG. PERCEÇÃO · FORMADOR: RICARDO CARVALHO</p>
+  
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag"><b>Alinhamento</b> · 200 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · A posição · 100 min</h3><ul class="l">
+      <li>As vossas personas, em 60 segundos — 10′</li>
+      <li><b>Atividade 1: prova cega</b> — 30′</li>
+      <li>O que é posicionar — 25′</li>
+      <li>Os quatro eixos — 20′</li>
+      <li>O mapa de posicionamento — 15′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · O território · 100 min</h3><ul class="l">
+      <li><b>Atividade 3: leilão de territórios</b> — 35′</li>
+      <li>Declaração e erros de posicionamento — 15′</li>
+      <li>Agência: mapa e declaração — 30′</li>
+      <li>Ficha online — 15′ · Síntese — 5′</li></ul></div>
+  </div>
+  <p class="muted small">Conteúdo do referencial: importância do posicionamento da empresa — com base no preço, qualidade, inovação e valores da marca.</p>
+  
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="Abertura" data-title="Onde estamos: falta o P">
+  <span class="tag"><b>Continuidade</b> · da sessão 3 para a 4</span>
+  <h2>Falta o P</h2>
+  <div class="flow">
+    <div><span class="n">S</span><b>Segmentação</b><p class="small muted">Dividimos o mercado. Sessão 3.</p></div>
+    <div><span class="n">T</span><b>Mercado-alvo</b><p class="small muted">Escolhemos o segmento. Sessão 3.</p></div>
+    <div class="hl"><span class="n">P</span><b>Posicionamento</b><p class="small muted">Que lugar queremos ocupar na cabeça deles. Hoje.</p></div>
+  </div>
+  <div class="card am"><span class="k">A diferença que muda tudo</span><p>Segmentar e escolher o alvo são decisões que se tomam numa sala de reuniões. O posicionamento também se decide numa sala de reuniões — mas só existe mesmo se acontecer na cabeça de outra pessoa.</p></div>
+  
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="Abertura" data-title="Antes da teoria, uma experiência">
+  <span class="tag"><b>Aviso</b> · atividade 1</span>
+  <h2>Hoje começamos ao contrário</h2>
+  <p class="lead">Em vez de vos dizer o que é posicionamento, vamos fazer uma experiência. No fim, dizem-me vocês.</p>
+  <div class="grid g3">
+    <div class="card"><span class="k">O que vamos fazer</span><p class="small">Provar dois produtos sem saber quais são e escolher o preferido.</p></div>
+    <div class="card"><span class="k">Participação</span><p class="small">É voluntária. Quem não provar faz a contagem dos votos no quadro.</p></div>
+    <div class="card no"><span class="k">Antes de servir</span><p class="small">Vou dizer-vos os ingredientes e os alergénios dos dois produtos. Se houver alguma razão para não provar, digam-me agora.</p></div>
+  </div>
+  
+</section>
+
+<!-- 5 -->
+<section class="slide" data-sec="Prova cega" data-title="Atividade 1 — instruções">
+  <span class="tag"><b>Atividade 1</b> · 30 minutos</span>
+  <h2>Prova cega</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como se faz</h3><ol class="l" style="padding-left:1.2em">
+      <li>Provar A. Depois provar B.</li>
+      <li>Registar na folha qual prefere e porquê, numa palavra.</li>
+      <li>Não falar com os colegas antes de escrever.</li></ol></div>
+    <div class="card ok"><h3>Não há resposta certa</h3><p class="small">Isto não é um teste de paladar. Ninguém acerta nem falha. O que interessa é o que acontece a seguir.</p></div>
+  </div>
+  <p class="muted small">Folha de prova: anexo D, secção 1.</p>
+  
+</section>
+
+<!-- 6 -->
+<section class="slide" data-sec="Prova cega" data-title="Primeira votação">
+  <span class="tag"><b>Fase 1</b> · às cegas</span>
+  <h2>Quantos preferiram A? E B?</h2>
+  <div class="votos">
+    <div><strong>__</strong><span>Produto A</span></div>
+    <div><strong>__</strong><span>Produto B</span></div>
+    <div><strong>__</strong><span>Sem preferência</span></div>
+  </div>
+  <p class="muted small">Registar no quadro. Ainda não revelar nada.</p>
+  
+</section>
+
+<!-- 7 -->
+<section class="slide" data-sec="Prova cega" data-title="Revelação e segunda votação">
+  <span class="tag"><b>Fase 2</b> · com as marcas à vista</span>
+  <h2>Agora que sabem… qual preferem?</h2>
+  <div class="grid g2">
+    <div class="card am"><span class="k">A pergunta</span><p>O líquido nos copos é exatamente o mesmo de há cinco minutos. Mudou alguma coisa dentro do copo?</p></div>
+    <div class="card"><span class="k">Segunda contagem</span><p class="small">Registar ao lado da primeira. A diferença entre as duas colunas é a matéria desta sessão.</p></div>
+  </div>
+  <div class="quiz" data-ok="Exatamente. Mudou o que vocês sabem — e isso basta." data-ko="Olhem para os copos: o produto é o mesmo. Então o que mudou?">
+    <p><b>Se alguém mudou de voto, o que foi que mudou?</b></p>
+    <div class="opts"><button class="opt">O produto</button><button class="opt" data-ok>A informação que temos sobre o produto</button><button class="opt">O paladar de quem provou</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="Prova cega" data-title="Pepsi Challenge e New Coke">
+  <span class="tag"><b>Caso real</b> · 1975 e 1985</span>
+  <h2>Já aconteceu a uma das maiores marcas do mundo</h2>
+  <div class="grid g2">
+    <div class="card"><h3>1975 · Pepsi Challenge</h3><p class="small">A Pepsi monta provas cegas em centros comerciais: dois copos, sem marca, escolha o que preferir. Com frequência, as pessoas escolhiam Pepsi. A campanha correu anos e atacava o que parecia inatacável — o sabor.</p></div>
+    <div class="card no"><h3>1985 · New Coke</h3><p class="small">Depois de milhares de provas cegas internas, a Coca-Cola troca a fórmula. A reação do público foi tal que, <b>79 dias depois</b>, a empresa repôs a fórmula original.</p></div>
+  </div>
+  <div class="card am"><span class="k">A lição</span><p>As provas cegas mediam o sabor. Mas as pessoas não compravam apenas sabor: compravam uma marca, uma memória e um hábito. A Coca-Cola melhorou o produto e esqueceu-se do posicionamento.</p></div>
+  
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="Prova cega" data-title="O que a ressonância mostrou">
+  <span class="tag"><b>Caso real</b> · 2004</span>
+  <h2>O cérebro também prova a marca</h2>
+  <p class="lead">Em 2004, uma equipa liderada por Read Montague, no Baylor College of Medicine, repetiu a prova cega dentro de um aparelho de ressonância magnética e publicou os resultados na revista <i>Neuron</i>.</p>
+  <div class="grid g2">
+    <div class="card"><span class="k">Sem ver a marca</span><p class="small">As preferências dividiam-se, e a atividade concentrava-se em zonas ligadas à recompensa sensorial. Ou seja: provavam o produto.</p></div>
+    <div class="card ok"><span class="k">A ver a marca</span><p class="small">A preferência inclinava-se para a Coca-Cola e ativavam-se zonas associadas à memória e à representação de si próprio. Ou seja: provavam também tudo o que sabiam sobre a marca.</p></div>
+  </div>
+  <p class="muted small">McClure et al. (2004), «Neural Correlates of Behavioral Preference for Culturally Familiar Drinks», Neuron 44(2).</p>
+  
+</section>
+
+<!-- 10 -->
+<section class="slide sep" data-sec="Posicionar" data-title="Separador — O que é posicionar">
+  <div class="grid-map" aria-hidden="true"></div>
+  <span class="num">01</span>
+  <span class="tag"><b>Bloco 1</b> · 25 minutos</span>
+  <h1>Então, o que é posicionar?</h1>
+  <p>Depois de o terem sentido, vamos dar-lhe um nome.</p>
+  
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="Posicionar" data-title="Definição">
+  <span class="tag"><b>Conceito</b> · a definição</span>
+  <h2>Posicionamento</h2>
+  <p class="def">O <b>lugar que uma marca ocupa na mente do público</b>, por comparação com as marcas concorrentes.<small>Não é o que a empresa diz de si própria. É o que fica na cabeça de quem recebe a mensagem.</small></p>
+  <div class="grid g3">
+    <div class="card"><span class="k">Lugar</span><p class="small">Ocupa espaço. E o espaço é escasso.</p></div>
+    <div class="card"><span class="k">Na mente</span><p class="small">Não está no produto nem na fábrica. Está na cabeça das pessoas.</p></div>
+    <div class="card"><span class="k">Por comparação</span><p class="small">Nunca é absoluto. É sempre em relação aos outros.</p></div>
+  </div>
+  <p class="muted small">Al Ries e Jack Trout, artigos na Advertising Age (1972) e livro «Positioning: The Battle for Your Mind» (1981).</p>
+  
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="Posicionar" data-title="O STP completo">
+  <span class="tag"><b>Processo</b> · a ordem importa</span>
+  <h2>A ordem não é negociável</h2>
+  <div class="flow">
+    <div><span class="n">1</span><b>Segmentar</b><p class="small muted">Dividir o mercado em grupos semelhantes.</p></div>
+    <div><span class="n">2</span><b>Escolher o alvo</b><p class="small muted">Decidir que segmento servir.</p></div>
+    <div class="hl"><span class="n">3</span><b>Posicionar</b><p class="small muted">Decidir que lugar ocupar na cabeça desse público.</p></div>
+  </div>
+  <div class="card no"><span class="k">O erro mais caro</span><p>Começar pela ideia criativa sem saber para quem se está a criar. Uma boa ideia dirigida ao público errado é dinheiro deitado fora com estilo.</p></div>
+  
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="Posicionar" data-title="Pretendido e percebido">
+  <span class="tag"><b>Conceito</b> · dois posicionamentos</span>
+  <h2>O que queremos ser e o que já somos</h2>
+  <div class="grid g2">
+    <div class="card pl"><h3>Pretendido</h3><p class="small">O lugar que a empresa <b>quer</b> ocupar. Escreve-se numa declaração de posicionamento. Quem o controla: a empresa.</p></div>
+    <div class="card ok"><h3>Percebido</h3><p class="small">O lugar que a marca ocupa <b>de facto</b> na cabeça do público, hoje. Quem o controla: o público.</p></div>
+  </div>
+  <div class="card am"><span class="k">A distância entre os dois</span><p>É o trabalho da campanha publicitária. E mede-se perguntando às pessoas — não adivinhando numa reunião.</p></div>
+  
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="Posicionar" data-title="A escada mental">
+  <span class="tag"><b>Ries e Trout</b> · lei da escada</span>
+  <h2>A escada tem poucos degraus</h2>
+  <p class="lead">Para cada categoria, guardamos na cabeça uma lista curta de marcas, por ordem. Raramente mais de três ou quatro.</p>
+  <div class="grid g4">
+    <div class="card"><span class="k">Pasta de dentes</span><p class="small">Diga três marcas. Conseguiu? E a quarta?</p></div>
+    <div class="card"><span class="k">Seguros</span><p class="small">E agora? Custa mais?</p></div>
+    <div class="card"><span class="k">Pastelarias da sua terra</span><p class="small">Quantas lhe vêm à cabeça, por ordem?</p></div>
+    <div class="card am"><span class="k">A conclusão</span><p class="small">Se não está nos primeiros degraus, para o público é como se não existisse.</p></div>
+  </div>
+  
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="Posicionar" data-title="A lei da liderança">
+  <span class="tag"><b>Ries e Trout</b> · lei da liderança</span>
+  <h2>É mais fácil ser o primeiro do que ser o melhor</h2>
+  <p class="lead">Numa categoria cheia, disputar o primeiro degrau custa fortunas. Por isso tantas marcas preferem inventar uma categoria nova onde possam ser as primeiras.</p>
+  <div class="grid g2">
+    <div class="card no"><span class="k">Caminho difícil</span><p class="small">«Somos a melhor pastelaria da cidade.» Contra quem? Com que prova? E quem decide?</p></div>
+    <div class="card ok"><span class="k">Caminho possível</span><p class="small">«Somos a única pastelaria da cidade que entrega bolos de festa no próprio dia.» Categoria nova, primeiro lugar garantido.</p></div>
+  </div>
+  
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="Posicionar" data-title="O que o posicionamento não é">
+  <span class="tag"><b>Fronteiras</b> · evitar confusões</span>
+  <h2>Posicionamento não é…</h2>
+  <div class="grid g2">
+    <div class="card no"><span class="k">Não é o logótipo</span><p class="small">A identidade visual exprime o posicionamento; não o substitui.</p></div>
+    <div class="card no"><span class="k">Não é o slogan</span><p class="small">O slogan é a ponta visível. A posição está por baixo.</p></div>
+    <div class="card no"><span class="k">Não é o produto</span><p class="small">Dois produtos iguais podem ocupar posições opostas. Acabámos de o provar com dois copos.</p></div>
+    <div class="card no"><span class="k">Não é investir muito</span><p class="small">Muito dinheiro sem ideia clara compra presença, não posição.</p></div>
+  </div>
+  
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="Posicionar" data-title="Mini-quiz 1">
+  <span class="tag"><b>Verificação</b> · mini-quiz</span>
+  <h2>Confirmar antes de avançar</h2>
+  <div class="quiz" data-ok="Certo: na mente do público." data-ko="Ainda não. Onde é que a batalha se trava, segundo Ries e Trout?">
+    <p><b>1.</b> Onde se trava a batalha do posicionamento?</p>
+    <div class="opts"><button class="opt">Na fábrica</button><button class="opt" data-ok>Na mente do consumidor</button><button class="opt">No linear do supermercado</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: é falso. O que conta é o percebido." data-ko="Pense em quem controla cada um dos dois posicionamentos.">
+    <p><b>2.</b> «O posicionamento de uma marca é aquilo que está escrito no plano de marketing.»</p>
+    <div class="opts"><button class="opt">Verdadeiro</button><button class="opt" data-ok>Falso</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: a escada mental de cada categoria tem poucos degraus." data-ko="Porque é que não cabem lá todas as marcas?">
+    <p><b>3.</b> Porque é que é tão difícil entrar numa categoria já ocupada?</p>
+    <div class="opts"><button class="opt">Porque a publicidade é cara</button><button class="opt" data-ok>Porque a escada mental tem poucos degraus</button><button class="opt">Porque os produtos são todos iguais</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="Eixos" data-title="Os quatro eixos">
+  <span class="tag"><b>Referencial</b> · os quatro eixos</span>
+  <h2>Por onde se escolhe uma posição</h2>
+  <div class="grid g4">
+    <div class="card pl"><span class="k">Eixo 1</span><h3>Preço</h3><p class="small">O mesmo por menos, ou o suficiente pelo mínimo.</p></div>
+    <div class="card"><span class="k">Eixo 2</span><h3>Qualidade</h3><p class="small">É melhor: dura mais, sabe melhor, falha menos.</p></div>
+    <div class="card"><span class="k">Eixo 3</span><h3>Inovação</h3><p class="small">Faz o que mais ninguém faz, ou de maneira nova.</p></div>
+    <div class="card am"><span class="k">Eixo 4</span><h3>Valores da marca</h3><p class="small">Partilho aquilo em que acredita.</p></div>
+  </div>
+  <p class="muted small">São os quatro eixos nomeados no referencial desta UC. Nenhum é melhor do que os outros — o que conta é conseguir sustentá-lo.</p>
+  
+</section>
+
+<!-- 19 -->
+<section class="slide" data-sec="Eixos" data-title="O que cada eixo exige">
+  <span class="tag"><b>Eixos</b> · o preço a pagar por cada um</span>
+  <h2>Cada eixo tem uma fatura</h2>
+  <div class="grid g2">
+    <div class="card pl"><h3>Preço</h3><p class="small"><b>Exige:</b> escala, poder de compra, custos baixos.<br><b>Risco:</b> guerra de preços. Há sempre quem desça mais.</p></div>
+    <div class="card"><h3>Qualidade</h3><p class="small"><b>Exige:</b> prova verificável — matéria-prima, processo, garantia, tempo de casa.<br><b>Risco:</b> afirmar sem provar. «Qualidade» dita por todos não significa nada.</p></div>
+    <div class="card"><h3>Inovação</h3><p class="small"><b>Exige:</b> ritmo. Lançar coisas novas com regularidade.<br><b>Risco:</b> ser copiado em três meses. O ritmo é que posiciona, não o lançamento isolado.</p></div>
+    <div class="card am"><h3>Valores da marca</h3><p class="small"><b>Exige:</b> coerência total, incluindo portas adentro.<br><b>Risco:</b> ser apanhado em contradição. Pior do que não comunicar nada.</p></div>
+  </div>
+  
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="Eixos" data-title="A armadilha do preço">
+  <span class="tag"><b>Aviso</b> · para empresas pequenas</span>
+  <h2>O eixo do preço é uma armadilha</h2>
+  <p class="lead">É o território mais disputado e o único que uma microempresa não consegue defender. Do outro lado está sempre alguém que compra mil vezes mais barato do que ela.</p>
+  <div class="grid g2">
+    <div class="card no"><span class="k">O que acontece</span><p class="small">A empresa baixa o preço, a margem desaparece, deixa de poder investir em qualidade — e o cliente que veio pelo preço vai-se embora assim que aparecer um preço melhor.</p></div>
+    <div class="card ok"><span class="k">O que fazer</span><p class="small">Mudar de eixo. Competir onde a dimensão não decide: qualidade demonstrável, proximidade, serviço, origem, ritmo.</p></div>
+  </div>
+  
+</section>
+
+<!-- 21 -->
+<section class="slide" data-sec="Eixos" data-title="Quatro posições para a mesma pastelaria">
+  <span class="tag"><b>Exemplo encadeado</b> · Pastelaria Doce Vale</span>
+  <h2>A mesma loja, quatro posições</h2>
+  <div class="grid g2">
+    <div class="card"><span class="k">Preço</span><p class="small"><b>«O bolo de aniversário mais barato da cidade.»</b><br>Comunicação com preços grandes e promoções. Margem apertada, clientes pouco fiéis.</p></div>
+    <div class="card ok"><span class="k">Qualidade</span><p class="small"><b>«Bolos feitos de raiz, todos os dias, com manteiga e ovos do dia.»</b><br>Mostrar o fabrico, falar de ingredientes. Preço médio-alto defensável.</p></div>
+    <div class="card"><span class="k">Inovação</span><p class="small"><b>«Sabores novos todas as semanas.»</b><br>Calendário de lançamentos, redes rápidas, público jovem. Exige fôlego de produção.</p></div>
+    <div class="card am"><span class="k">Valores</span><p class="small"><b>«Uma pastelaria da terra: fornecedores locais e nada deitado fora.»</b><br>Histórias dos produtores, transparência. Exige mesmo cumprir.</p></div>
+  </div>
+  
+</section>
+
+<!-- 22 -->
+<section class="slide" data-sec="Eixos" data-title="Outras vias de diferenciação">
+  <span class="tag"><b>Para lá dos quatro</b> · quando tudo está ocupado</span>
+  <h2>Há mais sítios onde ser diferente</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Serviço</span><p class="small">Rapidez, horário, entrega, apoio. A única padaria que entrega às empresas antes das nove.</p></div>
+    <div class="card"><span class="k">Pessoas</span><p class="small">Quem atende e como. A loja onde o dono sabe o nome de toda a gente.</p></div>
+    <div class="card"><span class="k">Canal</span><p class="small">Estar onde os outros não estão. Encomenda por WhatsApp, levantamento ao postigo.</p></div>
+    <div class="card"><span class="k">Ocasião de uso</span><p class="small">Apropriar-se de um momento. O bolo do domingo. O lanche de quem sai do turno da noite.</p></div>
+    <div class="card"><span class="k">Público</span><p class="small">Dirigir-se a quem ninguém trata bem. Doçaria para quem tem de evitar açúcar.</p></div>
+    <div class="card"><span class="k">Origem</span><p class="small">A terra, a casa, a história. Receita de família com três gerações, com nomes e datas.</p></div>
+  </div>
+  
+</section>
+
+<!-- 23 -->
+<section class="slide" data-sec="Eixos" data-title="Atividade 2 — que eixo é este?">
+  <span class="tag"><b>Atividade 2</b> · em pares · 8 minutos</span>
+  <h2>Que eixo é este?</h2>
+  <p class="small muted">Clicar em cada frase para ver a resposta.</p>
+  <div class="grid g2">
+    <button class="flip">«Leve dois, pague um, todos os dias do ano.»<span class="back">Preço</span></button>
+    <button class="flip">«Vinte e quatro horas de fermentação. Nem uma a menos.»<span class="back">Qualidade</span></button>
+    <button class="flip">«Um sabor novo todas as semanas.»<span class="back">Inovação</span></button>
+    <button class="flip">«Todos os nossos fornecedores estão a menos de 30 km.»<span class="back">Valores da marca</span></button>
+    <button class="flip">«Sete anos de garantia. Nenhum concorrente dá mais de três.»<span class="back">Qualidade</span></button>
+    <button class="flip">«Entregamos em 20 minutos ou é grátis.»<span class="back">Nenhum dos quatro: é serviço</span></button>
+    <button class="flip">«A primeira marca portuguesa com embalagem 100 % reciclada.»<span class="back">Valores, com inovação</span></button>
+    <button class="flip">«O mesmo que as outras marcas, a metade do preço.»<span class="back">Preço</span></button>
+  </div>
+  
+</section>
+
+<!-- 24 -->
+<section class="slide" data-sec="Mapa" data-title="O mapa de posicionamento">
+  <span class="tag"><b>Ferramenta</b> · mapa de posicionamento</span>
+  <h2>Ver o mercado numa folha</h2>
+  <p class="lead">Duas dimensões, todas as marcas marcadas — e, sobretudo, os sítios onde não está ninguém.</p>
+  <div class="grid g3">
+    <div class="card"><span class="k">Serve para</span><p class="small">Perceber onde estamos face aos outros, sem opiniões.</p></div>
+    <div class="card"><span class="k">Serve sobretudo para</span><p class="small">Encontrar espaços vazios — oportunidades que ninguém ocupou.</p></div>
+    <div class="card am"><span class="k">Cuidado</span><p class="small">Um canto vazio tanto pode ser uma oportunidade como um precipício. Há espaços vazios porque não há ali mercado.</p></div>
+  </div>
+  
+</section>
+
+<!-- 25 -->
+<section class="slide" data-sec="Mapa" data-title="Como se constrói">
+  <span class="tag"><b>Método</b> · quatro passos</span>
+  <h2>Construir o mapa</h2>
+  <div class="flow">
+    <div><span class="n">1</span><b>Escolher dois eixos</b><p class="small muted">Critérios que o público usa mesmo para decidir.</p></div>
+    <div><span class="n">2</span><b>Listar concorrentes</b><p class="small muted">Incluindo os indiretos. O supermercado também vende bolos.</p></div>
+    <div><span class="n">3</span><b>Marcar por perceção</b><p class="small muted">Como o público vê, não como tecnicamente é.</p></div>
+    <div class="hl"><span class="n">4</span><b>Ler os vazios</b><p class="small muted">Está vazio porque ninguém se lembrou — ou porque não há mercado?</p></div>
+  </div>
+  <div class="card"><span class="k">O passo que gera mais erros</span><p class="small">O primeiro. Eixos que só interessam à empresa dão mapas bonitos e inúteis. «Número de funcionários» não é um critério de decisão de ninguém.</p></div>
+  
+</section>
+
+<!-- 26 -->
+<section class="slide" data-sec="Mapa" data-title="Erros ao fazer o mapa">
+  <span class="tag"><b>Verificação</b> · o mapa é útil?</span>
+  <h2>Antes de acreditar no vosso mapa</h2>
+  <div class="grid g2">
+    <div class="card ok"><h3>Sinais de um mapa útil</h3><ul class="l">
+      <li>Os eixos são critérios que o público usa para escolher.</li>
+      <li>Estão lá os concorrentes indiretos.</li>
+      <li>As marcas estão marcadas pela perceção do público.</li></ul></div>
+    <div class="card no"><h3>Sinais de um mapa inútil</h3><ul class="l">
+      <li>Os eixos interessam à empresa e a mais ninguém.</li>
+      <li>Só aparece a nossa marca, ou só os concorrentes simpáticos.</li>
+      <li>As posições foram marcadas pela realidade técnica, não pela perceção.</li></ul></div>
+  </div>
+  <div class="card am"><span class="k">Regra prática</span><p class="small">Se o público acha que um produto é artesanal, ele ocupa a posição de artesanal — mesmo que não o seja. O mapa descreve cabeças, não fábricas.</p></div>
+  
+</section>
+
+<!-- 27 -->
+<section class="slide" data-sec="Mapa" data-title="Mapa da Doce Vale">
+  <span class="tag"><b>Exemplo</b> · Pastelaria Doce Vale</span>
+  <h2>Onde está cada um</h2>
+  <div class="mapa">
+    <div class="hd"></div><div class="hd">Perceção industrial</div><div class="hd">Perceção artesanal</div>
+    <div class="side">Preço alto</div>
+    <div class="cel"><b>Cadeia do centro comercial</b><small>Posição frágil: paga-se caro por produto regenerado.</small></div>
+    <div class="cel"><b>Doce Vale · Pastelaria do Mercado</b><small>Território disputado, mas sustentável.</small></div>
+    <div class="side">Preço baixo</div>
+    <div class="cel"><b>Supermercado</b><small>Sólido e inatacável por uma microempresa.</small></div>
+    <div class="cel livre"><b>Padaria do Bairro</b><small>Difícil de sustentar: artesanal sai caro.</small></div>
+    <div class="axis">← industrial · eixo da perceção de fabrico · artesanal →</div>
+  </div>
+  <div class="card am"><span class="k">A leitura</span><p class="small">A Doce Vale não deve descer no preço: encontra lá quem compra mil vezes mais barato. Deve afastar-se para a direita e tornar visível o que já faz.</p></div>
+  
+</section>
+
+<!-- 28 -->
+<section class="slide sep" data-sec="Leilão" data-title="Separador — O leilão">
+  <div class="grid-map" aria-hidden="true"></div>
+  <span class="num">02</span>
+  <span class="tag"><b>Bloco 2</b> · 35 minutos</span>
+  <h1>Leilão de territórios</h1>
+  <p>Há dez lugares na cabeça do público. Há mais agências do que lugares bons. Vamos ver quem fica com o quê.</p>
+  
+</section>
+
+<!-- 29 -->
+<section class="slide" data-sec="Leilão" data-title="Regras do leilão">
+  <span class="tag"><b>Atividade 3</b> · regras</span>
+  <h2>As regras, e são poucas</h2>
+  <div class="grid g2">
+    <div class="card"><span class="k">1</span><p class="small">Cada agência tem <b>100 créditos</b>. Não há crédito nem empréstimos.</p></div>
+    <div class="card"><span class="k">2</span><p class="small">Dez territórios, um de cada vez, licitação <b>aberta e em voz alta</b>. Lance mínimo 5; subidas de 5 em 5.</p></div>
+    <div class="card"><span class="k">3</span><p class="small">Cada território vai para <b>uma só agência</b>.</p></div>
+    <div class="card am"><span class="k">4</span><p class="small">Nenhuma agência pode arrematar <b>mais de dois</b> territórios.</p></div>
+    <div class="card no"><span class="k">5</span><p class="small">Podem terminar <b>sem nada</b>. Às vezes é a decisão mais inteligente da sala.</p></div>
+  </div>
+  
+</section>
+
+<!-- 30 -->
+<section class="slide" data-sec="Leilão" data-title="Os dez territórios">
+  <span class="tag"><b>Lotes</b> · dez lugares na cabeça do público</span>
+  <h2>O que está à venda</h2>
+  <div class="terr">
+    <div><span>01</span><b>O mais barato</b></div>
+    <div><span>02</span><b>O mais rápido</b></div>
+    <div><span>03</span><b>O mais de confiança</b></div>
+    <div><span>04</span><b>O mais saudável</b></div>
+    <div><span>05</span><b>O mais autêntico</b></div>
+    <div><span>06</span><b>O mais inovador</b></div>
+    <div><span>07</span><b>O mais sustentável</b></div>
+    <div><span>08</span><b>O mais próximo</b></div>
+    <div><span>09</span><b>O mais exclusivo</b></div>
+    <div><span>10</span><b>O mais divertido</b></div>
+  </div>
+  <p class="muted small">Cartões para recortar: anexo D, secção 2. Folha de licitação: secção 3.</p>
+  
+</section>
+
+<!-- 31 -->
+<section class="slide" data-sec="Leilão" data-title="A viragem">
+  <span class="tag"><b>Segunda parte</b> · só depois do leilão</span>
+  <h2>Uma pergunta que ninguém fez antes de licitar</h2>
+  <p class="lead">O território que compraram serve mesmo para o vosso cliente?</p>
+  <div class="grid g3">
+    <div class="card"><span class="k">1</span><p class="small">É compatível com o nosso cliente? Conseguimos prová-lo?</p></div>
+    <div class="card"><span class="k">2</span><p class="small">Se não é: trocamos de território, mesmo tendo gasto créditos, ou mudamos alguma coisa no cliente?</p></div>
+    <div class="card"><span class="k">3</span><p class="small">Se ficámos sem nada: qual ocupamos — e porque é que ninguém o quis?</p></div>
+  </div>
+  
+</section>
+
+<!-- 32 -->
+<section class="slide" data-sec="Leilão" data-title="Debriefing e posições competitivas">
+  <span class="tag"><b>Debriefing</b> · o que o leilão ensina</span>
+  <h2>Quatro lições e uma caso real</h2>
+  <div class="grid g2">
+    <div class="card"><span class="k">Lição 1</span><p class="small">Os territórios são escassos. Entrar num território ocupado por uma marca forte custa caro.</p></div>
+    <div class="card"><span class="k">Lição 2</span><p class="small">Gastar tudo no primeiro é o erro mais comum — e é o que fazem as empresas que querem ser as mais baratas sem terem estrutura.</p></div>
+    <div class="card no"><span class="k">Lição 3</span><p class="small">Comprar o território errado é pior do que não comprar nenhum.</p></div>
+    <div class="card am"><span class="k">Lição 4</span><p class="small">O território mais disputado costuma ser o do preço — e é o que uma empresa pequena menos consegue defender.</p></div>
+  </div>
+  <div class="card ok"><span class="k">Avis, 1962 · o segundo lugar como argumento</span><p class="small">A Avis era a segunda empresa de aluguer de automóveis dos Estados Unidos, atrás da Hertz. Em vez de esconder a posição, assumiu-a: <b>«We try harder»</b> — esforçamo-nos mais. Quem é segundo tem de tratar melhor o cliente. Posições competitivas: <b>líder</b>, <b>desafiante</b>, <b>seguidor</b> e <b>especialista de nicho</b> — e a mais realista para os vossos clientes é a última.</p></div>
+  
+</section>
+
+<!-- 33 -->
+<section class="slide" data-sec="Declaração" data-title="Da posição à declaração">
+  <span class="tag"><b>Transição</b> · escrever a posição</span>
+  <h2>Agora é preciso pôr isto no papel</h2>
+  <p class="lead">Escolhido o território, falta fixá-lo num documento que toda a gente — empresa e agência — possa consultar e seguir.</p>
+  <div class="card am"><span class="k">Porque é que isto importa</span><p>Sem documento, cada pessoa da equipa trabalha com uma ideia ligeiramente diferente na cabeça. Ao fim de seis peças, a campanha já não diz a mesma coisa. É assim que nasce o posicionamento confuso.</p></div>
+  
+</section>
+
+<!-- 34 -->
+<section class="slide" data-sec="Declaração" data-title="A fórmula em seis partes">
+  <span class="tag"><b>Ferramenta</b> · declaração de posicionamento</span>
+  <h2>Seis perguntas, seis linhas</h2>
+  <div class="form6">
+    <div><b>Para…</b><span>Quem é o público-alvo?</span></div>
+    <div><b>Que…</b><span>De que precisa ou o que valoriza?</span></div>
+    <div><b>A marca X é…</b><span>Em que categoria se inscreve?</span></div>
+    <div><b>Que…</b><span>Qual é o benefício principal?</span></div>
+    <div><b>Ao contrário de…</b><span>Face a quem se diferencia?</span></div>
+    <div><b>Porque…</b><span>Qual é a prova?</span></div>
+  </div>
+  <p class="muted small">É um documento interno. Não se publica.</p>
+  
+</section>
+
+<!-- 35 -->
+<section class="slide" data-sec="Declaração" data-title="Exemplo completo">
+  <span class="tag"><b>Exemplo</b> · Pastelaria Doce Vale</span>
+  <h2>A declaração, preenchida</h2>
+  <div class="form6">
+    <div><b>Para</b><span>as famílias da cidade com filhos em idade escolar</span></div>
+    <div><b>Que</b><span>querem celebrar datas importantes sem passar o fim de semana na cozinha</span></div>
+    <div><b>A Doce Vale é</b><span>a pastelaria de bairro</span></div>
+    <div><b>Que</b><span>faz bolos de festa de raiz e os entrega prontos no próprio dia</span></div>
+    <div><b>Ao contrário de</b><span>as pastelarias de centro comercial, que vendem produto regenerado</span></div>
+    <div><b>Porque</b><span>amassa tudo no local, todos os dias, desde 1987</span></div>
+  </div>
+  <div class="card ok"><span class="k">Reparem</span><p class="small">Cada linha dá ordens concretas: o público diz a quem falar, o benefício diz o que prometer, a prova diz o que mostrar nas fotografias.</p></div>
+  
+</section>
+
+<!-- 36 -->
+<section class="slide" data-sec="Declaração" data-title="Declaração não é assinatura">
+  <span class="tag"><b>Fronteiras</b> · não confundir</span>
+  <h2>Uma é para dentro, outra é para fora</h2>
+  <div class="grid g2">
+    <div class="card pl"><h3>Declaração de posicionamento</h3><ul class="l">
+      <li>Interna. Não se publica.</li>
+      <li>Longa e explicativa: seis partes.</li>
+      <li>Serve para alinhar a equipa.</li></ul></div>
+    <div class="card am"><h3>Assinatura (slogan)</h3><ul class="l">
+      <li>Pública. Aparece nas peças.</li>
+      <li>Curta e memorável.</li>
+      <li>Nasce da declaração, mas não a substitui.</li></ul></div>
+  </div>
+  <p class="muted small">A assinatura é trabalhada em detalhe na sessão 10, com o conceito criativo.</p>
+  
+</section>
+
+<!-- 37 -->
+<section class="slide" data-sec="Declaração" data-title="Teste de resistência">
+  <span class="tag"><b>Verificação</b> · antes de entregar</span>
+  <h2>Cinco perguntas que desmontam uma declaração fraca</h2>
+  <div class="chk" data-check="out1">
+    <label><input type="checkbox"> A nossa concorrência <b>não</b> podia usar esta mesma declaração sem mentir.</label>
+    <label><input type="checkbox"> Conseguimos provar a parte do «porque» com factos concretos.</label>
+    <label><input type="checkbox"> Um cliente conseguiria repetir a ideia por palavras dele.</label>
+    <label><input type="checkbox"> A declaração cabe em menos de 60 palavras.</label>
+    <label><input type="checkbox"> Não estamos a prometer nada que o cliente não cumpra hoje.</label>
+  </div>
+  <p class="small muted" id="out1"></p>
+  
+</section>
+
+<!-- 38 -->
+<section class="slide" data-sec="Declaração" data-title="Os quatro erros">
+  <span class="tag"><b>Kotler</b> · erros de posicionamento</span>
+  <h2>Quatro maneiras de falhar</h2>
+  <div class="grid g2">
+    <div class="card no"><h3>Subposicionamento</h3><p class="small">Não transmite nada de distintivo. Ninguém sabe dizer o que a marca é.<br><i>«Qualidade e simpatia ao seu dispor.»</i></p></div>
+    <div class="card no"><h3>Sobreposicionamento</h3><p class="small">Vista de forma demasiado estreita; perde clientes que serviria bem.<br><i>Conhecida só pelos bolos de casamento, quando vende pão todos os dias.</i></p></div>
+    <div class="card no"><h3>Posicionamento confuso</h3><p class="small">Diz coisas diferentes em momentos diferentes.<br><i>Esta semana é a mais barata; para o mês é a mais exclusiva.</i></p></div>
+    <div class="card no"><h3>Posicionamento duvidoso</h3><p class="small">A promessa é exagerada e ninguém acredita.<br><i>«O melhor do país», dito por quem ninguém conhece fora da freguesia.</i></p></div>
+  </div>
+  
+</section>
+
+<!-- 39 -->
+<section class="slide" data-sec="Declaração" data-title="Reposicionamento">
+  <span class="tag"><b>Conceito</b> · mudar de lugar</span>
+  <h2>E se já estamos no sítio errado?</h2>
+  <p class="lead">Reposicionar é mudar deliberadamente o lugar que a marca ocupa na cabeça do público.</p>
+  <div class="grid g2">
+    <div class="card"><span class="k">Quando se faz</span><ul class="l">
+      <li>O público envelheceu com a marca.</li>
+      <li>O mercado mudou.</li>
+      <li>A concorrência ocupou o território.</li>
+      <li>A empresa passou a fazer outra coisa.</li></ul></div>
+    <div class="card no"><span class="k">O que custa</span><p class="small">Tempo e dinheiro. A memória do público resiste: a posição antiga fica lá durante anos. Não basta mudar o slogan — é preciso prova nova e persistência.</p></div>
+  </div>
+  <div class="card am"><span class="k">Para microempresas</span><p class="small">Afinar o posicionamento é quase sempre mais sensato do que o virar do avesso.</p></div>
+  
+</section>
+
+<!-- 40 -->
+<section class="slide" data-sec="Declaração" data-title="Posicionamento e verdade">
+  <span class="tag"><b>Ética</b> · e mini-quiz</span>
+  <h2>Prometer obriga</h2>
+  <p class="lead">Um posicionamento assenta numa promessa — e uma promessa publicitária está sujeita ao <b>princípio da veracidade</b> do Código da Publicidade (Decreto-Lei n.º 330/90, artigo 10.º).</p>
+  <div class="card no"><span class="k">Na prática</span><p class="small">«O melhor», «o número um» e «o mais natural» não são apenas questões de bom gosto. Se não forem demonstráveis, podem configurar publicidade enganosa (artigo 11.º). Posicionar-se pela qualidade obriga a poder prová-la; pelos valores, obriga a cumpri-los.</p></div>
+  <div class="quiz" data-ok="Certo: subposicionamento — não diz nada que distinga." data-ko="Releia a frase. O que é que ela diz que a concorrência não pudesse dizer?">
+    <p><b>1.</b> «Qualidade e simpatia ao seu dispor.» Que erro é este?</p>
+    <div class="opts"><button class="opt" data-ok>Subposicionamento</button><button class="opt">Sobreposicionamento</button><button class="opt">Posicionamento duvidoso</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: a declaração é interna; a assinatura é pública." data-ko="Qual das duas é que o público chega a ler?">
+    <p><b>2.</b> Qual é a diferença entre declaração e assinatura?</p>
+    <div class="opts"><button class="opt">Nenhuma</button><button class="opt" data-ok>A declaração é interna e completa; a assinatura é pública e curta</button><button class="opt">A declaração é para rádio e a assinatura para imprensa</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: duvidoso — a promessa não é credível face ao que se conhece da marca." data-ko="O problema não é a marca dizer pouco. É o público não acreditar.">
+    <p><b>3.</b> Uma loja de bairro anuncia «o melhor do país». Que erro é este?</p>
+    <div class="opts"><button class="opt">Confuso</button><button class="opt" data-ok>Duvidoso</button><button class="opt">Sobreposicionamento</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 41 -->
+<section class="slide" data-sec="Projeto" data-title="Projeto da agência">
+  <span class="tag"><b>Projeto</b> · 30 minutos</span>
+  <h2>Agora para o vosso cliente</h2>
+  <div class="grid g4">
+    <div class="card"><span class="k">Passo 1 · 10′</span><h3>Mapa</h3><p class="small">Dois eixos, o cliente e três concorrentes. Identificar o espaço vazio.</p></div>
+    <div class="card"><span class="k">Passo 2 · 5′</span><h3>Território</h3><p class="small">O que arremataram serve? Se não, qual escolhem e porquê?</p></div>
+    <div class="card"><span class="k">Passo 3 · 10′</span><h3>Declaração</h3><p class="small">As seis linhas, preenchidas para o vosso cliente.</p></div>
+    <div class="card am"><span class="k">Passo 4 · 5′</span><h3>Teste</h3><p class="small">As cinco perguntas do teste de resistência.</p></div>
+  </div>
+  <p class="muted small">Anexo C. Entregar no fim da sessão.</p>
+  
+</section>
+
+<!-- 42 -->
+<section class="slide" data-sec="Projeto" data-title="Onde isto vai dar">
+  <span class="tag"><b>Fio condutor</b> · o dossiê de campanha</span>
+  <h2>Isto não acaba hoje</h2>
+  <div class="flow">
+    <div><span class="n">3</span><b>Persona</b><p class="small muted">Para quem falamos.</p></div>
+    <div class="hl"><span class="n">4</span><b>Posicionamento</b><p class="small muted">Que lugar queremos. Hoje.</p></div>
+    <div><span class="n">10</span><b>Conceito criativo</b><p class="small muted">A ideia que traduz o lugar.</p></div>
+    <div><span class="n">15</span><b>Pitch final</b><p class="small muted">Tudo junto, defendido perante o cliente.</p></div>
+  </div>
+  <div class="card"><span class="k">Por isso é que o rigor de hoje conta</span><p class="small">Uma declaração vaga hoje dá um conceito criativo vago mais à frente, e um pitch que não convence ninguém no fim.</p></div>
+  
+</section>
+
+<!-- 43 -->
+<section class="slide" data-sec="Fecho" data-title="Ficha online">
+  <span class="tag"><b>Avaliação</b> · 15 minutos</span>
+  <h2>Ficha de trabalho n.º 4</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Formato</span><p class="small">12 questões, três grupos, 100 pontos convertidos para 0–20 valores.</p></div>
+    <div class="card"><span class="k">Como</span><p class="small">Individual, no computador, com consulta do texto de apoio.</p></div>
+    <div class="card am"><span class="k">Atenção</span><p class="small">Duas questões são sobre as atividades de hoje. Quem esteve atento ao leilão e à prova cega não tem dificuldade.</p></div>
+  </div>
+  <p class="coord" style="color:var(--muted)">FICHA: UC02763-S04</p>
+  
+</section>
+
+<!-- 44 -->
+<section class="slide" data-sec="Fecho" data-title="Três ideias-chave">
+  <span class="tag"><b>Síntese</b> · o que fica de hoje</span>
+  <h2>Três ideias para levar</h2>
+  <div class="grid g3">
+    <div class="card pl"><span class="k">01</span><p>O posicionamento não está no produto. Está na cabeça das pessoas — e nós provámos isso com dois copos.</p></div>
+    <div class="card"><span class="k">02</span><p>Não se pode ser tudo. Escolher um território é, sobretudo, desistir dos outros nove.</p></div>
+    <div class="card am"><span class="k">03</span><p>Prometer obriga. Um posicionamento sem prova é um posicionamento duvidoso — e, às vezes, é publicidade enganosa.</p></div>
+  </div>
+  
+</section>
+
+<!-- 45 -->
+<section class="slide" data-sec="Fecho" data-title="Próxima sessão">
+  <span class="tag"><b>Sessão 5</b> · o que vem a seguir</span>
+  <h2>Para a próxima</h2>
+  <div class="grid g2">
+    <div class="card pl"><span class="k">Tema</span><h3>Publicidade e branding</h3><p>Da posição escolhida à identidade da marca: nome, identidade visual, tom de voz e valor de marca.</p></div>
+    <div class="card"><span class="k">Tarefa da agência</span><h3>Caçar posicionamentos</h3><p>Trazer duas marcas: uma cujo posicionamento se perceba em três segundos e outra que não se perceba de todo. Vamos compará-las.</p></div>
+  </div>
+  
+</section>
+
+<!-- 46 -->
+<section class="slide" data-sec="Fecho" data-title="Sumário">
+  <span class="tag"><b>Sumário</b> · sessão 4</span>
+  <h2>Sumário</h2>
+  <p class="def">Posicionamento: conceito, lugar no processo STP e distinção entre posicionamento pretendido e percebido. Experiência de prova cega e discussão do caso Pepsi Challenge. Eixos de posicionamento: preço, qualidade, inovação e valores da marca. Construção e leitura do mapa de posicionamento. Posições de líder, desafiante, seguidor e especialista e vias de diferenciação. Leilão de territórios mentais: escassez, foco e coerência com o cliente. Declaração de posicionamento, erros de posicionamento e reposicionamento. Projeto da agência: mapa e declaração de posicionamento do cliente. Resolução da ficha de trabalho n.º 4.</p>
+  
+</section>
+
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3></h3><ol></ol>';c.querySelector('h3').textContent=g.n;const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>';b.append(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' critérios verificados'+(on===all.length?' — pronto.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>

@@ -1,0 +1,967 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Caixa de Entrada e Banners</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Conceito: caixa de correio e grelha de anúncios — cabeçalhos de email (De/Assunto) como etiquetas, envelope como motivo de capa, formatos de banner desenhados à escala; azul-envelope para o email, verde-enviado para o que funciona, amarelo-post-it para o que pede ação */
+:root{
+  --bg:#F2F4F8; --card:#FFFFFF; --ink:#141B2D; --muted:#56607A; --line:#D5DBE7;
+  --blue:#2B59FF; --blue-soft:#E3E9FF; --green:#0F9463; --green-soft:#DDF3EA; --post:#FFD24A; --post-soft:#FFF4CC; --red:#D93A40; --red-soft:#FBE1E2;
+  --deep:#141B2D; --on-deep:#F2F4F8; --on-deep-mut:#AEB7CC;
+  --f-disp:"Syne","Arial Black",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1220; --card:#171D2F; --ink:#E8ECF6; --muted:#9AA5C0; --line:#28314A;
+  --blue:#7C98FF; --blue-soft:#1C2650; --green:#4CD39B; --green-soft:#12322A; --post:#FFD866; --post-soft:#3A3115; --red:#FF7E83; --red-soft:#3A1A1D;
+  --deep:#070A14; --on-deep:#E8ECF6; --on-deep-mut:#9AA5C0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1220; --card:#171D2F; --ink:#E8ECF6; --muted:#9AA5C0; --line:#28314A;
+  --blue:#7C98FF; --blue-soft:#1C2650; --green:#4CD39B; --green-soft:#12322A; --post:#FFD866; --post-soft:#3A3115; --red:#FF7E83; --red-soft:#3A1A1D;
+  --deep:#070A14; --on-deep:#E8ECF6; --on-deep-mut:#9AA5C0; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.2vw + .45vh,21px);line-height:1.45;overflow:hidden;margin:0}
+[hidden]{display:none!important}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-left:max(16px,env(safe-area-inset-left,0px),calc((100% - 1180px)/2));padding-right:max(16px,env(safe-area-inset-right,0px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,2vh,22px)}
+@media (min-width:700px){.slide{padding-left:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));padding-right:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2))}}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .3s ease-out}
+@keyframes entra{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia: etiquetas em forma de cabeçalho de email */
+.tag{font-family:var(--f-mono);font-size:.64em;letter-spacing:.04em;color:var(--muted);display:flex;gap:.6em;align-items:baseline;flex-wrap:wrap}
+.tag b{color:var(--blue);font-weight:600}
+h1,h2{font-family:var(--f-disp);font-weight:800;line-height:1.02;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,5.4vw,4.8rem)}
+h2{font-size:clamp(1.5rem,3vw,2.6rem)}
+h3{font-weight:700;font-size:1.05em;margin:0 0 .3em;line-height:1.2}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.15em;max-width:60ch}
+.muted{color:var(--muted)}
+.small{font-size:.86em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.32em}
+ul.l li::marker{color:var(--blue)}
+
+.grid{display:grid;gap:clamp(10px,1.5vw,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.95em 1.05em;min-width:0}
+.card .k{font-family:var(--f-mono);font-size:.6em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.35em}
+.card.ok{background:var(--green-soft);border-color:var(--green)}
+.card.no{background:var(--red-soft);border-color:var(--red)}
+.card.bl{background:var(--blue-soft);border-color:var(--blue)}
+.def{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--blue);border-radius:0 10px 10px 0;padding:.75em 1em;font-size:1.08em;max-width:66ch}
+.def small{display:block;font-size:.72em;color:var(--muted);margin-top:.35em;font-family:var(--f-mono)}
+.post{background:var(--post);color:#231C00;padding:.6em 1em;font-weight:700;border-radius:4px;transform:rotate(-.4deg);max-width:fit-content}
+.post *{color:#231C00}
+.tw{overflow-x:auto;min-width:0}
+table.t{border-collapse:collapse;width:100%;background:var(--card);border-radius:10px;overflow:hidden}
+table.t th{background:var(--deep);color:var(--on-deep);text-align:left;font-family:var(--f-mono);font-size:.6em;letter-spacing:.06em;text-transform:uppercase;padding:.65em .8em;font-weight:600}
+table.t td{border-bottom:1px solid var(--line);padding:.5em .8em;vertical-align:top}
+table.t td:first-child{font-weight:700}
+
+/* capa: envelope */
+.cover,.sep{overflow-x:hidden}
+.env{position:absolute;right:max(16px,6vw);top:50%;translate:0 -50%;width:min(38vw,420px);aspect-ratio:1.5;border-radius:14px;background:var(--blue);pointer-events:none;overflow:hidden;box-shadow:0 30px 60px -30px color-mix(in srgb,var(--blue) 60%,transparent)}
+.env::before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.6%,color-mix(in srgb,var(--ink) 18%,var(--blue)) 50%) left/50% 100% no-repeat,linear-gradient(to bottom left,transparent 49.6%,color-mix(in srgb,var(--ink) 18%,var(--blue)) 50%) right/50% 100% no-repeat}
+.env::after{content:"@";position:absolute;left:50%;top:44%;translate:-50% -50%;font-family:var(--f-disp);font-weight:800;font-size:min(14vw,150px);color:var(--post);line-height:1}
+.cover>*:not(.env):not(.pix),.sep>*:not(.env):not(.pix){position:relative;max-width:min(100%,720px)}
+.cover .big{font-family:var(--f-disp);font-weight:800;font-size:clamp(2.6rem,7.4vw,6.6rem);line-height:.95;letter-spacing:-.03em}
+.cover .big span{color:var(--blue)}
+@media (max-width:760px){.env{display:none}}
+.sep{background:var(--deep);color:var(--on-deep)}
+.sep .tag{color:var(--on-deep-mut)}
+.sep .tag b{color:var(--post)}
+.sep h1{color:var(--on-deep)}
+.sep p{color:var(--on-deep-mut)}
+.pix{position:absolute;right:max(16px,5vw);top:50%;translate:0 -50%;display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:min(30vw,300px);pointer-events:none}
+.pix i{aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--on-deep) 12%,transparent)}
+.pix i:nth-child(5n+2){background:var(--blue)} .pix i:nth-child(7n+3){background:var(--post)} .pix i:nth-child(11n+5){background:var(--green)}
+@media (max-width:760px){.pix{display:none}}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:6px;padding:.5em 1em;font-weight:700;align-self:flex-start}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--post);outline-offset:2px}
+.ans{background:var(--post-soft);border-left:5px solid var(--post);padding:.7em 1em;border-radius:0 8px 8px 0}
+.quiz{display:grid;gap:.5em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:6px;padding:.4em .85em;text-align:left}
+.opt.certo{border-color:var(--green);background:var(--green-soft)}
+.opt.errado{border-color:var(--red);background:var(--red-soft)}
+.fb{font-weight:700;min-height:1.3em}
+.flip{background:var(--card);border:2px dashed var(--blue);border-radius:10px;color:var(--ink);padding:.8em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--blue);font-weight:700;font-family:var(--f-mono);font-size:.78em}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.55em .8em;border-radius:8px}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--blue);flex:none}
+
+/* fluxo (setas) */
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.flow>div{flex:1 1 150px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:.8em .9em;position:relative;min-width:0}
+.flow>div:not(:last-child)::after{content:"→";position:absolute;right:-.85em;top:50%;translate:0 -50%;font-weight:800;color:var(--blue);z-index:1}
+.flow .n{font-family:var(--f-mono);font-size:.62em;color:var(--blue);font-weight:600;display:block}
+.flow.dark>div{background:var(--deep);color:var(--on-deep);border-color:var(--deep)}
+.flow.dark .n{color:var(--post)}
+
+/* anatomia do email */
+.mail{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.mail{grid-template-columns:1fr}}
+.mock{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:.86em}
+.mock .row{display:flex;gap:.6em;padding:.45em .9em;border-bottom:1px solid var(--line);align-items:baseline}
+.mock .row span:not(.pin){font-family:var(--f-mono);font-size:.78em;color:var(--muted);min-width:5.5em}
+.mock .body{padding:.9em;display:grid;gap:.55em}
+.mock .logo{font-family:var(--f-disp);font-weight:800;color:var(--blue)}
+.mock .hero{height:5.5em;border-radius:8px;background:repeating-linear-gradient(45deg,var(--blue-soft) 0 10px,color-mix(in srgb,var(--blue) 18%,var(--card)) 10px 20px);display:grid;place-items:center;font-family:var(--f-mono);font-size:.75em;color:var(--muted)}
+.mock .cta{background:var(--blue);color:#fff;border-radius:6px;padding:.45em 1em;justify-self:start;font-weight:700}
+.mock .foot{font-size:.78em;color:var(--muted);border-top:1px solid var(--line);padding-top:.5em}
+.pin{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--post);color:#231C00;font-family:var(--f-mono);font-size:.7em;font-weight:700;flex:none}
+.legend{display:grid;gap:.45em}
+.legend div{display:flex;gap:.6em;align-items:flex-start}
+
+/* formatos IAB à escala (1 px = .55 px do ecrã) */
+.iab{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.iab figure{margin:0;display:flex;flex-direction:column;gap:4px;max-width:100%}
+.iab .bx{width:calc(var(--w) * .55px);aspect-ratio:var(--w)/var(--h);max-width:100%;background:var(--blue-soft);border:2px solid var(--blue);border-radius:4px;display:grid;place-items:center;font-family:var(--f-mono);font-size:.62em;color:var(--blue);font-weight:600}
+.iab figcaption{font-size:.72em;color:var(--muted)}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:14px;background:var(--bg);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden;border-radius:3px}
+.seg i{position:absolute;inset:0;background:var(--blue);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .25s}
+.seclabel{font-family:var(--f-mono);font-size:.6em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:.35em .75em;font-family:var(--f-mono);font-size:.64em}
+.count{font-family:var(--f-mono);font-size:.68em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--deep);color:var(--on-deep);padding:18px max(16px,env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.66em;letter-spacing:.06em;color:var(--post);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--bg);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.66em;letter-spacing:.06em;text-transform:uppercase;color:var(--blue);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--blue);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.6em;font-variant-numeric:tabular-nums;font-size:.8em}
+
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;overflow:visible;background:var(--bg)}
+  body{font-size:18px}
+  h1{font-size:4rem} h2{font-size:2.35rem} .cover .big{font-size:6rem}
+  .top,.ctrl,#notas,#indice,.btn{display:none!important}
+  #deck{height:auto}
+  .slide{position:relative;inset:auto;visibility:visible!important;height:720px;overflow:hidden;break-after:page;animation:none!important;padding-block:40px 32px}
+  .ans[hidden],.flip .back[hidden]{display:block!important}
+  .opt[data-ok]{border-color:var(--green);background:var(--green-soft)}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+
+<div class="top"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <div class="env" aria-hidden="true"></div>
+  <span class="tag"><b>De:</b> UC02763 · Sessão 9 de 15 · 3h20</span>
+  <div class="big">Caixa de entrada<br><span>e banners</span></div>
+  <p class="lead">Email marketing, publicidade display, vídeo online, remarketing e compra programática.</p>
+  <p class="muted small">Criar, implementar e avaliar campanhas publicitárias · Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag"><b>Assunto:</b> o plano de hoje · 200 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · Email marketing · 100 min</h3><ul class="l">
+      <li>Abertura — 10′</li>
+      <li>Construir a lista; consentimento e proteção de dados — 45′</li>
+      <li>Tipos de email e estrutura da mensagem — 45′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · Automação e publicidade paga · 100 min</h3><ul class="l">
+      <li>Sequências automáticas e boas práticas — 15′</li>
+      <li>Display e vídeo online — 15′</li>
+      <li>Remarketing e compra programática — 10′</li>
+      <li>Agência: emails, display e remarketing — 40′</li>
+      <li>Ficha online — 15′ · Síntese — 5′</li></ul></div>
+  </div>
+  <p class="muted small">Conteúdo do referencial: campanha publicitária — escolha de canais; identificar as estratégias e os meios de publicidade.</p>
+  
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="Abertura" data-title="A vossa caixa de correio">
+  <span class="tag"><b>Diagnóstico</b> · 5 minutos</span>
+  <h2>Abram a vossa caixa de correio</h2>
+  <p class="lead">Olhem para os emails de marcas que receberam esta semana.</p>
+  <div class="grid g4">
+    <div class="card"><span class="k">Pergunta 1</span><h3>Quantos?</h3><p>Quantos emails de marcas receberam esta semana? Quantos abriram?</p></div>
+    <div class="card"><span class="k">Pergunta 2</span><h3>Porquê?</h3><p>Lembram-se de ter dado o vosso email a essas marcas?</p></div>
+    <div class="card"><span class="k">Pergunta 3</span><h3>O que vos fez abrir?</h3><p>O remetente, o assunto, uma oferta, a curiosidade?</p></div>
+    <div class="card"><span class="k">Pergunta 4</span><h3>E o que vos irrita?</h3><p>Demasiados envios, assuntos enganadores, não conseguir sair da lista?</p></div>
+  </div>
+  
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="Abertura" data-title="Meios próprios, pagos e conquistados">
+  <span class="tag"><b>Enquadramento</b></span>
+  <h2>Três tipos de meios</h2>
+  <div class="grid g3">
+    <div class="card bl"><span class="k">Owned · próprios</span><h3>A marca controla</h3><p>Site, lista de email, newsletter, perfis nas redes. Não se paga o espaço, mas exige trabalho constante.</p><p class="small muted">Hoje: <b>email marketing</b>.</p></div>
+    <div class="card"><span class="k">Paid · pagos</span><h3>A marca compra</h3><p>Anúncios na imprensa, rádio, televisão, pesquisa, redes, banners e vídeo online.</p><p class="small muted">Hoje: <b>display, vídeo, remarketing, programática</b>.</p></div>
+    <div class="card"><span class="k">Earned · conquistados</span><h3>Os outros dão</h3><p>Partilhas, comentários, avaliações, notícias e recomendações. Não se compram: merecem-se.</p></div>
+  </div>
+  <p class="post">Uma boa campanha combina os três: os meios pagos trazem pessoas, os próprios guardam-nas, os conquistados multiplicam.</p>
+  
+</section>
+
+<!-- 5 -->
+<section class="slide sep" data-sec="Lista e consentimento" data-title="Separador: a lista">
+  <div class="env" aria-hidden="true"></div>
+  <span class="tag"><b>Parte 1</b> · email marketing</span>
+  <h1>A lista é o ativo</h1>
+  <p class="lead">Sem uma lista construída com consentimento, não há email marketing. Há spam.</p>
+  
+</section>
+
+<!-- 6 -->
+<section class="slide" data-sec="Lista e consentimento" data-title="O que é email marketing">
+  <span class="tag"><b>Definição</b></span>
+  <h2>O que é email marketing</h2>
+  <p class="def">Utilização do correio eletrónico para comunicar com clientes e potenciais clientes que deram autorização, com o objetivo de informar, vender, fidelizar ou reativar a relação com a marca.</p>
+  <div class="grid g2">
+    <div class="card ok"><h3>Vantagens</h3><ul class="l">
+      <li>Custo por contacto muito baixo</li>
+      <li>Meio próprio: não depende de algoritmos</li>
+      <li>Permite segmentar e personalizar</li>
+      <li>Tudo se mede: entregas, aberturas, cliques, vendas</li>
+      <li>Automatiza-se: envios ao momento certo</li></ul></div>
+    <div class="card no"><h3>Limites</h3><ul class="l">
+      <li>Só chega a quem já deu o contacto</li>
+      <li>Caixas de correio cheias e concorrência pela atenção</li>
+      <li>Risco de ir para o spam</li>
+      <li>Regras apertadas de consentimento e proteção de dados</li>
+      <li>Exige conteúdo regular e útil</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 7 -->
+<section class="slide" data-sec="Lista e consentimento" data-title="Construir a lista">
+  <span class="tag"><b>Construir a lista</b> · onde se recolhem os contactos</span>
+  <h2>De onde vêm os contactos</h2>
+  <div class="grid g4">
+    <div class="card"><span class="k">Site</span><p>Formulário de newsletter, pop-up de saída, área de cliente.</p></div>
+    <div class="card"><span class="k">Loja online</span><p>No fim da compra, com uma caixa de consentimento não pré-assinalada.</p></div>
+    <div class="card"><span class="k">Loja física</span><p>Ao balcão, em papel ou tablet, com o mesmo cuidado de consentimento.</p></div>
+    <div class="card"><span class="k">Redes e eventos</span><p>Link na biografia, formulários de anúncios, passatempos, feiras.</p></div>
+  </div>
+  <div class="card bl"><h3>Lead magnet: dar algo em troca do email</h3><p>Um incentivo que convence a pessoa a inscrever-se: um desconto na primeira compra, um guia gratuito, uma receita, um webinar, acesso antecipado a novidades.</p><p class="small muted">Ex.: Pastelaria Doce Vale — «Receba o nosso calendário de bolos de época e 10% na primeira encomenda online».</p></div>
+  
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="Lista e consentimento" data-title="Opt-in e double opt-in">
+  <span class="tag"><b>Inscrição</b> · opt-in</span>
+  <h2>Opt-in simples e double opt-in</h2>
+  <div class="grid g2">
+    <div class="card"><span class="k">Opt-in simples</span><h3>A pessoa preenche e fica inscrita</h3><p>Mais rápido, mas entram endereços com erros, falsos ou de terceiros.</p></div>
+    <div class="card ok"><span class="k">Double opt-in (confirmação dupla)</span><h3>A pessoa preenche e confirma por email</h3><p>Só entra na lista depois de clicar num link de confirmação. A lista fica mais limpa e há prova do consentimento.</p></div>
+  </div>
+  <div class="flow">
+    <div><span class="n">1</span>Preenche o formulário e aceita receber comunicações</div>
+    <div><span class="n">2</span>Recebe um email «Confirme a sua inscrição»</div>
+    <div><span class="n">3</span>Clica no link de confirmação</div>
+    <div><span class="n">4</span>Entra na lista e recebe o email de boas-vindas</div>
+  </div>
+  
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="Lista e consentimento" data-title="Cuidar da lista">
+  <span class="tag"><b>Cuidar da lista</b></span>
+  <h2>Nunca comprar. Sempre cuidar.</h2>
+  <div class="grid g3">
+    <div class="card no"><h3>Não comprar nem alugar listas</h3><p>Essas pessoas não deram consentimento à marca. É ilegal para particulares e destrói a reputação do remetente: muitas queixas de spam e endereços inexistentes.</p></div>
+    <div class="card"><h3>Higiene da lista</h3><p>Retirar endereços que dão erro permanente, tratar os inativos com uma campanha de reativação e remover quem não responde.</p></div>
+    <div class="card bl"><h3>Segmentar a lista</h3><p>Usar os critérios da sessão 3: interesses, localização, histórico de compras, fase da relação. Mensagens diferentes para grupos diferentes.</p></div>
+  </div>
+  
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="Lista e consentimento" data-title="Consentimento no RGPD">
+  <span class="tag"><b>Proteção de dados</b> · Regulamento (UE) 2016/679 — RGPD</span>
+  <h2>O que é um consentimento válido</h2>
+  <div class="grid g4">
+    <div class="card"><span class="k">Livre</span><p>A pessoa pode recusar sem ser prejudicada.</p></div>
+    <div class="card"><span class="k">Específico</span><p>Para uma finalidade concreta: receber newsletter e promoções da marca.</p></div>
+    <div class="card"><span class="k">Informado</span><p>Sabe quem recolhe os dados, para quê e como pode sair.</p></div>
+    <div class="card"><span class="k">Inequívoco</span><p>Dado por um ato positivo: assinalar uma caixa, clicar num botão.</p></div>
+  </div>
+  <div class="grid g2">
+    <div class="card ok"><h3>A marca tem de conseguir provar</h3><p>Guardar quando, como e onde a pessoa deu o consentimento.</p></div>
+    <div class="card ok"><h3>Retirar tem de ser tão fácil como dar</h3><p>Um link «cancelar subscrição» em cada mensagem, que funcione à primeira.</p></div>
+  </div>
+  
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="Lista e consentimento" data-title="Lei 41/2004 e comunicações não solicitadas">
+  <span class="tag"><b>Lei n.º 41/2004</b> · comunicações eletrónicas não solicitadas (art. 13.º-A)</span>
+  <h2>Quem pode receber emails de marketing?</h2>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Destinatário</th><th>Regra</th></tr></thead>
+    <tbody>
+      <tr><td>Pessoa singular (particular)</td><td>Só com <b>consentimento prévio e expresso</b>.</td></tr>
+      <tr><td>Cliente que já comprou</td><td>Exceção: a empresa pode enviar marketing de <b>produtos ou serviços análogos</b> aos que o cliente comprou, se lhe deu a possibilidade de recusar na recolha dos dados e a dá em cada mensagem.</td></tr>
+      <tr><td>Pessoa coletiva (empresa)</td><td>Pode receber, salvo se se tiver oposto, nomeadamente através da lista nacional de oposição gerida pela Direção-Geral do Consumidor.</td></tr>
+      <tr><td>Todos</td><td>Cada mensagem identifica o remetente e indica um meio <b>simples e gratuito</b> de recusar futuros envios.</td></tr>
+    </tbody></table></div>
+  
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="Lista e consentimento" data-title="Formulário: bem e mal feito">
+  <span class="tag"><b>Na prática</b> · formulário de inscrição</span>
+  <h2>Este formulário está bem feito?</h2>
+  <div class="grid g2">
+    <div class="card no"><span class="k">Versão A</span>
+      <p>Email: ____________ <b>[Quero o desconto]</b></p>
+      <p class="small">☑ Aceito receber comunicações da marca e dos seus parceiros</p>
+      <p class="small muted">Sem indicação de quem recolhe os dados nem de como cancelar.</p></div>
+    <div class="card ok"><span class="k">Versão B</span>
+      <p>Nome: ________ Email: ____________</p>
+      <p class="small">☐ Quero receber a newsletter e promoções da Pastelaria Doce Vale (no máximo 2 emails por mês). Posso cancelar a qualquer momento.</p>
+      <p class="small">Saiba como tratamos os seus dados na <u>política de privacidade</u>. <b>[Inscrever-me]</b></p></div>
+  </div>
+  <button class="btn" data-reveal="r12">Ver os erros da versão A</button>
+  <div class="ans" id="r12" hidden><p>1. Caixa <b>pré-assinalada</b>: não é um ato positivo. 2. «E dos seus parceiros»: finalidade não específica, partilha com terceiros sem escolha. 3. Falta informação: quem trata os dados, para quê, frequência, como cancelar. 4. O desconto parece depender da aceitação: o consentimento deixa de ser livre.</p></div>
+  
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="Lista e consentimento" data-title="Porque é que os emails vão para o spam">
+  <span class="tag"><b>Entregabilidade</b> · chegar à caixa de entrada</span>
+  <h2>Porque é que os emails vão para o spam?</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Autenticação do domínio</h3><p>Registos técnicos que provam que o email vem mesmo da marca: <b>SPF</b>, <b>DKIM</b> e <b>DMARC</b>. Configuram-se uma vez, com o fornecedor de email.</p></div>
+    <div class="card"><h3>Reputação do remetente</h3><p>Muitas queixas, muitos endereços inexistentes e listas compradas fazem descer a reputação.</p></div>
+    <div class="card"><h3>Conteúdo</h3><p>Assuntos enganadores, maiúsculas, excesso de pontos de exclamação, só uma imagem sem texto.</p></div>
+  </div>
+  <div class="card bl"><h3>Regras da Google e da Yahoo desde 2024</h3><p>Para quem envia grandes volumes: domínio autenticado (SPF, DKIM e DMARC), cancelamento da subscrição num só clique, pedidos de cancelamento tratados rapidamente e taxa de queixas de spam baixa (abaixo de 0,3%).</p></div>
+  
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="Lista e consentimento" data-title="Quiz: consentimento">
+  <span class="tag"><b>Mini-quiz</b> · lista e consentimento</span>
+  <h2>Pode ou não pode?</h2>
+  <div class="quiz" data-ok="Certo: essas pessoas não deram consentimento à marca." data-ko="Ainda não. Quem deu autorização a esta marca?">
+    <p><b>1.</b> Comprar uma lista de 20 000 emails de particulares para enviar promoções.</p>
+    <div class="opts"><button class="opt">Pode, se a lista for legal</button><button class="opt" data-ok>Não pode</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: é a exceção para clientes, com produtos análogos e opção de recusa." data-ko="Ainda não. Lembra-te da exceção para quem já é cliente.">
+    <p><b>2.</b> Uma loja online envia a quem comprou ténis uma promoção de meias de desporto, com link para cancelar.</p>
+    <div class="opts"><button class="opt" data-ok>Pode</button><button class="opt">Não pode</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: uma caixa pré-assinalada não é consentimento." data-ko="Ainda não. O consentimento exige um ato positivo.">
+    <p><b>3.</b> Inscrever automaticamente na newsletter quem deixou a caixa pré-assinalada no checkout.</p>
+    <div class="opts"><button class="opt">Pode</button><button class="opt" data-ok>Não pode</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 15 -->
+<section class="slide sep" data-sec="A mensagem" data-title="Separador: a mensagem">
+  <div class="env" aria-hidden="true"></div>
+  <span class="tag"><b>Parte 2</b> · email marketing</span>
+  <h1>A mensagem certa, no email certo</h1>
+  <p class="lead">Cada tipo de email tem um objetivo. Cada parte da mensagem tem uma função.</p>
+  
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="A mensagem" data-title="Tipos de email">
+  <span class="tag"><b>Tipos de email</b></span>
+  <h2>Oito tipos de email</h2>
+  <div class="grid g4">
+    <div class="card"><span class="k">Boas-vindas</span><p>Logo após a inscrição. Agradece, apresenta a marca, entrega o incentivo.</p></div>
+    <div class="card"><span class="k">Newsletter</span><p>Envio regular com novidades, conselhos e conteúdos úteis.</p></div>
+    <div class="card"><span class="k">Promocional</span><p>Comunica uma oferta, um lançamento ou uma campanha sazonal.</p></div>
+    <div class="card"><span class="k">Transacional</span><p>Confirmação de encomenda, envio, fatura, recuperação de palavra-passe.</p></div>
+    <div class="card"><span class="k">Carrinho abandonado</span><p>Lembra quem pôs produtos no carrinho e não terminou a compra.</p></div>
+    <div class="card"><span class="k">Reativação</span><p>Para clientes ou inscritos inativos há muito tempo: «Sentimos a sua falta».</p></div>
+    <div class="card"><span class="k">Datas especiais</span><p>Aniversário do cliente, aniversário da inscrição, datas comemorativas.</p></div>
+    <div class="card"><span class="k">Pós-compra</span><p>Pede uma avaliação, sugere produtos complementares, dá dicas de utilização.</p></div>
+  </div>
+  
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="A mensagem" data-title="Atividade 1: que tipo de email?">
+  <span class="tag"><b>Atividade 1</b> · pares · 8 minutos</span>
+  <h2>Que tipo de email é este?</h2>
+  <p>Leiam o assunto e classifiquem. Toquem no cartão para ver a resposta.</p>
+  <div class="grid g4">
+    <button class="flip">«A sua encomenda n.º 4815 foi enviada»<span class="back">Transacional</span></button>
+    <button class="flip">«Bem-vinda, Marta! Aqui está o seu desconto de 10%»<span class="back">Boas-vindas</span></button>
+    <button class="flip">«Esqueceu-se de alguma coisa? O seu bolo espera por si»<span class="back">Carrinho abandonado</span></button>
+    <button class="flip">«Novidades de novembro: bolos de outono e uma receita»<span class="back">Newsletter</span></button>
+    <button class="flip">«Só este fim de semana: 2.º bolo a metade do preço»<span class="back">Promocional</span></button>
+    <button class="flip">«Há 6 meses que não nos visita. Temos saudades!»<span class="back">Reativação</span></button>
+    <button class="flip">«Parabéns! Um presente para o seu dia»<span class="back">Datas especiais</span></button>
+    <button class="flip">«Gostou do bolo? Conte-nos em 1 minuto»<span class="back">Pós-compra (avaliação)</span></button>
+  </div>
+  
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="A mensagem" data-title="Anatomia de um email">
+  <span class="tag"><b>Estrutura da mensagem</b></span>
+  <h2>A anatomia de um email</h2>
+  <div class="mail">
+    <div class="mock" aria-label="Exemplo de email da Pastelaria Doce Vale">
+      <div class="row"><span class="pin">1</span><span>De:</span>Pastelaria Doce Vale</div>
+      <div class="row"><span class="pin">2</span><span>Assunto:</span><b>O bolo da festa, sem sair do sofá</b></div>
+      <div class="row"><span class="pin">3</span><span>Pré-cab.:</span>Encomende até quinta e levante no sábado</div>
+      <div class="body">
+        <div class="logo"><span class="pin">4</span> Doce Vale</div>
+        <div class="hero"><span><span class="pin">5</span> imagem principal · bolo de aniversário</span></div>
+        <p><span class="pin">6</span> Olá, Marta. Escolha o bolo online em 2 minutos, com o preço à vista. Nós tratamos do resto.</p>
+        <span class="cta"><span class="pin">7</span> Escolher o bolo</span>
+        <p class="foot"><span class="pin">8</span> Pastelaria Doce Vale · morada · Recebe este email porque se inscreveu no nosso site. <u>Cancelar subscrição</u></p>
+      </div>
+    </div>
+    <div class="legend small">
+      <div><span class="pin">1</span><p><b>Remetente</b>: nome reconhecível da marca, sempre o mesmo.</p></div>
+      <div><span class="pin">2</span><p><b>Assunto</b>: decide se o email é aberto.</p></div>
+      <div><span class="pin">3</span><p><b>Pré-cabeçalho</b>: texto curto que aparece a seguir ao assunto na caixa de entrada.</p></div>
+      <div><span class="pin">4</span><p><b>Cabeçalho</b>: logótipo e identidade visual.</p></div>
+      <div><span class="pin">5</span><p><b>Imagem principal</b>: com texto alternativo.</p></div>
+      <div><span class="pin">6</span><p><b>Corpo</b>: o essencial primeiro, frases curtas, personalização.</p></div>
+      <div><span class="pin">7</span><p><b>Apelo à ação</b>: um botão claro, com verbo.</p></div>
+      <div><span class="pin">8</span><p><b>Rodapé</b>: identificação, motivo do envio, cancelar subscrição.</p></div>
+    </div>
+  </div>
+  
+</section>
+
+<!-- 19 -->
+<section class="slide" data-sec="A mensagem" data-title="Assunto e pré-cabeçalho">
+  <span class="tag"><b>Assunto e pré-cabeçalho</b></span>
+  <h2>As primeiras palavras decidem tudo</h2>
+  <div class="grid g2">
+    <div class="card ok"><h3>Boas práticas</h3><ul class="l">
+      <li>Curto: a parte importante tem de caber no telemóvel</li>
+      <li>Concreto: diz o benefício ou a novidade</li>
+      <li>Coerente com o conteúdo: nada de promessas enganadoras</li>
+      <li>Personalizado quando faz sentido (nome, cidade, produto)</li>
+      <li>Pré-cabeçalho que completa o assunto, não o repete</li></ul></div>
+    <div class="card no"><h3>A evitar</h3><ul class="l">
+      <li>TUDO EM MAIÚSCULAS!!!</li>
+      <li>«Re:» ou «Fwd:» falsos para parecer conversa</li>
+      <li>Palavras de pressão vazias: «urgente», «grátis», «última oportunidade» em todos os envios</li>
+      <li>Pré-cabeçalho esquecido: «Se não consegue ver este email…»</li></ul></div>
+  </div>
+  <div class="tw"><table class="t"><thead><tr><th>Fraco</th><th>Melhor</th></tr></thead><tbody>
+    <tr><td style="font-weight:400">Newsletter n.º 23</td><td style="font-weight:400">3 bolos de outono para o lanche de domingo</td></tr>
+    <tr><td style="font-weight:400">GRANDES PROMOÇÕES!!!</td><td style="font-weight:400">−20% em bolos de aniversário até sexta</td></tr>
+  </tbody></table></div>
+  
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="A mensagem" data-title="Corpo e apelo à ação">
+  <span class="tag"><b>Corpo e apelo à ação</b></span>
+  <h2>Um email, um objetivo</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Pirâmide invertida</h3><p>O mais importante primeiro: o que é, porque interessa, o que fazer. Os pormenores vêm depois.</p></div>
+    <div class="card"><h3>Um apelo à ação principal</h3><p>Um botão visível, com um verbo: «Encomendar», «Ver o menu», «Marcar mesa». Vários botões dispersam a atenção.</p></div>
+    <div class="card"><h3>Pensado para telemóvel</h3><p>Uma coluna, letra legível, botões fáceis de tocar, imagens leves.</p></div>
+    <div class="card"><h3>Texto e imagem</h3><p>Não enviar só uma imagem: muitas aplicações bloqueiam imagens por omissão. Usar texto alternativo.</p></div>
+    <div class="card"><h3>Tom da marca</h3><p>Escrever para a persona, na linguagem dela, como uma pessoa e não como um folheto.</p></div>
+    <div class="card"><h3>Acessibilidade</h3><p>Bom contraste, links com texto que se percebe («Ver bolos» e não «clique aqui»).</p></div>
+  </div>
+  
+</section>
+
+<!-- 21 -->
+<section class="slide" data-sec="A mensagem" data-title="Rodapé obrigatório">
+  <span class="tag"><b>Rodapé</b> · o que não pode faltar</span>
+  <h2>O rodapé não é decoração</h2>
+  <div class="grid g4">
+    <div class="card"><span class="k">Quem envia</span><p>Nome da empresa e contactos (morada ou outro meio de contacto).</p></div>
+    <div class="card"><span class="k">Porquê</span><p>Motivo do envio: «Recebe este email porque se inscreveu em…».</p></div>
+    <div class="card ok"><span class="k">Cancelar</span><p>Link para cancelar a subscrição, simples e gratuito, em todas as mensagens.</p></div>
+    <div class="card"><span class="k">Preferências</span><p>Opcional: escolher temas ou frequência e consultar a política de privacidade.</p></div>
+  </div>
+  <p class="post">Esconder o link de cancelamento só gera queixas de spam. Quem quer sair, sai.</p>
+  
+</section>
+
+<!-- 22 -->
+<section class="slide" data-sec="A mensagem" data-title="Quiz: qual é o melhor assunto?">
+  <span class="tag"><b>Mini-quiz</b> · assunto</span>
+  <h2>Qual é o melhor assunto?</h2>
+  <div class="quiz" data-ok="Certo: concreto, com benefício e prazo." data-ko="Ainda não. Qual diz o que a pessoa ganha e até quando?">
+    <p><b>1.</b> Email promocional de uma loja de bicicletas.</p>
+    <div class="opts"><button class="opt">IMPERDÍVEL!!! PROMOÇÕES!!!</button><button class="opt" data-ok>Revisão da bicicleta a 25 € até ao fim do mês</button><button class="opt">Re: o seu pedido</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: o pré-cabeçalho completa o assunto com informação nova." data-ko="Ainda não. O pré-cabeçalho deve acrescentar informação.">
+    <p><b>2.</b> Assunto: «O bolo da festa, sem sair do sofá». Qual é o melhor pré-cabeçalho?</p>
+    <div class="opts"><button class="opt">Se não consegue ver este email, clique aqui</button><button class="opt">O bolo da festa, sem sair do sofá</button><button class="opt" data-ok>Encomende até quinta e levante no sábado</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 23 -->
+<section class="slide" data-sec="A mensagem" data-title="Síntese do bloco 1">
+  <span class="tag"><b>Antes do intervalo</b></span>
+  <h2>O que já sabemos</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Lista</span><p>Constrói-se com incentivos e double opt-in. Nunca se compra.</p></div>
+    <div class="card"><span class="k">Consentimento</span><p>Livre, específico, informado e inequívoco; provado e fácil de retirar. Exceção para clientes e produtos análogos.</p></div>
+    <div class="card bl"><span class="k">Mensagem</span><p>Um tipo de email para cada objetivo. Remetente, assunto e pré-cabeçalho abrem; corpo e botão convertem; rodapé cumpre a lei.</p></div>
+  </div>
+  <p class="post">Depois do intervalo: emails que se enviam sozinhos e anúncios que seguem o público.</p>
+  
+</section>
+
+<!-- 24 -->
+<section class="slide sep" data-sec="Automação e boas práticas" data-title="Separador: automação">
+  <div class="env" aria-hidden="true"></div>
+  <span class="tag"><b>Parte 3</b> · bloco 2</span>
+  <h1>Emails que se enviam sozinhos</h1>
+  <p class="lead">Uma sequência automática envia a mensagem certa no momento certo, sem ninguém carregar no botão.</p>
+  
+</section>
+
+<!-- 25 -->
+<section class="slide" data-sec="Automação e boas práticas" data-title="Como funciona uma sequência">
+  <span class="tag"><b>Sequências automáticas</b> · também chamadas automações ou fluxos</span>
+  <h2>Quatro peças de uma sequência</h2>
+  <div class="flow dark">
+    <div><span class="n">Gatilho</span>O acontecimento que a inicia: inscrição, compra, carrinho abandonado, data, inatividade.</div>
+    <div><span class="n">Atraso</span>O tempo de espera entre mensagens: 1 hora, 2 dias, 1 semana.</div>
+    <div><span class="n">Condição</span>Uma regra que muda o caminho: abriu? clicou? já comprou?</div>
+    <div><span class="n">Ação</span>Enviar um email, mudar de segmento, avisar a equipa, parar a sequência.</div>
+  </div>
+  <p class="def">Uma sequência tem sempre um objetivo (ex.: primeira compra) e uma <b>regra de saída</b>: quem atinge o objetivo deixa de receber os emails seguintes.<small>Ex.: quem compra depois do 1.º email de carrinho abandonado não recebe o 2.º.</small></p>
+  
+</section>
+
+<!-- 26 -->
+<section class="slide" data-sec="Automação e boas práticas" data-title="Exemplo: sequência de boas-vindas">
+  <span class="tag"><b>Exemplo</b> · Pastelaria Doce Vale · gatilho: inscrição na newsletter</span>
+  <h2>Sequência de boas-vindas em quatro emails</h2>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Quando</th><th>Assunto</th><th>Conteúdo</th><th>Apelo à ação</th></tr></thead>
+    <tbody>
+      <tr><td>Dia 0 (logo)</td><td>Bem-vinda! O seu desconto de 10% está aqui</td><td>Agradecimento, código de desconto, o que vai receber e com que frequência</td><td>Usar o desconto</td></tr>
+      <tr><td>Dia 2</td><td>Desde 1987 a fazer bolos na nossa terra</td><td>História da pastelaria, ingredientes, a equipa</td><td>Conhecer a casa</td></tr>
+      <tr><td>Dia 5</td><td>Os 3 bolos de aniversário mais pedidos</td><td>Produtos populares com fotos, preços e testemunhos reais</td><td>Escolher o bolo</td></tr>
+      <tr><td>Dia 9</td><td>O seu desconto acaba no domingo</td><td>Lembrete curto. Só para quem ainda não comprou</td><td>Encomendar agora</td></tr>
+    </tbody></table></div>
+  <p class="muted small">Exemplo fictício. Condição: quem compra sai da sequência e passa a receber a newsletter normal.</p>
+  
+</section>
+
+<!-- 27 -->
+<section class="slide" data-sec="Automação e boas práticas" data-title="Outras sequências">
+  <span class="tag"><b>Outras sequências comuns</b></span>
+  <h2>Gatilhos que valem dinheiro</h2>
+  <div class="grid g4">
+    <div class="card"><span class="k">Carrinho abandonado</span><p>1.º email cerca de 1 hora depois; 2.º no dia seguinte; 3.º dois a três dias depois, por vezes com incentivo.</p></div>
+    <div class="card"><span class="k">Pós-compra</span><p>Agradecimento, dicas de utilização, pedido de avaliação, sugestão complementar.</p></div>
+    <div class="card"><span class="k">Aniversário</span><p>Mensagem no dia do cliente com uma oferta. Exige a data, recolhida com consentimento.</p></div>
+    <div class="card"><span class="k">Reativação</span><p>Para inativos há vários meses: oferta, pergunta sobre preferências e, sem resposta, saída da lista.</p></div>
+  </div>
+  
+</section>
+
+<!-- 28 -->
+<section class="slide" data-sec="Automação e boas práticas" data-title="Boas práticas">
+  <span class="tag"><b>Boas práticas</b></span>
+  <h2>Dez regras de bom email marketing</h2>
+  <div class="grid g2">
+    <ul class="l card">
+      <li>Enviar só a quem deu consentimento</li>
+      <li>Cumprir a frequência prometida na inscrição</li>
+      <li>Segmentar: mensagens diferentes para grupos diferentes</li>
+      <li>Personalizar com moderação e com dados verdadeiros</li>
+      <li>Um objetivo e um botão principal por email</li></ul>
+    <ul class="l card">
+      <li>Testar antes de enviar: links, imagens, telemóvel, erros</li>
+      <li>Fazer testes A/B: duas versões do assunto a uma parte da lista; a vencedora segue para o resto</li>
+      <li>Escolher horários adequados ao público</li>
+      <li>Limpar a lista com regularidade</li>
+      <li>Medir e aprender com cada envio</li></ul>
+  </div>
+  
+</section>
+
+<!-- 29 -->
+<section class="slide" data-sec="Automação e boas práticas" data-title="Métricas do email">
+  <span class="tag"><b>Medir</b> · primeiras métricas</span>
+  <h2>Como saber se o email funcionou</h2>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Métrica</th><th>O que mede</th></tr></thead>
+    <tbody>
+      <tr><td>Taxa de entrega</td><td>Emails que chegaram ao servidor do destinatário (os restantes são rejeições ou «bounces»)</td></tr>
+      <tr><td>Taxa de abertura</td><td>Emails abertos ÷ entregues. Indicador cada vez menos fiável (ver notas)</td></tr>
+      <tr><td>Taxa de cliques (CTR)</td><td>Pessoas que clicaram ÷ entregues</td></tr>
+      <tr><td>Cliques sobre aberturas (CTOR)</td><td>Pessoas que clicaram ÷ pessoas que abriram: mede o interesse do conteúdo</td></tr>
+      <tr><td>Conversão</td><td>Pessoas que fizeram a ação pretendida (comprar, marcar) ÷ entregues</td></tr>
+      <tr><td>Cancelamentos e queixas</td><td>Quem saiu da lista e quem marcou como spam</td></tr>
+    </tbody></table></div>
+  
+</section>
+
+<!-- 30 -->
+<section class="slide" data-sec="Automação e boas práticas" data-title="Ferramentas">
+  <span class="tag"><b>Ferramentas</b> · plataformas de email marketing</span>
+  <h2>Ferramentas mais usadas</h2>
+  <div class="grid g4">
+    <div class="card"><h3>Mailchimp</h3><p>Muito conhecida, com editor visual e automações.</p></div>
+    <div class="card"><h3>Brevo</h3><p>Antiga Sendinblue. Email, SMS e automações.</p></div>
+    <div class="card"><h3>MailerLite</h3><p>Simples, pensada para pequenas empresas.</p></div>
+    <div class="card"><h3>E-goi</h3><p>Plataforma portuguesa de marketing multicanal.</p></div>
+  </div>
+  <p class="card bl">Todas permitem formulários de inscrição com double opt-in, segmentação, modelos de email adaptados ao telemóvel, automações, testes A/B e relatórios. Os planos gratuitos e os preços mudam com frequência: confirmar no site antes de propor ao cliente.</p>
+  
+</section>
+
+<!-- 31 -->
+<section class="slide sep" data-sec="Display e vídeo" data-title="Separador: display e vídeo">
+  <div class="pix" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <span class="tag"><b>Parte 4</b> · publicidade paga</span>
+  <h1>Display e vídeo online</h1>
+  <p class="lead">Os anúncios que aparecem nos sites, nas aplicações e antes dos vídeos.</p>
+  
+</section>
+
+<!-- 32 -->
+<section class="slide" data-sec="Display e vídeo" data-title="Publicidade display">
+  <span class="tag"><b>Display</b></span>
+  <h2>O que é publicidade display</h2>
+  <p class="def">Anúncios gráficos (imagem, animação ou vídeo) mostrados em sites, aplicações e plataformas, em espaços próprios para publicidade.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Onde aparece</h3><p>Sites de notícias, blogues, aplicações móveis, jogos, plataformas de vídeo. As grandes redes reúnem milhares de sites, como a Rede de Display da Google.</p></div>
+    <div class="card"><h3>Para que serve</h3><p>Sobretudo notoriedade e lembrança da marca; também tráfego e conversões, em especial com remarketing.</p></div>
+    <div class="card"><h3>Publicidade nativa</h3><p>Anúncios com o aspeto do conteúdo que os rodeia (ex.: «artigos recomendados»). Têm de estar identificados como publicidade.</p></div>
+  </div>
+  
+</section>
+
+<!-- 33 -->
+<section class="slide" data-sec="Display e vídeo" data-title="Formatos de display">
+  <span class="tag"><b>Formatos-padrão</b> · IAB · desenhados à escala</span>
+  <h2>Os tamanhos mais usados (em píxeis)</h2>
+  <div class="iab">
+    <figure><div class="bx" style="--w:728;--h:90">728 × 90</div><figcaption>Leaderboard · faixa horizontal no topo</figcaption></figure>
+    <figure><div class="bx" style="--w:300;--h:250">300 × 250</div><figcaption>Retângulo médio · o mais versátil</figcaption></figure>
+    <figure><div class="bx" style="--w:160;--h:600">160 × 600</div><figcaption>Arranha-céus largo</figcaption></figure>
+    <figure><div class="bx" style="--w:300;--h:600">300 × 600</div><figcaption>Meia página</figcaption></figure>
+    <figure><div class="bx" style="--w:320;--h:50">320 × 50</div><figcaption>Banner para telemóvel</figcaption></figure>
+  </div>
+  <p class="muted small">As plataformas aceitam também anúncios responsivos: a marca envia títulos, textos, imagens e logótipo, e o sistema monta o anúncio para cada espaço.</p>
+  
+</section>
+
+<!-- 34 -->
+<section class="slide" data-sec="Display e vídeo" data-title="Como se paga e desafios">
+  <span class="tag"><b>Modelos de compra</b></span>
+  <h2>Como se paga a publicidade online</h2>
+  <div class="grid g4">
+    <div class="card bl"><span class="k">CPM</span><h3>Custo por mil impressões</h3><p>Paga-se cada mil vezes que o anúncio é mostrado. Típico da notoriedade.</p></div>
+    <div class="card"><span class="k">CPC</span><h3>Custo por clique</h3><p>Paga-se quando alguém clica.</p></div>
+    <div class="card"><span class="k">CPA</span><h3>Custo por ação</h3><p>Paga-se por compra, inscrição ou contacto.</p></div>
+    <div class="card"><span class="k">CPV</span><h3>Custo por visualização</h3><p>Usado no vídeo: paga-se quando o vídeo é visto o tempo definido ou há interação.</p></div>
+  </div>
+  <div class="card no"><h3>Desafios do display</h3><p><b>Cegueira aos banners</b>: o público habitua-se e deixa de olhar para os espaços publicitários. <b>Bloqueadores de anúncios</b>: parte do público não os vê. Resposta: criatividade relevante, bons públicos e frequência controlada.</p></div>
+  
+</section>
+
+<!-- 35 -->
+<section class="slide" data-sec="Display e vídeo" data-title="Formatos de vídeo online">
+  <span class="tag"><b>Vídeo online</b></span>
+  <h2>Formatos de vídeo online</h2>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Formato</th><th>Como funciona</th><th>Exemplo</th></tr></thead>
+    <tbody>
+      <tr><td>In-stream ignorável</td><td>Antes, durante ou depois de um vídeo; pode ser saltado ao fim de 5 segundos</td><td>YouTube</td></tr>
+      <tr><td>In-stream não ignorável</td><td>Tem de ser visto até ao fim; curto (em regra até 15 segundos)</td><td>YouTube</td></tr>
+      <tr><td>Bumper</td><td>Até 6 segundos, não ignorável. Ótimo para lembrança</td><td>YouTube</td></tr>
+      <tr><td>In-feed</td><td>Aparece entre as publicações, no feed</td><td>Instagram, Facebook, TikTok, LinkedIn</td></tr>
+      <tr><td>Vertical curto</td><td>Ecrã inteiro, 9:16, entre vídeos curtos</td><td>Reels, TikTok, YouTube Shorts</td></tr>
+      <tr><td>Out-stream</td><td>Fora de um leitor de vídeo, por exemplo a meio de um artigo</td><td>Sites de notícias</td></tr>
+    </tbody></table></div>
+  
+</section>
+
+<!-- 36 -->
+<section class="slide" data-sec="Display e vídeo" data-title="Boas práticas de vídeo">
+  <span class="tag"><b>Boas práticas de vídeo</b></span>
+  <h2>Os primeiros segundos decidem</h2>
+  <div class="grid g4">
+    <div class="card"><span class="k">0–5 s</span><h3>Gancho e marca cedo</h3><p>Imagem forte e marca visível antes de o anúncio poder ser saltado.</p></div>
+    <div class="card"><span class="k">Som desligado</span><h3>Legendas sempre</h3><p>Muita gente vê vídeos sem som, sobretudo no telemóvel.</p></div>
+    <div class="card"><span class="k">Formato</span><h3>Pensado para o ecrã</h3><p>Vertical 9:16 para Reels, TikTok e Shorts; horizontal 16:9 para YouTube in-stream.</p></div>
+    <div class="card"><span class="k">Fim</span><h3>Apelo à ação claro</h3><p>Dizer o que fazer: visitar, encomendar, marcar.</p></div>
+  </div>
+  
+</section>
+
+<!-- 37 -->
+<section class="slide sep" data-sec="Remarketing e programática" data-title="Separador: remarketing e programática">
+  <div class="pix" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <span class="tag"><b>Parte 5</b> · publicidade paga</span>
+  <h1>Anúncios que se lembram de nós</h1>
+  <p class="lead">Remarketing e compra programática: a publicidade orientada por dados e comprada por máquinas.</p>
+  
+</section>
+
+<!-- 38 -->
+<section class="slide" data-sec="Remarketing e programática" data-title="Como funciona o remarketing">
+  <span class="tag"><b>Remarketing</b> · também chamado retargeting</span>
+  <h2>Como funciona o remarketing</h2>
+  <p class="def">Mostrar anúncios a pessoas que já interagiram com a marca: visitaram o site, viram um produto, abandonaram o carrinho, viram um vídeo ou são clientes.</p>
+  <div class="flow">
+    <div><span class="n">1</span>A pessoa visita o site e aceita os cookies de publicidade</div>
+    <div><span class="n">2</span>Uma etiqueta no site (ex.: Google tag, pixel da Meta) regista a visita</div>
+    <div><span class="n">3</span>A pessoa entra numa lista de público («viu bolos de aniversário»)</div>
+    <div><span class="n">4</span>Vê anúncios da marca noutros sites, redes e vídeos</div>
+  </div>
+  <div class="grid g4">
+    <div class="card"><span class="k">Público</span><p>Visitantes do site</p></div>
+    <div class="card"><span class="k">Público</span><p>Quem viu um produto ou abandonou o carrinho</p></div>
+    <div class="card"><span class="k">Público</span><p>Quem viu os vídeos ou interagiu nas redes</p></div>
+    <div class="card"><span class="k">Público</span><p>Lista de clientes com consentimento</p></div>
+  </div>
+  
+</section>
+
+<!-- 39 -->
+<section class="slide" data-sec="Remarketing e programática" data-title="Regras do bom remarketing">
+  <span class="tag"><b>Remarketing sem perseguir</b></span>
+  <h2>Lembrar sem perseguir</h2>
+  <div class="grid g2">
+    <div class="card ok"><h3>Boas práticas</h3><ul class="l">
+      <li><b>Limite de frequência</b>: poucas exibições por pessoa e por dia</li>
+      <li><b>Duração</b>: manter a pessoa na lista só o tempo útil (ex.: 30 dias)</li>
+      <li><b>Exclusões</b>: retirar quem já comprou</li>
+      <li><b>Mensagem adequada</b>: ao produto visto ou à fase da compra</li></ul></div>
+    <div class="card bl"><h3>Cookies e consentimento</h3><p>Guardar cookies de publicidade no equipamento do utilizador exige consentimento prévio (Lei n.º 41/2004, artigo 5.º), salvo os estritamente necessários. Daí os avisos de cookies com «aceitar» e «rejeitar».</p><p class="small muted">Navegadores como o Safari e o Firefox já bloqueiam cookies de terceiros por omissão; a indústria procura alternativas baseadas em dados próprios.</p></div>
+  </div>
+  
+</section>
+
+<!-- 40 -->
+<section class="slide" data-sec="Remarketing e programática" data-title="Compra programática">
+  <span class="tag"><b>Compra programática</b></span>
+  <h2>Comprar espaço publicitário em milissegundos</h2>
+  <p class="def">Compra automatizada de espaço publicitário através de plataformas tecnológicas. Em vez de negociar com cada site, o anunciante define o público, o orçamento e o preço máximo, e o sistema compra cada impressão.</p>
+  <div class="flow dark">
+    <div><span class="n">Anunciante / agência</span>Define público, criatividades, orçamento</div>
+    <div><span class="n">DSP</span>Plataforma do lado da procura: licita pelo anunciante</div>
+    <div><span class="n">Ad exchange</span>Bolsa onde se realiza o leilão</div>
+    <div><span class="n">SSP</span>Plataforma do lado da oferta: vende pelo site</div>
+    <div><span class="n">Editor</span>Site ou aplicação que mostra o anúncio</div>
+  </div>
+  <p class="muted">No leilão em tempo real (RTB), tudo acontece enquanto a página carrega: o espaço é posto à venda, as plataformas licitam e o anúncio vencedor aparece.</p>
+  
+</section>
+
+<!-- 41 -->
+<section class="slide" data-sec="Remarketing e programática" data-title="Formas de compra e riscos">
+  <span class="tag"><b>Programática</b> · formas e riscos</span>
+  <h2>Vantagens com olhos abertos</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Leilão aberto (RTB)</span><p>Qualquer anunciante licita por impressões em muitos sites.</p></div>
+    <div class="card"><span class="k">Mercado privado (PMP)</span><p>Leilão só com anunciantes convidados por editores selecionados.</p></div>
+    <div class="card"><span class="k">Programática garantida</span><p>Volume e preço acordados antecipadamente com o editor, entregues de forma automática.</p></div>
+  </div>
+  <div class="grid g3">
+    <div class="card no"><h3>Segurança da marca</h3><p>O anúncio pode aparecer ao lado de conteúdos impróprios. Usar listas de exclusão de sites e temas.</p></div>
+    <div class="card no"><h3>Fraude</h3><p>Impressões e cliques gerados por robôs, não por pessoas.</p></div>
+    <div class="card no"><h3>Visibilidade</h3><p>Um anúncio conta como visível quando pelo menos 50% dos píxeis estão no ecrã durante 1 segundo (2 segundos no vídeo).</p></div>
+  </div>
+  
+</section>
+
+<!-- 42 -->
+<section class="slide" data-sec="Remarketing e programática" data-title="Quiz: display, vídeo e remarketing">
+  <span class="tag"><b>Mini-quiz</b> · bloco 2</span>
+  <h2>Testem-se antes do projeto</h2>
+  <div class="quiz" data-ok="Certo: é remarketing, porque a pessoa já tinha interagido com a marca." data-ko="Ainda não. A pessoa já tinha visitado a loja.">
+    <p><b>1.</b> Viste uns ténis numa loja online e agora vês esses ténis em anúncios noutros sites.</p>
+    <div class="opts"><button class="opt">Publicidade nativa</button><button class="opt" data-ok>Remarketing</button><button class="opt">Email transacional</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: o bumper tem até 6 segundos e não pode ser saltado." data-ko="Ainda não. Qual é o formato mais curto?">
+    <p><b>2.</b> Anúncio de vídeo de 6 segundos, não ignorável, para lembrar a marca.</p>
+    <div class="opts"><button class="opt" data-ok>Bumper</button><button class="opt">In-stream ignorável</button><button class="opt">Out-stream</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: a DSP compra pelo anunciante." data-ko="Ainda não. Qual plataforma trabalha do lado da procura?">
+    <p><b>3.</b> Plataforma que licita pelo anunciante na compra programática.</p>
+    <div class="opts"><button class="opt">SSP</button><button class="opt" data-ok>DSP</button><button class="opt">Editor</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 43 -->
+<section class="slide sep" data-sec="Projeto da agência" data-title="Separador: projeto da agência">
+  <div class="env" aria-hidden="true"></div>
+  <span class="tag"><b>Projeto integrador</b> · 40 minutos</span>
+  <h1>Agência: emails, display e remarketing</h1>
+  <p class="lead">Cada agência desenha uma sequência de email marketing e as ações de display e remarketing do seu cliente, para a persona da sessão 3.</p>
+  
+</section>
+
+<!-- 44 -->
+<section class="slide" data-sec="Projeto da agência" data-title="Tarefas do projeto">
+  <span class="tag"><b>Entregável da sessão 9</b> · anexo C do plano</span>
+  <h2>Três peças, 40 minutos</h2>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Peça</th><th>O que fazer</th><th>Tempo</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Lista e consentimento</td><td>Onde se recolhem os contactos, qual é o incentivo, texto da caixa de consentimento (não pré-assinalada) e frequência prometida</td><td>8′</td></tr>
+      <tr><td>2 · Sequência de email</td><td>Gatilho, objetivo, regra de saída e 3 a 4 emails: quando, assunto, pré-cabeçalho, conteúdo e botão</td><td>17′</td></tr>
+      <tr><td>3 · Display e remarketing</td><td>Público de remarketing, formatos (display e/ou vídeo), mensagem, frequência máxima, duração e exclusões</td><td>15′</td></tr>
+    </tbody></table></div>
+  <p class="post">Usem a persona da sessão 3: tudo se escreve para ela.</p>
+  
+</section>
+
+<!-- 45 -->
+<section class="slide" data-sec="Projeto da agência" data-title="Verificação do projeto">
+  <span class="tag"><b>Antes de entregar</b></span>
+  <h2>O nosso plano está pronto?</h2>
+  <div class="grid g2" data-check="chk-out">
+    <label class="chk"><input type="checkbox" id="pc1"><span>A caixa de consentimento é clara, específica e não vem assinalada</span></label>
+    <label class="chk"><input type="checkbox" id="pc2"><span>A sequência tem gatilho, objetivo e regra de saída</span></label>
+    <label class="chk"><input type="checkbox" id="pc3"><span>Cada email tem um só objetivo e um botão principal</span></label>
+    <label class="chk"><input type="checkbox" id="pc4"><span>Os assuntos são concretos e não enganam</span></label>
+    <label class="chk"><input type="checkbox" id="pc5"><span>O remarketing tem limite de frequência, duração e exclusão de compradores</span></label>
+    <label class="chk"><input type="checkbox" id="pc6"><span>Tudo foi escrito para a persona do cliente</span></label>
+  </div>
+  <p class="fb" id="chk-out" aria-live="polite"></p>
+  
+</section>
+
+<!-- 46 -->
+<section class="slide" data-sec="Fecho" data-title="Ficha online">
+  <span class="tag"><b>Ficha de trabalho n.º 9</b> · 15 minutos · individual</span>
+  <h2>Ficha online UC02763-S09</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Grupo I</span><h3>Lista e consentimento</h3><p>4 questões · 33 pontos</p></div>
+    <div class="card"><span class="k">Grupo II</span><h3>Mensagem e automação</h3><p>4 questões · 32 pontos</p></div>
+    <div class="card"><span class="k">Grupo III</span><h3>Display, vídeo, remarketing e programática</h3><p>4 questões · 35 pontos</p></div>
+  </div>
+  <p class="post">Abram a ligação partilhada pelo formador. Não saiam da página durante a ficha: as saídas ficam registadas.</p>
+  
+</section>
+
+<!-- 47 -->
+<section class="slide" data-sec="Fecho" data-title="Três ideias-chave">
+  <span class="tag"><b>Síntese</b></span>
+  <h2>Três ideias para levar</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">1</span><p>O email marketing vive de uma <b>lista com consentimento</b>: livre, específico, informado, inequívoco e fácil de retirar.</p></div>
+    <div class="card"><span class="k">2</span><p>Cada email tem <b>um objetivo</b>; as <b>sequências automáticas</b> enviam a mensagem certa no momento certo e param quando o objetivo é atingido.</p></div>
+    <div class="card bl"><span class="k">3</span><p>Display, vídeo e <b>remarketing</b> compram-se cada vez mais de forma <b>programática</b>: eficaz, mas a exigir controlo de frequência, de sites e de consentimento.</p></div>
+  </div>
+  
+</section>
+
+<!-- 48 -->
+<section class="slide" data-sec="Fecho" data-title="Próxima sessão">
+  <span class="tag"><b>Sessão 10</b></span>
+  <h2>Na próxima sessão</h2>
+  <div class="grid g2">
+    <div class="card bl"><span class="k">Tema</span><h3>Storytelling e conceito criativo</h3><p>Já temos público e canais. Agora, a ideia que une todas as peças da campanha.</p></div>
+    <div class="card"><span class="k">Tarefa da agência</span><h3>Histórias que vendem</h3><p>Trazer dois anúncios (vídeo ou imagem) que contem uma história e terminar o anexo C de hoje, se ficou incompleto.</p></div>
+  </div>
+  
+</section>
+
+<!-- 49 -->
+<section class="slide" data-sec="Fecho" data-title="Sumário">
+  <span class="tag"><b>Sumário</b> · sessão 9</span>
+  <h2>Sumário</h2>
+  <p class="def">Email marketing: construção de listas, consentimento e proteção de dados, tipos de email, estrutura da mensagem, sequências automáticas e boas práticas. Publicidade display, vídeo online, remarketing e compra programática. Projeto da agência: sequência de email marketing e ações de display e remarketing. Resolução da ficha de trabalho n.º 9.</p>
+  
+</section>
+
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3></h3><ol></ol>';c.querySelector('h3').textContent=g.n;const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>';b.append(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?'Ver os erros da versão A':'Esconder'}));
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — pronto para entregar.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

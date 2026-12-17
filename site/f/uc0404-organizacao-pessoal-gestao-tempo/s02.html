@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Analisar e priorizar as atividades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Conceito: quadro de horários de estação — papel cinzento-azulado, tinta azul-marinho, sinal laranja e âmbar; títulos condensados em maiúsculas, horas e valores em mono */
+:root{
+  --paper:#E9EEF3; --card:#FFFFFF; --ink:#0D2236; --muted:#4F6275; --line:#C5D0DB;
+  --rail:#1D5FA8; --sig:#D9441F; --amb:#F5B700; --ok:#17794F; --bad:#B3261E;
+  --soft:#DCE8F5; --amb-soft:#FFF1C2; --ok-soft:#D8F0E3; --bad-soft:#F9DEDC; --blk:#0D2236; --on-blk:#FFFFFF;
+  --f-display:"Barlow Condensed","DejaVu Sans Condensed","Arial Narrow",sans-serif;
+  --f-body:"Barlow",Inter,"Segoe UI",system-ui,sans-serif;
+  --f-mono:"DM Mono","DejaVu Sans Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0B1722; --card:#132433; --ink:#E8EEF4; --muted:#9DB0C2; --line:#26394B;
+  --rail:#5BA3F0; --sig:#FF7A5C; --amb:#FFC93A; --ok:#4CCB8D; --bad:#FF8F86;
+  --soft:#16324D; --amb-soft:#3A3010; --ok-soft:#103325; --bad-soft:#3D1A18; --blk:#07101A; --on-blk:#FFFFFF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0B1722; --card:#132433; --ink:#E8EEF4; --muted:#9DB0C2; --line:#26394B;
+  --rail:#5BA3F0; --sig:#FF7A5C; --amb:#FFC93A; --ok:#4CCB8D; --bad:#FF8F86;
+  --soft:#16324D; --amb-soft:#3A3010; --ok-soft:#103325; --bad-soft:#3D1A18; --blk:#07101A; --on-blk:#FFFFFF; color-scheme:dark}
+
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(14.5px,1.05vw + .45vh,20px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;box-sizing:border-box;overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.1vh,22px);
+  padding-block:clamp(38px,6vh,60px) clamp(66px,9vh,88px);
+  padding-left:max(16px,env(safe-area-inset-left,0px),calc((100% - 1180px)/2));
+  padding-right:max(16px,env(safe-area-inset-right,0px),calc((100% - 1180px)/2))}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .3s ease-out}
+@keyframes entra{from{transform:translateY(8px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+.tag{font-family:var(--f-mono);font-size:.7em;letter-spacing:.14em;text-transform:uppercase;color:var(--sig);font-weight:500}
+h1,h2{font-family:var(--f-display);font-weight:700;line-height:.98;letter-spacing:.005em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.8rem,7.6vw,6.6rem)}
+h2{font-size:clamp(2rem,4.2vw,3.5rem)}
+h3{font-size:1.06em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.16em;max-width:60ch}
+.muted{color:var(--muted)}
+.small{font-size:.86em}
+mark{background:var(--amb);color:#0D2236;padding:0 .22em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--sig)}
+b,strong{font-weight:700}
+.mono{font-family:var(--f-mono)}
+
+.grid{display:grid;gap:clamp(10px,1.5vw,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:.9em 1.05em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.3em;line-height:1;color:var(--rail);font-weight:700}
+.card p{font-size:.95em}
+.board{background:var(--blk);color:var(--on-blk);padding:1.1em 1.3em}
+.board h3,.board p{color:var(--on-blk)}
+.board .tag{color:var(--amb)}
+.quote{border-left:6px solid var(--amb);padding:.4em 0 .4em 1em;font-size:1.14em;max-width:62ch}
+.strip{background:var(--amb);color:#0D2236;padding:.6em 1em;font-weight:600}
+.note-box{background:var(--soft);padding:.7em 1em;border-left:6px solid var(--rail)}
+.tw{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.72em;letter-spacing:.08em;text-transform:uppercase;padding:.55em .75em;font-weight:500}
+table.t td{border-bottom:1px solid var(--line);padding:.5em .75em;vertical-align:top}
+table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-weight:700;font-size:clamp(3rem,9.6vw,8.6rem);line-height:.9;text-transform:uppercase}
+.cover .big span{color:var(--sig)}
+.sep{justify-content:center;background:var(--blk);color:var(--on-blk)}
+.sep .tag{color:var(--amb)}
+.sep h1,.sep h2{color:var(--on-blk)}
+.sep p{color:#CFE0F0}
+.hourbar{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:14px;max-width:760px}
+.hourbar i{background:var(--rail);opacity:.35}
+.hourbar i.f{opacity:1;background:var(--amb)}
+
+/* quadro de partidas */
+.dep{display:grid;grid-template-columns:auto 1fr auto;gap:0;background:var(--blk);color:var(--on-blk);font-family:var(--f-mono)}
+.dep>div{padding:.42em .9em;border-bottom:1px solid #26394B}
+.dep .tm{color:var(--amb);font-weight:500}
+.dep .du{color:#9DB0C2;text-align:right}
+.dep .hd{color:#9DB0C2;font-size:.72em;letter-spacing:.1em;text-transform:uppercase}
+.dep .brk{color:var(--amb)}
+
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.sig{background:var(--sig);color:#fff}
+.btn:focus-visible,.opt:focus-visible,.flip:focus-visible,.ctrl button:focus-visible,.sc button:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.rv{display:none}
+.rv.on,.print-all .rv{display:block}
+.row{display:flex;flex-wrap:wrap;gap:.6em;align-items:center}
+
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);padding:.55em .8em;margin-top:.45em}
+.opt:hover{border-color:var(--rail)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.fb{display:none;margin-top:.6em;padding:.5em .8em;background:var(--amb-soft)}
+.fb.on{display:block}
+.q{background:var(--card);border:1px solid var(--line);padding:.9em 1.05em}
+.q h3{margin:0 0 .2em}
+
+.flip{background:var(--card);border:1px solid var(--line);padding:.9em 1.05em;text-align:left;min-height:7.5em;display:block;width:100%}
+.flip .bk{display:none}
+.flip.on .fr{display:none}
+.flip.on .bk{display:block}
+.flip.on{background:var(--soft);border-color:var(--rail)}
+.flip .hint{display:block;font-family:var(--f-mono);font-size:.68em;color:var(--muted);margin-top:.5em;letter-spacing:.08em;text-transform:uppercase}
+
+.baro .it{background:var(--card);border:1px solid var(--line);padding:.7em .9em;display:grid;gap:.5em}
+.baro .it .row button{border:2px solid var(--line);background:transparent;padding:.2em .8em;font-weight:600}
+.baro .it .row button.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.baro .tl{font-weight:600}
+
+ul.ticks{list-style:none;margin:0;padding:0;display:grid;gap:.4em}
+ul.ticks li button{display:flex;gap:.7em;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);padding:.5em .8em}
+ul.ticks li button::before{content:"";flex:none;width:1.05em;height:1.05em;margin-top:.2em;border:2px solid var(--ink);background:transparent}
+ul.ticks li button.on{border-color:var(--sig);background:var(--amb-soft)}
+ul.ticks li button.on::before{background:var(--sig);border-color:var(--sig)}
+.count{font-family:var(--f-display);font-size:2.4em;font-weight:700;line-height:1;color:var(--sig)}
+
+.timer{display:flex;flex-wrap:wrap;gap:.7em;align-items:center}
+.timer .tv{font-family:var(--f-mono);font-size:2.4em;font-weight:500;min-width:3.4ch;font-variant-numeric:tabular-nums}
+.timer .tv.end{color:var(--sig)}
+
+.sl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.2em;gap:.7em;align-items:center}
+.sl label{font-weight:600;font-size:.95em}
+.sl output{font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sig)}
+.stack{display:flex;height:2.2em;background:var(--line);width:100%;overflow:hidden}
+.stack i{display:block;height:100%;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:.3em 1em;font-size:.8em}
+.legend span::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.35em;background:var(--c,#888);vertical-align:-.05em}
+.big-n{font-family:var(--f-display);font-size:3.2em;font-weight:700;line-height:1;color:var(--sig)}
+.free-n.neg{color:var(--bad)}
+
+.sc{grid-template-columns:1fr!important;gap:6px!important}.sc .qi{background:var(--card);border:1px solid var(--line);padding:.3em .8em;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5em .9em;align-items:center}
+.sc .qi .ch{display:flex;gap:.3em}
+.sc .qi .ch button{border:2px solid var(--line);background:transparent;width:2em;height:2em;font-weight:700;font-family:var(--f-mono)}
+.sc .qi .ch button.sel{background:var(--rail);color:#fff;border-color:var(--rail)}
+.bars{display:grid;gap:.5em}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:.6em;align-items:center}
+.bars .bar{height:1.2em;background:var(--line)}
+.bars .bar i{display:block;height:100%;background:var(--rail)}
+.bars .bar i.low{background:var(--sig)}
+.bars .v{font-family:var(--f-mono);text-align:right}
+
+.cl .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5em;align-items:center;background:var(--card);border:1px solid var(--line);padding:.4em .8em}
+.cl .it .row button{border:2px solid var(--line);background:transparent;padding:.15em .7em;font-weight:600;font-size:.9em}
+.cl .it .row button.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cl .it.ok{border-color:var(--ok);background:var(--ok-soft)}
+.cl .it.no{border-color:var(--bad);background:var(--bad-soft)}
+
+.cycle{display:flex;flex-wrap:wrap;gap:.5em;align-items:stretch}
+.cycle .st{flex:1 1 9em;background:var(--card);border:1px solid var(--line);padding:.6em .8em;position:relative}
+.cycle .st.now{background:var(--amb);color:#0D2236;border-color:var(--amb)}
+.cycle .st b{display:block;font-family:var(--f-display);font-size:1.3em;text-transform:uppercase;line-height:1.05}
+.cycle .st span{font-family:var(--f-mono);font-size:.7em;letter-spacing:.08em}
+
+/* controlos */
+.ctrl{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:.5em;padding:.4em max(12px,env(safe-area-inset-right,0px)) calc(.4em + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:var(--paper);border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.8em}
+.ctrl button{background:transparent;border:1px solid var(--line);padding:.25em .7em;min-height:2.2em}
+.ctrl .sp{flex:1}
+.ctrl .ct{min-width:6ch;text-align:center;font-variant-numeric:tabular-nums}
+.prog{position:fixed;top:0;left:0;right:0;height:calc(6px + env(safe-area-inset-top,0px));z-index:31;display:flex;gap:2px;background:var(--paper);padding-top:env(safe-area-inset-top,0px);box-sizing:border-box}
+.prog i{flex:1;background:var(--line);position:relative}
+.prog i b{position:absolute;inset:0;background:var(--sig);transform-origin:left;transform:scaleX(0);display:block}
+.secname{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:29;font-family:var(--f-mono);font-size:.68em;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.notes{display:none}
+body.shownotes .notes{display:block;position:fixed;left:0;right:0;bottom:calc(2.9em + env(safe-area-inset-bottom,0px));max-height:46vh;overflow:auto;z-index:32;background:var(--blk);color:var(--on-blk);padding:.9em max(16px,env(safe-area-inset-right,0px)) .9em max(16px,env(safe-area-inset-left,0px));font-size:.9em;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+body.shownotes .slide:not(.on) .notes{display:none}
+.notes h4{margin:0 0 .3em;font-family:var(--f-mono);font-size:.78em;letter-spacing:.1em;text-transform:uppercase;color:var(--amb)}
+.notes p{margin:.35em 0;max-width:110ch}
+#idx{position:fixed;inset:0;z-index:40;background:var(--paper);overflow:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+#idx h2{margin-bottom:.6em}
+#idx .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+#idx button{background:var(--card);border:1px solid var(--line);padding:.5em .7em;text-align:left;display:grid;gap:.15em}
+#idx button.cur{border-color:var(--sig)}
+#idx button span{font-family:var(--f-mono);font-size:.7em;color:var(--muted)}
+[hidden]{display:none!important}
+
+@media (max-width:640px){
+  .sl{grid-template-columns:1fr auto}.sl input{grid-column:1/-1;order:3}
+  .bars .b{grid-template-columns:6.5em minmax(0,1fr) 2.6em}
+  .secname{display:none}
+}
+
+/* impressão / PDF: um diapositivo por página, tudo visível */
+@page{size:297mm 167mm;margin:0}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff;font-size:14.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #deck{height:auto}
+  .slide,.slide:not(.on){position:relative;visibility:visible;inset:auto;width:297mm;height:167mm;overflow:hidden;break-after:page;page-break-after:always;padding-block:30px 28px;gap:12px;animation:none}
+  .ctrl,.prog,.secname,.notes,#idx,.noprint{display:none!important}
+  .rv{display:block}
+  .fb{display:block}
+  .flip .bk{display:block;margin-top:.4em;padding-top:.4em;border-top:1px solid var(--line)}
+  .flip .hint{display:none}
+}
+
+table.t.dense td{padding:.22em .7em;white-space:nowrap;font-size:.88em}
+table.t.dense td:nth-child(2){white-space:normal}
+
+/* matriz de Eisenhower e quadros de apoio (sessões 2 a 7) */
+.mx{display:grid;grid-template-columns:auto 1fr 1fr;grid-template-rows:auto 1fr 1fr;gap:6px}
+.mx .ax{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center}
+.mx .ay{writing-mode:vertical-rl;transform:rotate(180deg)}
+.mx .qd{padding:.7em .9em;border:2px solid var(--line);background:var(--card);min-height:5.6em}
+.mx .qd b{display:block;font-family:var(--f-display);font-size:1.35em;text-transform:uppercase;line-height:1.05}
+.mx .qd .d{font-family:var(--f-mono);font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--sig);margin:.15em 0 .3em}
+.mx .q1{background:var(--bad-soft);border-color:var(--bad)}
+.mx .q2{background:var(--ok-soft);border-color:var(--ok)}
+.mx .q3{background:var(--amb-soft);border-color:var(--amb)}
+.mx .q4{background:var(--soft);border-color:var(--rail)}
+.mx .qd p{font-size:.9em}
+.pct{display:grid;gap:.4em}
+.pct .b{display:grid;grid-template-columns:11em minmax(0,1fr) 4em;gap:.6em;align-items:center}
+.pct .bar{height:1.1em;background:var(--line)}.pct .bar i{display:block;height:100%;background:var(--rail)}
+.pct .v{font-family:var(--f-mono);text-align:right}
+.steps{counter-reset:s;display:grid;gap:.5em;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2em 1fr;gap:.7em;align-items:start;background:var(--card);border:1px solid var(--line);padding:.55em .8em}
+.steps li::before{content:counter(s);font-family:var(--f-display);font-weight:700;font-size:1.6em;line-height:1;color:var(--sig)}
+.wk{display:grid;grid-template-columns:5.5em repeat(5,1fr);gap:3px;font-size:.8em}
+.wk>div{background:var(--card);border:1px solid var(--line);padding:.35em .5em;min-height:2.1em}
+.wk .h{background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.78em;letter-spacing:.06em;text-transform:uppercase}
+.wk .t{font-family:var(--f-mono);color:var(--muted)}
+.wk .fx{background:var(--soft);border-color:var(--rail)}
+.wk .fo{background:var(--ok-soft);border-color:var(--ok)}
+.wk .rs{background:var(--amb-soft);border-color:var(--amb)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp>div{padding:.8em 1em;border:1px solid var(--line);background:var(--card)}
+.cmp .bad{border-left:6px solid var(--bad)}.cmp .good{border-left:6px solid var(--ok)}
+.cmp h3{margin:0 0 .3em}
+@media (max-width:640px){.cmp{grid-template-columns:1fr}.pct .b{grid-template-columns:7em minmax(0,1fr) 3em}}
+
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="prog" id="prog" aria-hidden="true"></div><div class="secname" id="secname"></div>
+<main id="deck">
+<section class="slide cover" id="s1" data-sec="Abertura" data-title="Capa" aria-label="Diapositivo 1">
+
+  <div class="tag">UC0404 · Organização pessoal e gestão do tempo · Sessão 2 de 7 · 4 h</div>
+  <div class="big">Das horas<br>às <span>prioridades</span></div>
+  <p class="lead">Analisar o inventário das atividades e decidir o que merece o nosso tempo.</p>
+  <p class="muted">Formador: Ricardo Carvalho</p>
+
+</section>
+
+<section class="slide" id="s2" data-sec="Abertura" data-title="O plano de hoje" aria-label="Diapositivo 2">
+<div class="tag">Hoje · 240 minutos</div><h2>O plano de hoje</h2><div class="dep"><div class="hd">Início</div><div class="hd">Momento</div><div class="hd du">Duração</div><div class="tm">0:00</div><div>Abertura e revisão</div><div class="du">15′</div><div class="tm">0:15</div><div>Analisar o inventário</div><div class="du">35′</div><div class="tm">0:50</div><div>Prática 1</div><div class="du">25′</div><div class="tm">1:15</div><div>Urgente e importante</div><div class="du">30′</div><div class="tm">1:45</div><div>Matriz de Eisenhower</div><div class="du">30′</div><div class="tm brk">2:15</div><div class="brk">Intervalo</div><div class="du brk">15′</div><div class="tm">2:30</div><div>Prática 2</div><div class="du">35′</div><div class="tm">3:05</div><div>Método ABC</div><div class="du">25′</div><div class="tm">3:30</div><div>Ficha online</div><div class="du">15′</div><div class="tm">3:45</div><div>Síntese e sumário</div><div class="du">15′</div></div>
+
+</section>
+
+<section class="slide" id="s3" data-sec="Abertura" data-title="O que ficou da sessão 1" aria-label="Diapositivo 3">
+<div class="tag">Revisão · 5 minutos</div><h2>O que ficou da sessão 1</h2><div class="grid g2">
+    <div class="q quiz"><h3>Qual destas é uma característica do tempo?</h3><button class="opt" data-ok="0">Pode ser guardado para depois</button><button class="opt" data-ok="1">Não se recupera</button><button class="opt" data-ok="0">Pode ser comprado</button><button class="opt" data-ok="0">Aumenta com a organização</button><div class="fb">O tempo é igual para todos, não se acumula, não se compra e não se recupera.</div></div>
+    <div class="q quiz"><h3>Para que serve o inventário das atividades?</h3><button class="opt" data-ok="1">Para saber onde vai o tempo, com factos e não com impressões</button><button class="opt" data-ok="0">Para substituir a agenda</button><button class="opt" data-ok="0">Para ocupar todas as horas livres</button><button class="opt" data-ok="0">Para controlar os colegas</button><div class="fb">O inventário é a base: sem saber onde vai o tempo, não é possível analisar nem melhorar.</div></div></div>
+
+</section>
+
+<section class="slide" id="s4" data-sec="Abertura" data-title="Como correu o diário de tempo?" aria-label="Diapositivo 4">
+<div class="tag">Partilha · 8 minutos</div><h2>Como correu o diário de tempo?</h2><div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>Fácil ou difícil?</h3><p>O que foi mais difícil: lembrar-me de registar, medir as durações ou ser honesto?</p></div>
+    <div class="card"><div class="n">2</div><h3>Houve surpresas?</h3><p>Uma categoria que ocupou mais (ou menos) tempo do que eu pensava.</p></div>
+    <div class="card"><div class="n">3</div><h3>Faltou alguma coisa?</h3><p>Horas por explicar, atividades que não sabia onde pôr, dias atípicos.</p></div></div>
+    <div class="strip">Hoje transformamos este diário em decisões.</div>
+
+</section>
+
+<section class="slide sep" id="s5" data-sec="Analisar o inventário" data-title="Parte 1" aria-label="Diapositivo 5">
+<div class="tag">Parte 1</div><h1>Analisar o inventário</h1><p class="lead">Do registo aos números: totais, percentagens e leitura sem julgamento.</p>
+
+</section>
+
+<section class="slide" id="s6" data-sec="Analisar o inventário" data-title="Dados contra impressões" aria-label="Diapositivo 6">
+<div class="tag">Porquê analisar</div><h2>Dados contra impressões</h2><div class="cmp"><div class="bad"><h3>Impressão</h3><ul class="l"><li>«Não tenho tempo para nada»</li><li>«Perco o dia nas redes sociais»</li><li>«O trabalho ocupa-me tudo»</li></ul></div><div class="good"><h3>Dado</h3><ul class="l"><li>Quantas horas livres reais tenho por dia?</li><li>Quantos minutos, exatamente, e em que momentos?</li><li>Que percentagem do dia é trabalho, deslocações e casa?</li></ul></div></div>
+
+</section>
+
+<section class="slide" id="s7" data-sec="Analisar o inventário" data-title="Como se analisa um inventário" aria-label="Diapositivo 7">
+<div class="tag">Método · cinco passos</div><h2>Como se analisa um inventário</h2><ol class="steps"><li><div><b>Confirmar</b> que cada dia soma 24 h (1 440 minutos).</div></li><li><div><b>Somar</b> o tempo de cada categoria (em minutos).</div></li><li><div><b>Calcular</b> a percentagem: minutos da categoria ÷ minutos totais × 100.</div></li><li><div><b>Ordenar</b> as categorias, da que mais tempo consome para a que menos consome.</div></li><li><div><b>Interpretar</b> sem julgar: surpresas, picos e atividades flexíveis.</div></li></ol>
+
+</section>
+
+<section class="slide" id="s8" data-sec="Analisar o inventário" data-title="Do registo à tabela" aria-label="Diapositivo 8">
+<div class="tag">Exemplo trabalhado · o dia da Joana</div><h2>Do registo à tabela</h2><div class="tw"><table class="t dense"><thead><tr><th>Categoria</th><th class="num">Minutos</th><th class="num">Horas</th><th class="num">% do dia</th></tr></thead><tbody><tr><td>Trabalho</td><td class="num">480</td><td class="num">8 h 00</td><td class="num">33,3 %</td></tr><tr><td>Sono</td><td class="num">450</td><td class="num">7 h 30</td><td class="num">31,3 %</td></tr><tr><td>Família</td><td class="num">100</td><td class="num">1 h 40</td><td class="num">6,9 %</td></tr><tr><td>Refeições</td><td class="num">90</td><td class="num">1 h 30</td><td class="num">6,3 %</td></tr><tr><td>Telemóvel e redes sociais</td><td class="num">90</td><td class="num">1 h 30</td><td class="num">6,3 %</td></tr><tr><td>Deslocações</td><td class="num">80</td><td class="num">1 h 20</td><td class="num">5,6 %</td></tr><tr><td>Tarefas domésticas</td><td class="num">70</td><td class="num">1 h 10</td><td class="num">4,9 %</td></tr><tr><td>Televisão</td><td class="num">60</td><td class="num">1 h 00</td><td class="num">4,2 %</td></tr><tr><td>Exercício físico</td><td class="num">20</td><td class="num">0 h 20</td><td class="num">1,4 %</td></tr><tr><td><b>Total</b></td><td class="num"><b>1 440</b></td><td class="num"><b>24 h 00</b></td><td class="num"><b>100 %</b></td></tr></tbody></table></div><p class="small muted">A Joana trabalha num escritório em Guimarães. Dados fictícios. Percentagens arredondadas a uma casa decimal.</p>
+
+</section>
+
+<section class="slide" id="s9" data-sec="Analisar o inventário" data-title="O mesmo dia, em barras" aria-label="Diapositivo 9">
+<div class="tag">Ver para perceber</div><h2>O mesmo dia, em barras</h2><div class="pct"><div class="b"><span>Trabalho</span><div class="bar"><i style="width:100%;background:var(--sig)"></i></div><span class="v">33,3 %</span></div><div class="b"><span>Sono</span><div class="bar"><i style="width:93.75%"></i></div><span class="v">31,3 %</span></div><div class="b"><span>Família</span><div class="bar"><i style="width:20.833333333333336%"></i></div><span class="v">6,9 %</span></div><div class="b"><span>Refeições</span><div class="bar"><i style="width:18.75%"></i></div><span class="v">6,3 %</span></div><div class="b"><span>Telemóvel e redes sociais</span><div class="bar"><i style="width:18.75%;background:var(--amb)"></i></div><span class="v">6,3 %</span></div><div class="b"><span>Deslocações</span><div class="bar"><i style="width:16.666666666666664%"></i></div><span class="v">5,6 %</span></div><div class="b"><span>Tarefas domésticas</span><div class="bar"><i style="width:14.583333333333334%"></i></div><span class="v">4,9 %</span></div><div class="b"><span>Televisão</span><div class="bar"><i style="width:12.5%"></i></div><span class="v">4,2 %</span></div><div class="b"><span>Exercício físico</span><div class="bar"><i style="width:4.166666666666666%"></i></div><span class="v">1,4 %</span></div></div><p class="small muted">Ordenar da maior para a menor categoria é o 4.º passo da análise.</p>
+
+</section>
+
+<section class="slide" id="s10" data-sec="Analisar o inventário" data-title="Calcular percentagens" aria-label="Diapositivo 10">
+<div class="tag">Mini-quiz · 3 minutos</div><h2>Calcular percentagens</h2><div class="grid g2">
+    <div class="q quiz"><h3>Num dia de 1 440 minutos, passaste 180 minutos em deslocações. Que percentagem do dia é?</h3><button class="opt" data-ok="0">10 %</button><button class="opt" data-ok="1">12,5 %</button><button class="opt" data-ok="0">15 %</button><button class="opt" data-ok="0">18 %</button><div class="fb">180 ÷ 1 440 × 100 = 12,5 %.</div></div>
+    <div class="q quiz"><h3>Se uma categoria ocupa 6 h em 24 h, que percentagem do dia representa?</h3><button class="opt" data-ok="0">20 %</button><button class="opt" data-ok="1">25 %</button><button class="opt" data-ok="0">30 %</button><button class="opt" data-ok="0">40 %</button><div class="fb">6 ÷ 24 = 0,25, ou seja, 25 %.</div></div></div>
+
+</section>
+
+<section class="slide" id="s11" data-sec="Analisar o inventário" data-title="O tempo realmente livre" aria-label="Diapositivo 11">
+<div class="tag">Fixo ou flexível?</div><h2>O tempo realmente livre</h2><div class="grid g2"><div class="card"><h3>Atividades fixas</h3><p>Horário imposto: trabalho, aulas, sono necessário, deslocações obrigatórias.</p></div><div class="card"><h3>Atividades flexíveis</h3><p>Podem mudar de hora ou de duração: tarefas domésticas, compras, redes sociais, televisão, exercício.</p></div></div>
+    <div class="strip">Tempo flexível = 24 h − atividades fixas. É aqui que se ganha margem de manobra.</div>
+
+</section>
+
+<section class="slide" id="s12" data-sec="Analisar o inventário" data-title="Cinco perguntas para ler o inventário" aria-label="Diapositivo 12">
+<div class="tag">Interpretar sem julgar</div><h2>Cinco perguntas para ler o inventário</h2><div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>O que me surpreende?</h3><p>Categorias maiores ou mais pequenas do que eu esperava.</p></div>
+    <div class="card"><div class="n">2</div><h3>Onde estão os picos?</h3><p>Horas do dia em que há mais interrupções ou desperdício.</p></div>
+    <div class="card"><div class="n">3</div><h3>O que é fixo?</h3><p>O que não depende de mim (e o que acho que não depende, mas depende).</p></div>
+    <div class="card"><div class="n">4</div><h3>O que é flexível?</h3><p>Onde tenho margem para trocar, encurtar ou mudar de hora.</p></div>
+    <div class="card"><div class="n">5</div><h3>O que falta?</h3><p>O que gostava de fazer e não faço: exercício, estudo, família.</p></div></div>
+
+</section>
+
+<section class="slide" id="s13" data-sec="Analisar o inventário" data-title="A regra dos 80/20" aria-label="Diapositivo 13">
+<div class="tag">Regra de Pareto</div><h2>A regra dos 80/20</h2><div class="grid g2"><div class="card"><h3>A ideia</h3><p>Uma pequena parte das causas costuma explicar a maior parte dos efeitos. Em tempo: poucas atividades consomem a maior parte das horas.</p></div><div class="board"><h3>Atenção</h3><p>É uma tendência, não uma lei exata. 80/20 é uma ordem de grandeza, e não uma conta certa.</p></div></div><p class="quote">Poucas atividades, muito tempo. Poucas atividades, muito resultado.</p>
+
+</section>
+
+<section class="slide" id="s14" data-sec="Analisar o inventário" data-title="Pareto aplicado ao trabalho" aria-label="Diapositivo 14">
+<div class="tag">Exemplo · semana de trabalho (1 500 min)</div><h2>Pareto aplicado ao trabalho</h2><div class="tw"><table class="t dense"><thead><tr><th>Categoria</th><th class="num">Minutos</th><th class="num">% do total</th><th class="num">% acumulada</th></tr></thead><tbody><tr><td>Emails</td><td class="num">540</td><td class="num">36 %</td><td class="num">36 %</td></tr><tr><td>Reuniões</td><td class="num">420</td><td class="num">28 %</td><td class="num">64 %</td></tr><tr><td>Pedidos de orçamento</td><td class="num">150</td><td class="num">10 %</td><td class="num">74 %</td></tr><tr><td>Atendimento telefónico</td><td class="num">120</td><td class="num">8 %</td><td class="num">82 %</td></tr><tr><td>Relatórios</td><td class="num">90</td><td class="num">6 %</td><td class="num">88 %</td></tr><tr><td>Arquivo</td><td class="num">60</td><td class="num">4 %</td><td class="num">92 %</td></tr><tr><td>Formação interna</td><td class="num">45</td><td class="num">3 %</td><td class="num">95 %</td></tr><tr><td>Deslocações</td><td class="num">40</td><td class="num">3 %</td><td class="num">98 %</td></tr><tr><td>Outras</td><td class="num">35</td><td class="num">2 %</td><td class="num">100 %</td></tr></tbody></table></div><p class="small muted">Quatro das nove categorias (44 %) consomem 82 % do tempo de trabalho. Dados fictícios de um assistente administrativo em Fafe.</p>
+
+</section>
+
+<section class="slide" id="s15" data-sec="Analisar o inventário" data-title="O que o Pareto não nos diz" aria-label="Diapositivo 15">
+<div class="tag">Cuidados</div><h2>O que o Pareto não nos diz</h2><div class="cmp"><div class="bad"><h3>Erro comum</h3><ul class="l"><li>Que o 20 % é sempre «mau»</li><li>Que se deve eliminar tudo o que consome pouco tempo</li><li>Que 80/20 é uma conta certa</li></ul></div><div class="good"><h3>Leitura correta</h3><ul class="l"><li>Que é aí que se concentra a análise</li><li>Que o pouco tempo também pode ser muito importante</li><li>Que é uma ordem de grandeza a confirmar com dados</li></ul></div></div>
+
+</section>
+
+<section class="slide" id="s16" data-sec="Analisar o inventário" data-title="Pareto: verdadeiro ou falso?" aria-label="Diapositivo 16">
+<div class="tag">Exercício · V ou F</div><h2>Pareto: verdadeiro ou falso?</h2><div class="cl grid g2" id="cl1"><div class="it" data-ans="v"><span>Poucas atividades costumam consumir a maior parte do tempo.</span><span class="row"><button data-v="v">V</button><button data-v="f">F</button></span></div><div class="it" data-ans="f"><span>A regra de Pareto garante sempre uma divisão exata 80/20.</span><span class="row"><button data-v="v">V</button><button data-v="f">F</button></span></div><div class="it" data-ans="v"><span>Ordenar as categorias da maior para a menor ajuda a aplicar a regra.</span><span class="row"><button data-v="v">V</button><button data-v="f">F</button></span></div><div class="it" data-ans="f"><span>Devemos eliminar todas as atividades que consomem pouco tempo.</span><span class="row"><button data-v="v">V</button><button data-v="f">F</button></span></div></div><div class="row noprint"><button class="btn sig" data-check="cl1" data-res="cl1res">Verificar</button><b id="cl1res"></b></div>
+
+</section>
+
+<section class="slide" id="s17" data-sec="Prática 1" data-title="A análise do meu diário" aria-label="Diapositivo 17">
+<div class="tag">Prática 1 · 25 minutos · individual</div><h2>A análise do meu diário</h2><div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>Somar · 10′</h3><p>Soma o tempo de cada categoria, em minutos, num dos teus dias. Confirma que dá 1 440.</p></div>
+    <div class="card"><div class="n">2</div><h3>Percentagens · 8′</h3><p>Calcula a percentagem de cada categoria, ordena-as e identifica o <b>top 3</b>.</p></div>
+    <div class="card"><div class="n">3</div><h3>Interpretar · 7′</h3><p>Responde por escrito: o que me surpreende? Qual é o meu tempo flexível diário?</p></div></div><div class="timer noprint" data-sec="1500"><span class="tv">00:00</span><button class="btn go">Iniciar</button><button class="btn alt rs">Repor</button></div>
+
+</section>
+
+<section class="slide" id="s18" data-sec="Prática 1" data-title="Tabela-resumo da análise" aria-label="Diapositivo 18">
+<div class="tag">Modelo de apoio</div><h2>Tabela-resumo da análise</h2><div class="tw"><table class="t "><thead><tr><th>Categoria</th><th class="num">Minutos</th><th class="num">% do dia</th><th>Fixa / flexível</th><th>Observação</th></tr></thead><tbody><tr><td>…</td><td class="num"></td><td class="num"></td><td></td><td></td></tr><tr><td>…</td><td class="num"></td><td class="num"></td><td></td><td></td></tr><tr><td>…</td><td class="num"></td><td class="num"></td><td></td><td></td></tr><tr><td><b>Total</b></td><td class="num"><b>1 440</b></td><td class="num"><b>100 %</b></td><td></td><td></td></tr></tbody></table></div><p class="small muted">Fórmula na folha de cálculo: percentagem = minutos ÷ 1 440, com o formato «percentagem».</p>
+
+</section>
+
+<section class="slide" id="s19" data-sec="Prática 1" data-title="O que descobriste?" aria-label="Diapositivo 19">
+<div class="tag">Balanço · 5 minutos</div><h2>O que descobriste?</h2><div class="grid g2"><div class="card"><h3>Em voz alta</h3><ul class="l"><li>Qual é a tua categoria n.º 1?</li><li>Qual é o teu tempo flexível diário?</li><li>Qual foi a maior surpresa?</li></ul></div><div class="board"><h3>Padrões do grupo</h3><p>Registar no quadro as categorias que mais se repetem: trabalho, deslocações, telemóvel, televisão, casa.</p></div></div>
+
+</section>
+
+<section class="slide sep" id="s20" data-sec="Urgente e importante" data-title="Parte 2" aria-label="Diapositivo 20">
+<div class="tag">Parte 2</div><h1>Urgente e importante</h1><p class="lead">Duas palavras que confundimos todos os dias.</p>
+
+</section>
+
+<section class="slide" id="s21" data-sec="Urgente e importante" data-title="Urgente não é o mesmo que importante" aria-label="Diapositivo 21">
+<div class="tag">Definições</div><h2>Urgente não é o mesmo que importante</h2><div class="grid g2">
+    <div class="board"><h3>Urgente</h3><p>Exige atenção <b>imediata</b>, porque o prazo está a acabar ou há alguém à espera. Tem a ver com o <b>tempo</b>.</p><p class="small">Exemplo: o telefone a tocar; o cliente à porta; o pedido para entregar hoje.</p></div>
+    <div class="board"><h3>Importante</h3><p>Contribui para os nossos <b>objetivos</b> e valores, mesmo que não tenha prazo apertado. Tem a ver com o <b>resultado</b>.</p><p class="small">Exemplo: tratar da saúde; concluir um curso; planear o mês.</p></div></div>
+
+</section>
+
+<section class="slide" id="s22" data-sec="Urgente e importante" data-title="Duas perguntas, quatro respostas" aria-label="Diapositivo 22">
+<div class="tag">Quatro combinações</div><h2>Duas perguntas, quatro respostas</h2><div class="grid g2">
+    <div class="card"><h3>Urgente e importante</h3><p>Crises e prazos críticos: reclamação grave, entrega para hoje, avaria que pára o trabalho.</p></div>
+    <div class="card"><h3>Importante, não urgente</h3><p>Planeamento, formação, saúde, relações, prevenção, melhoria de processos.</p></div>
+    <div class="card"><h3>Urgente, não importante</h3><p>Interrupções, alguns telefonemas, pedidos dos outros que podiam esperar.</p></div>
+    <div class="card"><h3>Nem urgente nem importante</h3><p>Navegar sem objetivo, conversa que alonga reuniões, tarefas sem finalidade.</p></div></div>
+
+</section>
+
+<section class="slide" id="s23" data-sec="Urgente e importante" data-title="Urgente, importante, ambas ou nenhuma?" aria-label="Diapositivo 23">
+<div class="tag">Exercício · classificar</div><h2>Urgente, importante, ambas ou nenhuma?</h2><div class="cl grid g2" id="cl2"><div class="it" data-ans="ui"><span>Um cliente grande reclama e exige resposta até ao fim do dia.</span><span class="row"><button data-v="ui">Urgente + importante</button><button data-v="i">Importante</button><button data-v="u">Urgente</button><button data-v="n">Nenhuma</button></span></div><div class="it" data-ans="i"><span>Marcar a consulta de rotina que se adia há meses.</span><span class="row"><button data-v="ui">Urgente + importante</button><button data-v="i">Importante</button><button data-v="u">Urgente</button><button data-v="n">Nenhuma</button></span></div><div class="it" data-ans="u"><span>Um colega pede-te ajuda para algo que podia esperar até amanhã.</span><span class="row"><button data-v="ui">Urgente + importante</button><button data-v="i">Importante</button><button data-v="u">Urgente</button><button data-v="n">Nenhuma</button></span></div><div class="it" data-ans="n"><span>Ver vídeos aleatórios durante meia hora.</span><span class="row"><button data-v="ui">Urgente + importante</button><button data-v="i">Importante</button><button data-v="u">Urgente</button><button data-v="n">Nenhuma</button></span></div><div class="it" data-ans="ui"><span>Entregar hoje o relatório pedido pela direção.</span><span class="row"><button data-v="ui">Urgente + importante</button><button data-v="i">Importante</button><button data-v="u">Urgente</button><button data-v="n">Nenhuma</button></span></div><div class="it" data-ans="i"><span>Planear a semana seguinte.</span><span class="row"><button data-v="ui">Urgente + importante</button><button data-v="i">Importante</button><button data-v="u">Urgente</button><button data-v="n">Nenhuma</button></span></div><div class="it" data-ans="u"><span>Responder já a uma notificação de redes sociais.</span><span class="row"><button data-v="ui">Urgente + importante</button><button data-v="i">Importante</button><button data-v="u">Urgente</button><button data-v="n">Nenhuma</button></span></div><div class="it" data-ans="i"><span>Reorganizar as pastas do computador sem prazo definido.</span><span class="row"><button data-v="ui">Urgente + importante</button><button data-v="i">Importante</button><button data-v="u">Urgente</button><button data-v="n">Nenhuma</button></span></div></div><div class="row noprint"><button class="btn sig" data-check="cl2" data-res="cl2res">Verificar</button><b id="cl2res"></b></div>
+
+</section>
+
+<section class="slide" id="s24" data-sec="Urgente e importante" data-title="A urgência rouba o lugar à importância" aria-label="Diapositivo 24">
+<div class="tag">A armadilha</div><h2>A urgência rouba o lugar à importância</h2><ol class="steps"><li><div>O importante não é tratado a tempo (nenhum prazo o obriga).</div></li><li><div>Com o tempo, acumula-se e <b>torna-se urgente</b>.</div></li><li><div>Passamos a viver em crise: apagar fogos todo o dia.</div></li><li><div>Sobra pouco tempo para planear e prevenir… e o ciclo repete-se.</div></li></ol>
+
+</section>
+
+<section class="slide" id="s25" data-sec="Urgente e importante" data-title="Três perguntas antes de «correr»" aria-label="Diapositivo 25">
+<div class="tag">Teste à urgência</div><h2>Três perguntas antes de «correr»</h2><div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>Quem espera?</h3><p>Há mesmo alguém a depender disto agora, ou é só a pressão do momento?</p></div>
+    <div class="card"><div class="n">2</div><h3>Qual é o prazo real?</h3><p>É para hoje, para amanhã ou apenas me disseram «com urgência»?</p></div>
+    <div class="card"><div class="n">3</div><h3>E se esperar?</h3><p>Qual é a consequência real de adiar uma hora, um dia, uma semana?</p></div></div>
+
+</section>
+
+<section class="slide" id="s26" data-sec="Urgente e importante" data-title="Qual é a mais perigosa?" aria-label="Diapositivo 26">
+<div class="tag">Mini-quiz</div><h2>Qual é a mais perigosa?</h2><div class="grid g2"><div class="q quiz"><h3>Qual é o maior risco de só tratar o que é urgente?</h3><button class="opt" data-ok="0">Ficar sem trabalho</button><button class="opt" data-ok="1">Importantes não urgentes tornarem-se crises</button><button class="opt" data-ok="0">Perder o gosto pelo trabalho</button><button class="opt" data-ok="0">Ter demasiado tempo livre</button><div class="fb">O que é importante e não urgente, se for sempre adiado, acaba por se tornar urgente.</div></div>
+    <div class="q quiz"><h3>Planear a semana é normalmente…</h3><button class="opt" data-ok="0">Urgente e importante</button><button class="opt" data-ok="1">Importante, não urgente</button><button class="opt" data-ok="0">Urgente, não importante</button><button class="opt" data-ok="0">Nem uma nem outra</button><div class="fb">Planear é importante e raramente tem prazo imediato; por isso é fácil de adiar.</div></div></div>
+
+</section>
+
+<section class="slide sep" id="s27" data-sec="Matriz de Eisenhower" data-title="Parte 3" aria-label="Diapositivo 27">
+<div class="tag">Parte 3</div><h1>A matriz de Eisenhower</h1><p class="lead">Quatro quadrantes, quatro decisões.</p>
+
+</section>
+
+<section class="slide" id="s28" data-sec="Matriz de Eisenhower" data-title="Urgente × Importante" aria-label="Diapositivo 28">
+<div class="tag">A matriz</div><h2>Urgente × Importante</h2><div class="mx"><div></div><div class="ax">Urgente</div><div class="ax">Não urgente</div>
+    <div class="ax ay">Importante</div><div class="qd q1"><div class="d">Quadrante 1</div><b>Fazer já</b><p>Crises e prazos críticos.</p></div><div class="qd q2"><div class="d">Quadrante 2</div><b>Agendar</b><p>Planear, prevenir, formar. O quadrante do futuro.</p></div>
+    <div class="ax ay">Não importante</div><div class="qd q3"><div class="d">Quadrante 3</div><b>Delegar ou limitar</b><p>Interrupções e pedidos dos outros.</p></div><div class="qd q4"><div class="d">Quadrante 4</div><b>Eliminar</b><p>Distrações e desperdício.</p></div></div>
+
+</section>
+
+<section class="slide" id="s29" data-sec="Matriz de Eisenhower" data-title="Fazer já" aria-label="Diapositivo 29">
+<div class="tag">Quadrante 1</div><h2>Fazer já</h2><div class="grid g2"><div class="card"><h3>O que é</h3><p>Importante e urgente: crises, prazos críticos, problemas graves.</p></div><div class="card"><h3>Exemplos</h3><ul class="l"><li>Reclamação grave de um cliente</li><li>Entrega com prazo para hoje</li><li>Avaria que pára o trabalho</li></ul></div></div><div class="strip">Não se foge: resolve-se. Mas o ideal é que sejam poucos.</div>
+
+</section>
+
+<section class="slide" id="s30" data-sec="Matriz de Eisenhower" data-title="Agendar" aria-label="Diapositivo 30">
+<div class="tag">Quadrante 2</div><h2>Agendar</h2><div class="grid g2"><div class="card"><h3>O que é</h3><p>Importante, não urgente: o que constrói resultados a médio e longo prazo.</p></div><div class="card"><h3>Exemplos</h3><ul class="l"><li>Planear a semana</li><li>Formação e estudo</li><li>Exercício, consultas, descanso</li><li>Manutenção preventiva</li><li>Relações com a família e com a equipa</li></ul></div></div><div class="strip">Se não for agendado, não acontece. É o quadrante a defender.</div>
+
+</section>
+
+<section class="slide" id="s31" data-sec="Matriz de Eisenhower" data-title="Delegar ou limitar" aria-label="Diapositivo 31">
+<div class="tag">Quadrante 3</div><h2>Delegar ou limitar</h2><div class="grid g2"><div class="card"><h3>O que é</h3><p>Urgente, não importante: pede atenção imediata, mas não nos aproxima dos nossos objetivos.</p></div><div class="card"><h3>Exemplos</h3><ul class="l"><li>Interrupções constantes</li><li>Alguns telefonemas e mensagens</li><li>Pedidos de colegas que podiam esperar</li><li>Reuniões sem relevância para mim</li></ul></div></div><div class="strip">Como lidar: delegar, adiar com dignidade ou dizer «não» com educação.</div>
+
+</section>
+
+<section class="slide" id="s32" data-sec="Matriz de Eisenhower" data-title="Eliminar" aria-label="Diapositivo 32">
+<div class="tag">Quadrante 4</div><h2>Eliminar</h2><div class="grid g2"><div class="card"><h3>O que é</h3><p>Nem urgente nem importante: atividades que não contribuem para nada.</p></div><div class="card"><h3>Exemplos</h3><ul class="l"><li>Navegar sem objetivo</li><li>Vídeos em sequência</li><li>Conversas que alongam tarefas</li><li>Papelada sem finalidade</li></ul></div></div><div class="strip">Cuidado: descansar não é quadrante 4. Descansar é quadrante 2.</div>
+
+</section>
+
+<section class="slide" id="s33" data-sec="Matriz de Eisenhower" data-title="Duas formas de gerir o tempo" aria-label="Diapositivo 33">
+<div class="tag">Para onde vai o tempo</div><h2>Duas formas de gerir o tempo</h2><div class="grid g2"><div class="card"><h3>Vida em crise</h3><div class="pct"><div class="b"><span>Q1 · fazer já</span><div class="bar"><i style="width:91.66666666666666%;background:var(--sig)"></i></div><span class="v">55 %</span></div><div class="b"><span>Q2 · agendar</span><div class="bar"><i style="width:16.666666666666664%"></i></div><span class="v">10 %</span></div><div class="b"><span>Q3 · delegar</span><div class="bar"><i style="width:41.66666666666667%;background:var(--amb)"></i></div><span class="v">25 %</span></div><div class="b"><span>Q4 · eliminar</span><div class="bar"><i style="width:16.666666666666664%"></i></div><span class="v">10 %</span></div></div></div><div class="card"><h3>Vida planeada</h3><div class="pct"><div class="b"><span>Q1 · fazer já</span><div class="bar"><i style="width:33.33333333333333%;background:var(--sig)"></i></div><span class="v">20 %</span></div><div class="b"><span>Q2 · agendar</span><div class="bar"><i style="width:100%"></i></div><span class="v">60 %</span></div><div class="b"><span>Q3 · delegar</span><div class="bar"><i style="width:25%;background:var(--amb)"></i></div><span class="v">15 %</span></div><div class="b"><span>Q4 · eliminar</span><div class="bar"><i style="width:8.333333333333332%"></i></div><span class="v">5 %</span></div></div></div></div><p class="small muted">Valores ilustrativos de dois perfis, para comparação.</p>
+
+</section>
+
+<section class="slide" id="s34" data-sec="Matriz de Eisenhower" data-title="Do inventário à matriz" aria-label="Diapositivo 34">
+<div class="tag">Exemplo trabalhado · o dia do Tiago</div><h2>Do inventário à matriz</h2><div class="mx"><div></div><div class="ax">Urgente</div><div class="ax">Não urgente</div>
+    <div class="ax ay">Importante</div><div class="qd q1"><div class="d">Quadrante 1</div><b>Fazer já</b><p>Enviar a proposta que o cliente pediu para hoje; atender a avaria da impressora.</p></div><div class="qd q2"><div class="d">Quadrante 2</div><b>Agendar</b><p>Preparar a formação de excel; marcar a consulta; rever a agenda da semana.</p></div>
+    <div class="ax ay">Não importante</div><div class="qd q3"><div class="d">Quadrante 3</div><b>Delegar</b><p>Responder já ao grupo de mensagens; atender chamadas de vendedores.</p></div><div class="qd q4"><div class="d">Quadrante 4</div><b>Eliminar</b><p>Ver vídeos entre tarefas; reorganizar a secretária sem prazo.</p></div></div><p class="small muted">Tiago é assistente administrativo numa empresa em Fafe. Dados fictícios.</p>
+
+</section>
+
+<section class="slide" id="s35" data-sec="Matriz de Eisenhower" data-title="Onde fica cada atividade?" aria-label="Diapositivo 35">
+<div class="tag">Exercício · classificar</div><h2>Onde fica cada atividade?</h2><div class="cl grid g2" id="cl3"><div class="it" data-ans="q1"><span>Entregar o orçamento que o cliente exige hoje.</span><span class="row"><button data-v="q1">Q1</button><button data-v="q2">Q2</button><button data-v="q3">Q3</button><button data-v="q4">Q4</button></span></div><div class="it" data-ans="q2"><span>Estudar para o exame da próxima semana (hoje não há pressa).</span><span class="row"><button data-v="q1">Q1</button><button data-v="q2">Q2</button><button data-v="q3">Q3</button><button data-v="q4">Q4</button></span></div><div class="it" data-ans="q3"><span>Atender uma chamada de publicidade.</span><span class="row"><button data-v="q1">Q1</button><button data-v="q2">Q2</button><button data-v="q3">Q3</button><button data-v="q4">Q4</button></span></div><div class="it" data-ans="q4"><span>Ver a série durante o horário de trabalho.</span><span class="row"><button data-v="q1">Q1</button><button data-v="q2">Q2</button><button data-v="q3">Q3</button><button data-v="q4">Q4</button></span></div><div class="it" data-ans="q2"><span>Marcar a revisão do carro.</span><span class="row"><button data-v="q1">Q1</button><button data-v="q2">Q2</button><button data-v="q3">Q3</button><button data-v="q4">Q4</button></span></div><div class="it" data-ans="q3"><span>Responder a um email que é só informativo, com pressa do remetente.</span><span class="row"><button data-v="q1">Q1</button><button data-v="q2">Q2</button><button data-v="q3">Q3</button><button data-v="q4">Q4</button></span></div><div class="it" data-ans="q1"><span>Apagar o incêndio num armazém com mercadoria em risco.</span><span class="row"><button data-v="q1">Q1</button><button data-v="q2">Q2</button><button data-v="q3">Q3</button><button data-v="q4">Q4</button></span></div><div class="it" data-ans="q2"><span>Fazer 30 minutos de caminhada marcada na agenda.</span><span class="row"><button data-v="q1">Q1</button><button data-v="q2">Q2</button><button data-v="q3">Q3</button><button data-v="q4">Q4</button></span></div></div><div class="row noprint"><button class="btn sig" data-check="cl3" data-res="cl3res">Verificar</button><b id="cl3res"></b></div>
+
+</section>
+
+<section class="slide sep" id="s36" data-sec="Matriz de Eisenhower" data-title="Intervalo" aria-label="Diapositivo 36">
+<div class="tag">Intervalo · 15 minutos</div><h1>Intervalo</h1><p class="lead">Volta ao teu lugar à hora indicada. Boa pausa!</p><div class="timer noprint" data-sec="900"><span class="tv">00:00</span><button class="btn go">Iniciar</button><button class="btn alt rs">Repor</button></div>
+
+</section>
+
+<section class="slide" id="s37" data-sec="Prática 2" data-title="A minha matriz de Eisenhower" aria-label="Diapositivo 37">
+<div class="tag">Prática 2 · 35 minutos · individual</div><h2>A minha matriz de Eisenhower</h2><div class="grid g2">
+    <div class="card"><div class="n">1</div><h3>Escolher · 5′</h3><p>Seleciona <b>15 atividades</b> do teu inventário (as que consomem mais tempo e algumas importantes que faças pouco).</p></div>
+    <div class="card"><div class="n">2</div><h3>Classificar · 12′</h3><p>Coloca cada atividade num quadrante (Q1 a Q4), usando as três perguntas do teste à urgência.</p></div>
+    <div class="card"><div class="n">3</div><h3>Calcular · 10′</h3><p>Soma os minutos de cada quadrante e calcula a percentagem do total.</p></div>
+    <div class="card"><div class="n">4</div><h3>Decidir · 8′</h3><p>Escreve <b>três decisões</b>: o que passa a fazer, a agendar, a delegar ou a eliminar.</p></div></div><div class="timer noprint" data-sec="2100"><span class="tv">00:00</span><button class="btn go">Iniciar</button><button class="btn alt rs">Repor</button></div>
+
+</section>
+
+<section class="slide" id="s38" data-sec="Prática 2" data-title="Tabela de minutos por quadrante" aria-label="Diapositivo 38">
+<div class="tag">Modelo de apoio</div><h2>Tabela de minutos por quadrante</h2><div class="tw"><table class="t "><thead><tr><th>Quadrante</th><th>Atividades</th><th class="num">Minutos</th><th class="num">% do total</th></tr></thead><tbody><tr><td>Q1 · Fazer já</td><td></td><td class="num"></td><td class="num"></td></tr><tr><td>Q2 · Agendar</td><td></td><td class="num"></td><td class="num"></td></tr><tr><td>Q3 · Delegar ou limitar</td><td></td><td class="num"></td><td class="num"></td></tr><tr><td>Q4 · Eliminar</td><td></td><td class="num"></td><td class="num"></td></tr><tr><td><b>Total</b></td><td></td><td class="num"></td><td class="num"><b>100 %</b></td></tr></tbody></table></div><p class="small muted">As três decisões: «Passo a fazer…», «Passo a agendar…», «Passo a delegar, limitar ou eliminar…».</p>
+
+</section>
+
+<section class="slide" id="s39" data-sec="Prática 2" data-title="O que mudou na tua leitura?" aria-label="Diapositivo 39">
+<div class="tag">Balanço · 5 minutos</div><h2>O que mudou na tua leitura?</h2><div class="grid g2"><div class="card"><h3>Em voz alta</h3><ul class="l"><li>Que percentagem do tempo está no Q1? E no Q2?</li><li>Qual foi a decisão mais fácil? E a mais difícil?</li><li>O que vais agendar já esta semana?</li></ul></div><div class="board"><h3>Regra de ouro</h3><p>Aumentar o Q2 e reduzir os Q3 e Q4 costuma ser a melhor aposta.</p></div></div>
+
+</section>
+
+<section class="slide sep" id="s40" data-sec="Método ABC" data-title="Parte 4" aria-label="Diapositivo 40">
+<div class="tag">Parte 4</div><h1>O método ABC</h1><p class="lead">Quando há muitas tarefas importantes, é preciso ordenar.</p>
+
+</section>
+
+<section class="slide" id="s41" data-sec="Método ABC" data-title="A, B e C" aria-label="Diapositivo 41">
+<div class="tag">Categorias</div><h2>A, B e C</h2><div class="grid g3">
+    <div class="card"><div class="n">A</div><h3>Prioridade máxima</h3><p>Poucas tarefas, mas com maior impacto nos objetivos. Fazer primeiro, nas horas de maior energia.</p></div>
+    <div class="card"><div class="n">B</div><h3>Prioridade média</h3><p>Importantes, mas com menos impacto ou com mais flexibilidade de prazo. Fazer depois das A.</p></div>
+    <div class="card"><div class="n">C</div><h3>Prioridade baixa</h3><p>Têm pouco impacto. Fazer se sobrar tempo, delegar, agrupar ou eliminar.</p></div></div><p class="small muted">Ordem de grandeza habitual: poucas tarefas A (cerca de 15–20 %) concentram a maior parte do valor.</p>
+
+</section>
+
+<section class="slide" id="s42" data-sec="Método ABC" data-title="Como decidir A, B ou C" aria-label="Diapositivo 42">
+<div class="tag">Critérios</div><h2>Como decidir A, B ou C</h2><div class="grid g2"><div class="card"><h3>Impacto</h3><p>Quanto contribui para os meus objetivos? Quanto muda se não for feita?</p></div><div class="card"><h3>Prazo</h3><p>Quando tem de estar pronta? Há margem?</p></div><div class="card"><h3>Consequências</h3><p>O que acontece se atrasar? E a quem afeta?</p></div><div class="card"><h3>Esforço</h3><p>Quanto tempo e energia exige? Dá para fazer em pequenos passos?</p></div></div>
+
+</section>
+
+<section class="slide" id="s43" data-sec="Método ABC" data-title="Seis tarefas, três letras" aria-label="Diapositivo 43">
+<div class="tag">Exemplo trabalhado · loja em Braga</div><h2>Seis tarefas, três letras</h2><div class="tw"><table class="t "><thead><tr><th>Tarefa</th><th>Letra</th><th>Porquê</th></tr></thead><tbody><tr><td>Fechar a encomenda de um cliente com entrega amanhã</td><td>A</td><td>Impacto alto e prazo curto</td></tr><tr><td>Preparar a escala do mês seguinte</td><td>B</td><td>Importante, prazo de 5 dias</td></tr><tr><td>Atualizar a página de redes sociais da loja</td><td>C</td><td>Baixo impacto imediato</td></tr><tr><td>Responder a uma reclamação de um cliente habitual</td><td>A</td><td>Consequência na relação</td></tr><tr><td>Arrumar o armazém</td><td>C</td><td>Pode ser agrupado e delegado</td></tr><tr><td>Pedir três orçamentos de material</td><td>B</td><td>Necessário, sem pressa</td></tr></tbody></table></div><p class="small muted">Dados fictícios de uma responsável de loja.</p>
+
+</section>
+
+<section class="slide" id="s44" data-sec="Método ABC" data-title="Três ferramentas, três perguntas" aria-label="Diapositivo 44">
+<div class="tag">Comparação</div><h2>Três ferramentas, três perguntas</h2><div class="tw"><table class="t "><thead><tr><th>Ferramenta</th><th>Pergunta a que responde</th><th>Quando usar</th></tr></thead><tbody><tr><td>Pareto</td><td>Onde está a maior parte do tempo (ou do resultado)?</td><td>Analisar o inventário</td></tr><tr><td>Eisenhower</td><td>Que decisão tomar sobre esta atividade?</td><td>Decidir entre fazer, agendar, delegar, eliminar</td></tr><tr><td>ABC</td><td>Por que ordem faço as tarefas?</td><td>Organizar uma lista do dia ou da semana</td></tr></tbody></table></div>
+
+</section>
+
+<section class="slide" id="s45" data-sec="Método ABC" data-title="A, B ou C?" aria-label="Diapositivo 45">
+<div class="tag">Exercício · classificar</div><h2>A, B ou C?</h2><div class="cl grid g2" id="cl4"><div class="it" data-ans="a"><span>Preparar a proposta de um contrato que fecha o mês (prazo: amanhã).</span><span class="row"><button data-v="a">A</button><button data-v="b">B</button><button data-v="c">C</button></span></div><div class="it" data-ans="c"><span>Arrumar a pasta de documentos antigos.</span><span class="row"><button data-v="a">A</button><button data-v="b">B</button><button data-v="c">C</button></span></div><div class="it" data-ans="b"><span>Marcar a reunião de equipa para a próxima semana.</span><span class="row"><button data-v="a">A</button><button data-v="b">B</button><button data-v="c">C</button></span></div><div class="it" data-ans="a"><span>Telefonar ao cliente que ameaça cancelar o contrato.</span><span class="row"><button data-v="a">A</button><button data-v="b">B</button><button data-v="c">C</button></span></div><div class="it" data-ans="c"><span>Responder a mensagens sociais não profissionais.</span><span class="row"><button data-v="a">A</button><button data-v="b">B</button><button data-v="c">C</button></span></div><div class="it" data-ans="b"><span>Enviar o relatório mensal (prazo: dentro de uma semana).</span><span class="row"><button data-v="a">A</button><button data-v="b">B</button><button data-v="c">C</button></span></div></div><div class="row noprint"><button class="btn sig" data-check="cl4" data-res="cl4res">Verificar</button><b id="cl4res"></b></div>
+
+</section>
+
+<section class="slide" id="s46" data-sec="Método ABC" data-title="Priorizar seis tarefas" aria-label="Diapositivo 46">
+<div class="tag">Em pares · 7 minutos</div><h2>Priorizar seis tarefas</h2><div class="grid g2"><div class="card"><h3>Situação</h3><p>Chegas ao trabalho e tens seis tarefas: <b>(1)</b> enviar a fatura a um cliente que paga a tempo; <b>(2)</b> atender uma reclamação grave; <b>(3)</b> atualizar a lista de contactos; <b>(4)</b> preparar a formação da próxima semana; <b>(5)</b> responder a um email informativo; <b>(6)</b> reunir com a chefia, que pediu hoje.</p></div><div class="board"><h3>Pede-se</h3><ul class="l"><li>Classifica cada tarefa em A, B ou C.</li><li>Define a ordem de execução.</li><li>Justifica com um critério.</li></ul><button class="btn alt noprint" data-rv="abcr" data-on="Mostrar resposta" data-off="Esconder">Mostrar resposta</button></div></div><div class="rv note-box" id="abcr">Proposta: <b>A</b> — (2) reclamação grave; (6) reunião pedida pela chefia hoje. <b>B</b> — (1) fatura; (4) formação. <b>C</b> — (3) lista de contactos; (5) email informativo. Ordem: 2, 6, 1, 4, 3, 5. Outras ordens são aceites se justificadas.</div><div class="timer noprint" data-sec="420"><span class="tv">00:00</span><button class="btn go">Iniciar</button><button class="btn alt rs">Repor</button></div>
+
+</section>
+
+<section class="slide" id="s47" data-sec="Fecho" data-title="As ferramentas da sessão" aria-label="Diapositivo 47">
+<div class="tag">Em resumo</div><h2>As ferramentas da sessão</h2><div class="tw"><table class="t "><thead><tr><th>Ferramenta</th><th>O que faz</th><th>Ideia-chave</th></tr></thead><tbody><tr><td>Percentagens</td><td>Dão peso a cada categoria</td><td>Minutos ÷ total × 100</td></tr><tr><td>Pareto</td><td>Mostra onde se concentra o tempo</td><td>Poucas atividades, muito tempo</td></tr><tr><td>Urgente × importante</td><td>Distingue tempo e valor</td><td>Urgente não é importante</td></tr><tr><td>Eisenhower</td><td>Dá uma decisão a cada atividade</td><td>Defender o quadrante 2</td></tr><tr><td>ABC</td><td>Ordena as tarefas</td><td>Poucas tarefas A, muito valor</td></tr></tbody></table></div>
+
+</section>
+
+<section class="slide" id="s48" data-sec="Fecho" data-title="Ficha online" aria-label="Diapositivo 48">
+<div class="tag">Avaliação formativa · 15 minutos</div><h2>Ficha online</h2>
+  <p class="lead">Ficha <b>UC0404-S02</b> · 100 pontos, convertidos para 0–20 valores.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Estrutura</h3><ul class="l"><li>Grupo I · Analisar o inventário</li><li>Grupo II · Urgente, importante e Eisenhower</li><li>Grupo III · Método ABC</li></ul></div>
+    <div class="card"><h3>Regras</h3><ul class="l"><li>Individual e sem consulta de colegas</li><li>Podes consultar as tuas notas em papel</li><li>As saídas da página ficam registadas</li></ul></div>
+    <div class="board"><h3>Acesso</h3><p>Abre a ligação indicada pelo formador e escreve o teu nome e turma.</p><p class="small">A resolução fica disponível depois de o formador libertar os resultados.</p></div>
+  </div><div class="timer noprint" data-sec="900"><span class="tv">00:00</span><button class="btn go">Iniciar</button><button class="btn alt rs">Repor</button></div>
+
+</section>
+
+<section class="slide" id="s49" data-sec="Fecho" data-title="Três ideias-chave" aria-label="Diapositivo 49">
+<div class="tag">Síntese · 5 minutos</div><h2>Três ideias-chave</h2><div class="grid g3"><div class="card"><div class="n">1</div><h3>Os números dão factos</h3><p>Percentagens e Pareto mostram onde está o tempo e onde vale a pena concentrar a análise.</p></div><div class="card"><div class="n">2</div><h3>Urgente ≠ importante</h3><p>A matriz de Eisenhower dá uma decisão a cada atividade. Defende o quadrante 2.</p></div><div class="card"><div class="n">3</div><h3>Prioridades com critério</h3><p>O método ABC ordena as tarefas com impacto, prazo, consequências e esforço.</p></div></div><div class="strip">O que é que, de hoje, vais usar já amanhã?</div>
+
+</section>
+
+<section class="slide" id="s50" data-sec="Fecho" data-title="Cinco atividades, dois dias" aria-label="Diapositivo 50">
+<div class="tag">Tarefa para a sessão 3</div><h2>Cinco atividades, dois dias</h2><div class="grid g2"><div class="card"><h3>O que fazer</h3><ul class="l"><li>Escolhe as <b>cinco atividades</b> que mais tempo consomem (ou mais te incomodam) no teu inventário.</li><li>Durante <b>dois dias</b>, regista o que as atrasa ou interrompe.</li><li>Completa a tua matriz de Eisenhower se não terminaste na Prática 2.</li></ul></div><div class="board"><h3>Traz para a sessão 3</h3><ul class="l"><li>A matriz de Eisenhower da Prática 2</li><li>O diário de tempo</li><li>O registo dos desperdiçadores das cinco atividades</li></ul></div></div><p class="small muted">Na sessão 3 vamos procurar o potencial de melhoria destas cinco atividades.</p>
+
+</section>
+
+<section class="slide" id="s51" data-sec="Fecho" data-title="Sumário e fecho" aria-label="Diapositivo 51">
+<div class="tag">Fecho · 5 minutos</div><h2>Sumário e fecho</h2><div class="grid g2"><div class="card"><h3>Sumário da sessão 2</h3><p>Revisão da sessão 1. Análise do inventário das atividades: totais e percentagens por categoria; regra de Pareto. Urgente e importante; matriz de Eisenhower. Método ABC e critérios de priorização. Ficha de trabalho n.º 2.</p></div><div class="board"><h3>Assinaturas</h3><p>Folha de presenças e sumário assinados por todos os formandos presentes.</p></div></div><p class="lead">Obrigado. Até à sessão 3: <b>potencial de melhoria das atividades</b>.</p>
+
+</section></main>
+<nav class="ctrl" aria-label="Controlos"><button id="bp" aria-label="Anterior">◀</button><span class="ct" id="ct"></span><button id="bn" aria-label="Seguinte">▶</button><span class="sp"></span><button id="bnotes" title="Notas do formador (N)">Notas</button><button id="bi" title="Índice (I)">Índice</button><button id="bf" title="Ecrã inteiro (F)">Ecrã inteiro</button></nav>
+<div id="idx" hidden><div class="row"><h2 style="flex:1">Índice</h2><button id="idxclose" class="btn">Fechar</button></div></div>
+<script>
+(function(){
+'use strict';
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var cur=0, total=slides.length;
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+
+/* ---------- barra de progresso por secção ---------- */
+var secs=[];
+slides.forEach(function(s,i){var n=s.dataset.sec;var l=secs[secs.length-1];if(!l||l.name!==n){secs.push({name:n,from:i,to:i})}else{l.to=i}});
+var prog=$('#prog');
+secs.forEach(function(s){var i=document.createElement('i');i.style.flex=(s.to-s.from+1);i.title=s.name;i.innerHTML='<b></b>';s.el=i;prog.appendChild(i)});
+function paintProg(){secs.forEach(function(s){var f=cur<s.from?0:cur>s.to?1:(cur-s.from+1)/(s.to-s.from+1);s.el.firstChild.style.transform='scaleX('+f+')'})}
+
+/* ---------- navegação ---------- */
+function show(n,noHash){
+  n=Math.max(0,Math.min(total-1,n));cur=n;
+  slides.forEach(function(s,i){s.classList.toggle('on',i===n)});
+  $('#ct').textContent=(n+1)+' / '+total;
+  var sec=slides[n].dataset.sec;$('#secname').textContent=sec;
+  paintProg();
+  slides[n].scrollTop=0;
+  if(!noHash){try{history.replaceState(null,'','#'+(n+1))}catch(e){}}
+  $$('#idx button').forEach(function(b,i){b.classList.toggle('cur',i===n)});
+}
+function next(){show(cur+1)} function prev(){show(cur-1)}
+$('#bp').addEventListener('click',prev);$('#bn').addEventListener('click',next);
+$('#bi').addEventListener('click',toggleIdx);$('#bf').addEventListener('click',fs);$('#bnotes').addEventListener('click',toggleNotes);
+function toggleNotes(){document.body.classList.toggle('shownotes')}
+function toggleIdx(){var x=$('#idx');x.hidden=!x.hidden}
+function fs(){try{if(document.fullscreenElement){document.exitFullscreen()}else{document.documentElement.requestFullscreen().catch(function(){})}}catch(e){}}
+document.addEventListener('keydown',function(e){
+  var t=e.target&&e.target.tagName;if(t==='INPUT'&&e.target.type!=='range'||t==='TEXTAREA')return;
+  var k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'||(k===' '&&t!=='BUTTON')){e.preventDefault();next()}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev()}
+  else if(k==='Home'){show(0)}else if(k==='End'){show(total-1)}
+  else if(k==='n'||k==='N'){toggleNotes()}
+  else if(k==='i'||k==='I'){toggleIdx()}
+  else if(k==='f'||k==='F'){fs()}
+  else if(k==='Escape'){$('#idx').hidden=true}
+});
+var tx=null,ty=null;
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&!e.target.closest('input,.tw')){dx<0?next():prev()}},{passive:true});
+
+/* ---------- índice ---------- */
+var g=document.createElement('div');g.className='grid';
+slides.forEach(function(s,i){var b=document.createElement('button');b.innerHTML='<b>'+(i+1)+' · '+(s.dataset.title||'')+'</b><span>'+s.dataset.sec+'</span>';b.addEventListener('click',function(){show(i);$('#idx').hidden=true});g.appendChild(b)});
+$('#idx').appendChild(g);
+$('#idxclose').addEventListener('click',function(){$('#idx').hidden=true});
+
+/* ---------- componentes ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var rv=t.closest('[data-rv]');
+  if(rv){var box=document.getElementById(rv.dataset.rv);if(box){box.classList.toggle('on');rv.textContent=box.classList.contains('on')?(rv.dataset.off||'Esconder'):(rv.dataset.on||rv.textContent)}return}
+  var fl=t.closest('.flip');if(fl){fl.classList.toggle('on');return}
+  var op=t.closest('.quiz .opt');
+  if(op){var q=op.closest('.quiz');if(q.dataset.done)return;q.dataset.done=1;var ok=op.dataset.ok==='1';op.classList.add(ok?'ok':'no');
+    if(!ok){var c=$('.opt[data-ok="1"]',q);if(c)c.classList.add('ok')}
+    var fb=$('.fb',q);if(fb)fb.classList.add('on');return}
+  var tk=t.closest('ul.ticks button');
+  if(tk){tk.classList.toggle('on');var u=tk.closest('ul.ticks');var n=$$('button.on',u).length;var out=document.getElementById(u.dataset.out);if(out){out.textContent=n+' de '+$$('button',u).length}var m=document.getElementById(u.dataset.msg);if(m){m.textContent=n<=2?'Poucos sinais: bom ponto de partida, mas confirma com o registo.':n<=5?'Alguns sinais: há margem para melhorar a forma como usas o teu tempo.':'Muitos sinais: este trabalho vai fazer diferença.'}return}
+  var bb=t.closest('.baro .it .row button');
+  if(bb){$$('button',bb.parentNode).forEach(function(x){x.classList.remove('sel')});bb.classList.add('sel');return}
+  var cb=t.closest('.cl .it .row button');
+  if(cb){$$('button',cb.parentNode).forEach(function(x){x.classList.remove('sel')});cb.classList.add('sel');cb.closest('.it').classList.remove('ok','no');return}
+  var ck=t.closest('[data-check]');
+  if(ck){var w=document.getElementById(ck.dataset.check);var good=0,all=0;$$('.it',w).forEach(function(it){all++;var s=$('button.sel',it);var okk=s&&s.dataset.v===it.dataset.ans;it.classList.remove('ok','no');it.classList.add(okk?'ok':'no');if(okk)good++});
+    var r=document.getElementById(ck.dataset.res);if(r)r.textContent=good+' de '+all+' certas';return}
+  var qs=t.closest('.sc .qi .ch button');
+  if(qs){$$('button',qs.parentNode).forEach(function(x){x.classList.remove('sel')});qs.classList.add('sel');paintQuest();return}
+},false);
+
+/* temporizadores */
+$$('.timer').forEach(function(el){
+  var tot=parseInt(el.dataset.sec,10),left=tot,iv=null,tv=$('.tv',el);
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+  function paint(){tv.textContent=fmt(left);tv.classList.toggle('end',left===0)}
+  function stop(){if(iv){clearInterval(iv);iv=null}}
+  $('.go',el).addEventListener('click',function(){if(iv){stop();this.textContent='Continuar';return}if(left===0)left=tot;this.textContent='Pausa';iv=setInterval(function(){left--;paint();if(left<=0){left=0;paint();stop();$('.go',el).textContent='Reiniciar'}},1000)});
+  $('.rs',el).addEventListener('click',function(){stop();left=tot;paint();$('.go',el).textContent='Iniciar'});
+  paint();
+});
+
+/* calculadora das 168 horas */
+(function(){
+  var w=document.getElementById('calc');if(!w)return;
+  var items=[
+    {id:'c_sono',label:'Sono (h/dia)',max:12,v:7.5,mult:7,color:'#1D5FA8'},
+    {id:'c_trab',label:'Trabalho ou estudo (h/semana)',max:60,v:40,mult:1,color:'#D9441F'},
+    {id:'c_desl',label:'Deslocações (h/semana)',max:20,v:6,mult:1,color:'#7A8CA0'},
+    {id:'c_ref',label:'Refeições (h/dia)',max:5,v:2,mult:7,color:'#F5B700'},
+    {id:'c_casa',label:'Casa e cuidados (h/semana)',max:30,v:12,mult:1,color:'#17794F'},
+    {id:'c_pess',label:'Higiene e cuidados pessoais (h/dia)',max:4,v:1,mult:7,color:'#8A5FB0'}
+  ];
+  var html='';items.forEach(function(it){html+='<div class="sl"><label for="'+it.id+'">'+it.label+'</label><input id="'+it.id+'" type="range" min="0" max="'+it.max+'" step="0.5" value="'+it.v+'"><output id="o_'+it.id+'"></output></div>'});
+  $('#calcin').innerHTML=html;
+  var lg='';items.forEach(function(it){lg+='<span style="--c:'+it.color+'">'+it.label.replace(/ \(.*\)/,'')+'</span>'});lg+='<span style="--c:#C5D0DB">Por atribuir</span>';$('#calclg').innerHTML=lg;
+  function upd(){
+    var sum=0,bar='';
+    items.forEach(function(it){var v=parseFloat(document.getElementById(it.id).value);var h=v*it.mult;sum+=h;document.getElementById('o_'+it.id).textContent=String(v).replace('.',',')+' h'; bar+='<i style="width:'+(h/168*100)+'%;background:'+it.color+'" title="'+it.label+': '+h+' h"></i>'});
+    $('#calcbar').innerHTML=bar;
+    var free=168-sum;var el=$('#calcfree');el.textContent=(Math.round(free*10)/10).toString().replace('.',',')+' h';el.classList.toggle('neg',free<0);
+    $('#calcmsg').textContent=free<0?'Atenção: a soma ultrapassa as 168 horas da semana. Ajusta os valores.':'Estas são as horas que sobram, por atribuir, para tudo o resto: família, lazer, exercício, formação, imprevistos.';
+  }
+  $$('input',w).forEach(function(i){i.addEventListener('input',upd)});upd();
+})();
+
+/* teste do minuto */
+(function(){
+  var b=document.getElementById('mbtn');if(!b)return;var t0=null,out=document.getElementById('mout');
+  b.addEventListener('click',function(){
+    if(t0===null){t0=Date.now();b.textContent='Já passou 1 minuto: carrega!';out.textContent='A contar em segredo... fecha os olhos.'}
+    else{var s=(Date.now()-t0)/1000;t0=null;b.textContent='Começar o teste';
+      var d=Math.round(s-60);out.textContent='Passaram '+s.toFixed(1).replace('.',',')+' segundos. '+(Math.abs(d)<=5?'Muito perto de 60!':d<0?'Carregaste '+Math.abs(d)+' s antes do minuto: o tempo pareceu-te mais longo.':'Carregaste '+d+' s depois do minuto: o tempo pareceu-te mais curto.')}
+  });
+})();
+
+/* questionário de autodiagnóstico */
+var AREAS=[['Planeamento',[0,1]],['Prioridades',[2,3]],['Interrupções',[4,5]],['Organização',[6,7]],['Cumprimento',[8,9]]];
+function paintQuest(){
+  var vals=$$('#quest .qi').map(function(q){var s=$('button.sel',q);return s?parseInt(s.dataset.v,10):0});
+  var ans=vals.filter(function(v){return v>0}).length;
+  var c=document.getElementById('qcount');if(c)c.textContent=ans+' de 10';
+  var box=document.getElementById('qbars');if(!box)return;
+  var h='',tot=0;
+  AREAS.forEach(function(a){var s=vals[a[1][0]]+vals[a[1][1]];tot+=s;h+='<div class="b"><span>'+a[0]+'</span><div class="bar"><i class="'+(s>0&&s<=4?'low':'')+'" style="width:'+(s/8*100)+'%"></i></div><span class="v">'+s+'/8</span></div>'});
+  box.innerHTML=h;
+  var t=document.getElementById('qtot');if(t)t.textContent=tot+' / 40';
+  var m=document.getElementById('qmsg');
+  if(m){m.textContent=ans<10?'Responde às dez afirmações no diapositivo anterior para ver o perfil completo.':tot>=34?'Perfil muito organizado. O desafio passa a ser manter e afinar.':tot>=24?'Boa base, com áreas a melhorar. As barras mais curtas mostram por onde começar.':'Há bastante margem de melhoria. É exatamente para isto que serve a UC.'}
+}
+paintQuest();
+
+/* exemplo trabalhado: o dia da Marta */
+(function(){
+  var rows=[['00:00','06:45','Sono','Sono'],['06:45','07:30','Higiene e preparação','Pessoal'],['07:30','08:15','Deslocação para o trabalho','Deslocações'],['08:15','10:20','Trabalho','Trabalho'],['10:20','10:35','Redes sociais no telemóvel','Telemóvel'],['10:35','12:30','Trabalho','Trabalho'],['12:30','13:30','Almoço','Refeições'],['13:30','15:00','Trabalho','Trabalho'],['15:00','15:30','Conversas e interrupções','Interrupções'],['15:30','17:30','Trabalho','Trabalho'],['17:30','18:15','Deslocação para casa','Deslocações'],['18:15','19:15','Compras e tarefas domésticas','Casa'],['19:15','20:15','Jantar','Refeições'],['20:15','21:45','Televisão e séries','Lazer passivo'],['21:45','22:30','Redes sociais no telemóvel','Telemóvel'],['22:30','24:00','Sono','Sono']];
+  var colors={'Sono':'#1D5FA8','Pessoal':'#8A5FB0','Deslocações':'#7A8CA0','Trabalho':'#D9441F','Telemóvel':'#F5B700','Refeições':'#17794F','Interrupções':'#B3261E','Casa':'#2E9CA6','Lazer passivo':'#C46FA0'};
+  function mm(s){var p=s.split(':');return parseInt(p[0],10)*60+parseInt(p[1],10)}
+  function hm(m){var h=Math.floor(m/60),r=m%60;return h+'h'+(r<10?'0':'')+r}
+  var body=document.getElementById('martab');if(!body)return;
+  var tot={},tr='';
+  rows.forEach(function(r){var d=mm(r[1])-mm(r[0]);tot[r[3]]=(tot[r[3]]||0)+d;tr+='<tr><td class="mono">'+r[0]+'–'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td class="num mono">'+d+' min</td></tr>'});
+  body.innerHTML=tr;
+  var keys=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]});
+  var bh='',lg='';keys.forEach(function(k){bh+='<div class="b"><span>'+k+'</span><div class="bar"><i style="width:'+(tot[k]/1440*100)+'%;background:'+colors[k]+'"></i></div><span class="v">'+hm(tot[k])+'</span></div>'});
+  document.getElementById('marbars').innerHTML=bh;
+})();
+
+/* arranque */
+var h=parseInt((location.hash||'').replace('#',''),10);
+$('#idx').hidden=true;
+show(isNaN(h)?0:h-1,true);
+window.addEventListener('beforeprint',function(){document.documentElement.classList.add('print-all')});
+})();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seleciona, corta e transforma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,700&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Conceito: «atelier de recorte» — papel creme, tinta verde-petróleo, laranja de máscara e contornos tracejados («formigas em marcha») como motivo das seleções. Títulos em serifa Fraunces. */
+:root{
+  --paper:#F2ECDF; --card:#FFFCF4; --ink:#1A2A30; --muted:#586469; --line:#D6CDB8;
+  --acc:#E4572E; --teal:#127C6B; --sun:#FFC24B; --rose:#B5321B; --ok:#1E8E5A; --acc-soft:#FCE0D6; --sun-soft:#FFF0CC; --blk:#13242A;
+  --f-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --f-body:"DM Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#101C21; --card:#18282F; --ink:#F1EBDD; --muted:#A9B6B8; --line:#2E4249;
+  --acc:#FF7F57; --teal:#4CC9B0; --sun:#FFD36E; --rose:#FF9A85; --ok:#59D89A; --acc-soft:#3A2119; --sun-soft:#3A3114; --blk:#0A1316; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#101C21; --card:#18282F; --ink:#F1EBDD; --muted:#A9B6B8; --line:#2E4249;
+  --acc:#FF7F57; --teal:#4CC9B0; --sun:#FFD36E; --rose:#FF9A85; --ok:#59D89A; --acc-soft:#3A2119; --sun-soft:#3A3114; --blk:#0A1316; color-scheme:dark}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.2vw + .45vh,20px);line-height:1.48;overflow:hidden;margin:0}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1160px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,22px)}
+.slide:not(.on){visibility:hidden}
+.slide>*{flex-shrink:0}
+#d9s .cv{max-width:330px}
+#d9s .hist{max-width:330px;height:70px}
+.slide.on{animation:entra .4s ease-out}
+@keyframes entra{from{opacity:.0;transform:scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}.ants,.ants::before{animation:none!important}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:700}
+h1,h2{font-family:var(--f-display);font-weight:700;line-height:1.06;letter-spacing:-.01em;text-wrap:balance;margin:0;font-variation-settings:"opsz" 96}
+h1{font-size:clamp(2.3rem,5.6vw,4.8rem)}
+h2{font-size:clamp(1.65rem,3.1vw,2.7rem)}
+h3{font-family:var(--f-display);font-size:1.12em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:70ch}
+.lead{font-size:1.16em;max-width:60ch}
+.muted{color:var(--muted)}
+.small{font-size:.86em}
+mark{background:var(--sun);color:#1A2A30;padding:0 .25em;border-radius:3px}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--acc)}
+kbd{font-family:var(--f-mono);font-size:.82em;background:var(--card);border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:5px;padding:.02em .4em;white-space:nowrap}
+code,.mono{font-family:var(--f-mono);font-size:.92em}
+
+/* motivo: formigas em marcha */
+.ants{position:relative;--c1:var(--ink);--c2:var(--paper);
+  background:
+   linear-gradient(90deg,var(--c1) 50%,transparent 50%) 0 0/12px 2px repeat-x,
+   linear-gradient(90deg,var(--c1) 50%,transparent 50%) 0 100%/12px 2px repeat-x,
+   linear-gradient(0deg,var(--c1) 50%,transparent 50%) 0 0/2px 12px repeat-y,
+   linear-gradient(0deg,var(--c1) 50%,transparent 50%) 100% 0/2px 12px repeat-y,
+   var(--card);
+  animation:marcha 1.1s linear infinite}
+@keyframes marcha{to{background-position:12px 0,-12px 100%,0 -12px,100% 12px,0 0}}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:6px;box-shadow:5px 5px 0 var(--ink);padding:.95em 1.1em;min-width:0}
+.card.acc{background:var(--acc-soft)}
+.card.sun{background:var(--sun-soft)}
+.card .n{font-family:var(--f-display);font-size:2em;line-height:1;color:var(--acc);font-weight:800}
+.poster{background:var(--blk);color:#F1EBDD;padding:1.1em 1.3em;border-radius:6px}
+.poster h3,.poster p{color:#F1EBDD}
+.quote{border-left:6px solid var(--acc);padding:.4em 0 .4em 1em;font-family:var(--f-display);font-size:1.3em;line-height:1.3;max-width:62ch;font-weight:600}
+.strip{background:var(--sun);color:#1A2A30;padding:.6em 1em;font-weight:700;border-radius:4px}
+.strip *{color:#1A2A30}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 11%,var(--card));padding:.7em 1em;border-radius:0 6px 6px 0}
+table.t{border-collapse:collapse;width:100%;background:var(--card);border:2px solid var(--ink)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.72em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.55em .8em;vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-weight:800;font-size:clamp(2.8rem,8.4vw,7.4rem);line-height:.96;letter-spacing:-.025em;font-variation-settings:"opsz" 144}
+.cover .big span{color:var(--acc);font-style:italic}
+.cover .frame{padding:clamp(18px,3vw,40px);display:grid;gap:14px}
+.sep{justify-content:center;background:var(--blk);color:#F1EBDD}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#F1EBDD}
+.sep p{color:#DDE6E4}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.7em;letter-spacing:.06em;text-transform:uppercase;padding:.15em .65em;border-radius:99px;background:var(--acc-soft);color:var(--acc);font-weight:700;border:1.5px solid currentColor}
+.pill.teal{background:color-mix(in srgb,var(--teal) 14%,var(--card));color:var(--teal)}
+.big-n{font-family:var(--f-display);font-weight:800;font-size:clamp(2.6rem,6vw,5rem);color:var(--acc);line-height:1}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:.45em 1em;font-weight:700;border-radius:5px}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:6px solid var(--sun);padding:.7em 1em;border-radius:0 6px 6px 0}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:.45em .9em;text-align:left;border-radius:5px}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 15%,var(--card))}
+.fb{font-weight:700;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--acc);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0;border-radius:6px}
+.flip .back{display:block;margin-top:.45em;color:var(--teal);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);padding:.55em .8em;border-radius:6px}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--acc)}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1.5px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center;border-radius:6px}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);font-weight:800;color:var(--acc);font-size:1.3em;width:1.2em}
+.steps{counter-reset:p;display:grid;gap:.5em;padding:0;margin:0}
+.steps li{list-style:none;counter-increment:p;display:flex;gap:.8em;align-items:flex-start}
+.steps li::before{content:counter(p);flex:none;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--f-mono);font-size:.82em;font-weight:700;margin-top:.1em}
+
+/* controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:7px;background:var(--line);position:relative;overflow:hidden;border-radius:4px}
+.seg i{position:absolute;inset:0;background:var(--acc);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1.5px solid var(--ink);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em;border-radius:5px}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--acc);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+/* demonstrações */
+canvas.cv{display:block;width:100%;max-width:520px;height:auto;border:2px solid var(--ink);border-radius:4px;background:#fff;cursor:crosshair}
+canvas.cv.plain{cursor:default}
+.demo{display:grid;gap:.6em;justify-items:start;align-content:start}
+.demo figcaption{font-size:.85em;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:.6em 1.1em;align-items:center}
+.ctl label{display:grid;gap:.15em;font-size:.85em;color:var(--muted);min-width:150px}
+.ctl input[type=range]{width:100%;accent-color:var(--acc)}
+.ctl input[type=number]{font:inherit;font-family:var(--f-mono);font-size:1.05em;padding:.35em .5em;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:5px;width:7em}
+.out{font-family:var(--f-mono);font-size:.92em;background:var(--blk);color:#F1EBDD;padding:.6em .9em;border-radius:6px;min-height:2.6em;max-width:560px}
+.out b{color:var(--sun)}
+.cropbox{position:relative;width:min(100%,360px);background:#9bb;border:2px solid var(--ink);overflow:hidden}
+.cropbox i{position:absolute;border:3px dashed #fff;box-shadow:0 0 0 999px rgba(10,20,25,.55);inset:0}
+.xf{display:grid;place-items:center;min-height:260px;width:min(100%,360px);background:repeating-conic-gradient(#e4dccb 0 25%,#f6f1e5 0 50%) 0 0/20px 20px;border:2px solid var(--ink);overflow:hidden;border-radius:4px}
+.xf canvas{width:150px;height:100px;border:2px solid var(--ink);transition:transform .35s}
+.hist{width:100%;max-width:520px;height:90px;display:block;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;width:100%}
+.pair canvas{max-width:100%}
+
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;overflow:visible;font-size:16px}
+  #deck{height:auto}
+  .top,.ctrl,#notas,#indice{display:none!important}
+  .slide{position:relative;inset:auto;visibility:visible!important;height:720px;overflow:hidden;break-after:page;page-break-after:always;padding:46px 70px 40px;animation:none!important;box-sizing:border-box}
+  .ants{animation:none!important}
+  .slide.on{animation:none}
+}
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<!-- 1 -->
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <div class="ants frame">
+    <span class="tag">UC02140 · Editar imagens bitmap · Sessão 2 de 7 · 4h</span>
+    <div class="big">Seleciona, <span>corta</span> e transforma</div>
+    <p class="lead">Seleções e manipulação da imagem: ferramentas de seleção, enquadramento, tamanho, transformações, brilho e contraste.</p>
+    <p class="muted small">Formador: Ricardo Carvalho</p>
+  </div>
+  
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 240 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 120 min</h3><ul class="l">
+      <li>Abertura, revisão e diagnóstico — 15′</li>
+      <li>Seleções: ferramentas, combinar, modificar — 60′</li>
+      <li>Mover, copiar e preencher o selecionado — 15′</li>
+      <li>Prática 1: seleções — 30′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 105 min</h3><ul class="l">
+      <li>Enquadramento, corte e tamanho — 25′</li>
+      <li>Transformações — 15′</li>
+      <li>Brilho, contraste e níveis — 15′</li>
+      <li>Prática 2 — 25′ · Ficha online — 15′ · Síntese — 10′</li></ul></div>
+  </div>
+  <p class="muted small">Entre os dois blocos há um intervalo de 15 minutos, incluído nas 4 horas.</p>
+  
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="Abertura" data-title="Objetivos da sessão">
+  <span class="tag">No final da sessão serás capaz de…</span>
+  <h2>Sete objetivos</h2>
+  <ol class="steps">
+    <li>Criar seleções com a ferramenta adequada a cada imagem.</li>
+    <li>Combinar, modificar, suavizar, guardar e carregar seleções.</li>
+    <li>Mover, copiar e preencher o que está selecionado.</li>
+    <li>Enquadrar e cortar uma imagem para o destino pretendido (proporção e tamanho).</li>
+    <li>Alterar o tamanho da imagem e da tela sem estragar a qualidade.</li>
+    <li>Transformar (escalar, rodar, inclinar, inverter) com cuidado.</li>
+    <li>Ajustar brilho e contraste com o histograma e os Níveis.</li>
+  </ol>
+  
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="Abertura" data-title="Revisão da sessão 1">
+  <span class="tag">Aquecimento · 5 minutos</span>
+  <h2>O que ficou da sessão 1?</h2>
+  <div class="grid g2">
+    <div class="quiz card" data-ok="Certo: 3000 ÷ 300 × 2,54 = 25,4 cm." data-ko="Recorda: tamanho em cm = píxeis ÷ ppi × 2,54.">
+      <h3>1 · Uma imagem com 3000 px de largura, impressa a 300 ppi, mede…</h3>
+      <div class="opts"><button class="opt">10 cm</button><button class="opt" data-ok>25,4 cm</button><button class="opt">76,2 cm</button></div><p class="fb"></p></div>
+    <div class="quiz card" data-ok="Certo: o PSD guarda camadas e permite continuar a editar." data-ko="O ficheiro de trabalho deve guardar camadas e não perder qualidade.">
+      <h3>2 · O melhor formato para o ficheiro de trabalho é…</h3>
+      <div class="opts"><button class="opt">JPEG</button><button class="opt" data-ok>PSD</button><button class="opt">PNG</button></div><p class="fb"></p></div>
+    <div class="quiz card" data-ok="Certo: em RGB e converte-se só se a gráfica pedir." data-ko="Trabalha-se em RGB; converte-se para CMYK apenas a pedido.">
+      <h3>3 · Modo de cor para trabalhar, em regra:</h3>
+      <div class="opts"><button class="opt" data-ok>RGB</button><button class="opt">CMYK sempre</button><button class="opt">Preto e branco</button></div><p class="fb"></p></div>
+    <div class="quiz card" data-ok="Certo: Ficheiro › Novo, com dimensões, ppi e modo de cor." data-ko="Os parâmetros de um novo documento definem-se em Ficheiro › Novo.">
+      <h3>4 · Onde se definem dimensões, ppi e modo de cor de um documento novo?</h3>
+      <div class="opts"><button class="opt">Painel Histórico</button><button class="opt" data-ok>Ficheiro › Novo</button><button class="opt">Barra de opções</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<!-- 5 -->
+<section class="slide" data-sec="Abertura" data-title="O que diz o referencial">
+  <span class="tag">Catálogo Nacional de Qualificações · UC02140</span>
+  <h2>O que se espera de nós</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Aptidões desta sessão</h3><ul class="l">
+      <li>Criar seleções</li><li>Manipular as imagens</li>
+      <li>Fazer ajustes de brilho, contraste e enquadramento</li>
+      <li>Estruturar o trabalho em camadas (começa hoje, aprofunda-se na sessão 3)</li></ul></div>
+    <div class="card"><h3>Critério de desempenho</h3>
+      <p>«Selecionando as ferramentas do programa para editar imagens e fazer composição de imagens e texto.»</p>
+      <p class="muted small">Catálogo Nacional de Qualificações · UC02140</p></div>
+    <div class="card"><h3>Conhecimentos</h3><ul class="l">
+      <li>Ferramentas de seleção e de manipulação de imagem</li>
+      <li>Processo de edição e organização</li>
+      <li>Réguas e guias auxiliares, imagens (exportação)</li></ul></div>
+    <div class="card"><h3>Atitudes em jogo</h3><p>Rigor, sentido de organização, sentido crítico, resolução de problemas e autonomia.</p></div>
+  </div>
+  
+</section>
+
+<!-- 6 -->
+<section class="slide" data-sec="Abertura" data-title="Diagnóstico">
+  <span class="tag">Diagnóstico · 5 minutos</span>
+  <h2>Verdadeiro ou falso?</h2>
+  <div class="grid g3">
+    <button class="flip"><b>«Selecionar é o mesmo que apagar.»</b><span class="back">Falso. A seleção só define a área ativa; nada é apagado até aplicares uma ação.</span></button>
+    <button class="flip"><b>«Há uma ferramenta que recorta tudo na perfeição.»</b><span class="back">Falso. Quase sempre se combinam ferramentas e se refina a aresta no fim.</span></button>
+    <button class="flip"><b>«Cortar uma foto altera a resolução (ppi).»</b><span class="back">Não por si só: o corte retira píxeis e muda as dimensões; o ppi só muda se pedires.</span></button>
+    <button class="flip"><b>«Ampliar uma imagem melhora a qualidade.»</b><span class="back">Falso. O programa inventa píxeis por interpolação; a imagem fica mais mole.</span></button>
+    <button class="flip"><b>«Aumentar o brilho resolve uma foto escura.»</b><span class="back">Só em parte: perde-se detalhe nas luzes. Os Níveis são mais controlados.</span></button>
+    <button class="flip"><b>«Posso rodar e escalar uma imagem dez vezes sem perder nada.»</b><span class="back">Falso. Cada transformação reamostra os píxeis; convém fazê-las de uma vez.</span></button>
+  </div>
+  <p class="muted small">Clica em cada cartão para ver a resposta. Discute primeiro, responde depois.</p>
+  
+</section>
+
+<!-- 7 -->
+<section class="slide sep" data-sec="Seleções" data-title="Seleções">
+  <span class="tag">Bloco 1</span>
+  <h2>Seleções</h2>
+  <p class="lead">O que é uma seleção, que ferramentas existem e como escolher a certa.</p>
+  <div class="grid g3"><div class="card"><span class="n">60′</span><p>Conceito e ferramentas</p></div>
+  <div class="card"><span class="n">M · L · W</span><p>Marquee, Lasso e Wand: os três atalhos de seleção</p></div>
+  <div class="card"><span class="n">⌘D</span><p>Desselecionar: o gesto que mais vais repetir</p></div></div>
+  
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="Seleções" data-title="O que é uma seleção">
+  <span class="tag">Conceito</span>
+  <h2>Seleção: proteger para poder editar</h2>
+  <div class="grid g2">
+    <div class="demo"><canvas id="d1" class="cv plain" width="480" height="320" aria-label="Imagem com uma zona elíptica selecionada e mais clara"></canvas>
+      <div class="ctl"><button class="btn" id="d1a">Com seleção</button><button class="btn" id="d1b">Sem seleção</button></div>
+      <figcaption>Mesmo ajuste (+brilho), dois resultados.</figcaption></div>
+    <div>
+      <p class="lead">Uma seleção define <mark>onde</mark> as alterações atuam. O resto da imagem fica protegido.</p>
+      <ul class="l"><li>O contorno tracejado chama-se, informalmente, <b>formigas em marcha</b>.</li>
+      <li>Tudo o que fizeres (pintar, ajustar, filtrar, apagar) só afeta a zona selecionada.</li>
+      <li>Sem seleção, a ação aplica-se à camada inteira.</li>
+      <li>Analogia: a fita-cola de pintor que se cola à volta de uma janela antes de pintar a parede.</li></ul>
+    </div>
+  </div>
+  
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="Seleções" data-title="Mapa das ferramentas de seleção">
+  <span class="tag">Mapa</span>
+  <h2>Cinco famílias de seleção</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Família</th><th>Ferramentas</th><th>Atalho</th><th>Quando usar</th></tr>
+    <tr><td><b>Geométricas</b></td><td>Letreiro retangular, elíptico, linha e coluna únicos</td><td><kbd>M</kbd></td><td>Janelas, molduras, círculos, bordos</td></tr>
+    <tr><td><b>À mão livre</b></td><td>Laço, laço poligonal, laço magnético</td><td><kbd>L</kbd></td><td>Contornos irregulares ou com lados retos</td></tr>
+    <tr><td><b>Por cor</b></td><td>Varinha mágica; Selecionar › Gama de cores</td><td><kbd>W</kbd></td><td>Céu, fundos lisos, tons claros ou escuros</td></tr>
+    <tr><td><b>Inteligentes</b></td><td>Seleção de objeto, seleção rápida, Selecionar › Assunto</td><td><kbd>W</kbd></td><td>Pessoas, animais, objetos com fundo variado</td></tr>
+    <tr><td><b>Refinar</b></td><td>Selecionar e mascarar</td><td>—</td><td>Cabelo, pelo, arestas difíceis</td></tr>
+  </table></div>
+  <p class="muted small">Os nomes dos menus e as ferramentas variam com a versão e o idioma do programa. Premir <kbd>Shift</kbd>+letra roda as ferramentas do mesmo grupo.</p>
+  
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="Seleções" data-title="Letreiro retangular e elíptico">
+  <span class="tag">Seleções geométricas</span>
+  <h2>Retângulos e elipses</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Teclas durante o arrastar</h3><ul class="l">
+      <li><kbd>Shift</kbd> → quadrado ou círculo perfeito</li>
+      <li><kbd>Alt</kbd>/<kbd>Opt</kbd> → desenha a partir do centro</li>
+      <li><kbd>Espaço</kbd> → move a seleção enquanto desenhas</li>
+      <li>Depois de criada: arrastar de dentro move apenas o contorno</li></ul></div>
+    <div class="card"><h3>Barra de opções</h3><ul class="l">
+      <li><b>Estilo:</b> normal, proporção fixa, tamanho fixo (em px)</li>
+      <li><b>Difusão</b> (feather): suaviza a aresta</li>
+      <li><b>Suavizar</b> (anti-alias): evita serrilhado na elipse</li>
+      <li>Para um 1080 × 1080 exato: estilo «tamanho fixo»</li></ul></div>
+  </div>
+  <div class="strip">Dica: a difusão tem de ser definida ANTES de desenhar a seleção; depois usa-se Selecionar › Modificar › Difusão.</div>
+  
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="Seleções" data-title="Laços">
+  <span class="tag">Seleções à mão livre</span>
+  <h2>Três laços, três situações</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Laço</h3><p>Desenha-se à mão livre, mantendo o botão do rato premido. Ao largar, fecha em linha reta até ao ponto inicial.</p><p class="small muted">Boa para contornos orgânicos, com mão firme (ou tablet).</p></div>
+    <div class="card"><h3>Laço poligonal</h3><ul class="l"><li>Clique a clique, com segmentos retos</li><li><kbd>Backspace</kbd> apaga o último ponto</li><li>Duplo clique (ou clicar no ponto inicial) fecha</li></ul><p class="small muted">Ideal para telhados, caixas, ecrãs, edifícios.</p></div>
+    <div class="card"><h3>Laço magnético</h3><p>Cola-se às arestas de maior contraste enquanto movimentas o rato. Parâmetros: largura, contraste e frequência.</p><p class="small muted">Funciona bem com contornos nítidos; <kbd>Esc</kbd> cancela.</p></div>
+  </div>
+  <div class="alerta">Com o laço comum, mantém <kbd>Alt</kbd>/<kbd>Opt</kbd> premido para alternar temporariamente para o poligonal e voltar ao traço livre sem perder a seleção.</div>
+  
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="Seleções" data-title="Varinha mágica">
+  <span class="tag">Seleção por cor</span>
+  <h2>Varinha mágica e tolerância</h2>
+  <div class="grid g2">
+    <div>
+      <p class="lead">Seleciona <mark>píxeis de cor semelhante</mark> à do píxel onde clicas.</p>
+      <ul class="l">
+        <li><b>Tolerância</b> (0 a 255): quanto maior, mais cores «semelhantes» entram.</li>
+        <li><b>Contíguo</b>: só os píxeis ligados ao clicado; desligado, apanha a imagem toda.</li>
+        <li><b>Amostra de todas as camadas</b>: decide se lê só a camada ativa.</li>
+        <li><b>Suavizar</b>: aresta sem serrilhado.</li>
+      </ul>
+    </div>
+    <div class="card acc"><h3>Quando resulta?</h3><ul class="l">
+      <li>Fundos lisos e uniformes</li><li>Logótipos e ilustrações</li><li>Céu com poucas nuvens</li></ul>
+      <h3 style="margin-top:.8em">Quando falha?</h3><ul class="l"><li>Degradês, ruído, fotografias com muita textura</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="Seleções" data-title="Experimenta a tolerância">
+  <span class="tag">Demonstração interativa</span>
+  <h2>Clica na imagem</h2>
+  <div class="grid g2">
+    <div class="demo"><canvas id="d2" class="cv" width="480" height="320" aria-label="Imagem de paisagem para testar a varinha mágica"></canvas>
+      <div class="ctl"><label>Tolerância: <b id="d2tv">32</b><input type="range" id="d2t" min="0" max="140" value="32"></label>
+        <label><span>Contíguo</span><input type="checkbox" id="d2c" checked></label><button class="btn alt" id="d2r">Limpar</button></div></div>
+    <div><div class="out" id="d2o" aria-live="polite"></div>
+      <ul class="l" style="margin-top:.8em"><li>Clica no céu perto do topo e depois no fundo do céu: o degradê pede mais tolerância.</li>
+      <li>Clica na casa, na relva e no lago.</li><li>Desliga «contíguo» e clica no verde das árvores: vê onde mais aparece essa cor.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="Seleções" data-title="Seleção rápida e de objeto">
+  <span class="tag">Seleções inteligentes</span>
+  <h2>Pintar, enquadrar ou deixar o programa decidir</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Seleção rápida</h3><p>Pinta-se sobre a zona; a seleção cresce e procura as arestas.</p><ul class="l small"><li><kbd>Alt</kbd>/<kbd>Opt</kbd> para remover</li><li><kbd>[</kbd> e <kbd>]</kbd> mudam o tamanho do pincel</li></ul></div>
+    <div class="card"><h3>Seleção de objeto</h3><p>Desenha-se um retângulo ou laço à volta do objeto e o programa deteta-o, com apoio de inteligência artificial.</p><ul class="l small"><li>Modo retângulo ou laço</li><li>Convém ativar «Subtrair do fundo»/«Suavizar»</li></ul></div>
+    <div class="card"><h3>Selecionar › Assunto</h3><p>Um único comando que tenta isolar a figura principal da imagem.</p><ul class="l small"><li>Há também Selecionar › Céu</li><li>Melhor ponto de partida, raramente o final</li></ul></div>
+  </div>
+  <div class="strip">Regra de ouro: as ferramentas inteligentes dão uma primeira seleção rápida; o trabalho de qualidade está em corrigir e refinar a seguir.</div>
+  
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="Seleções" data-title="Gama de cores">
+  <span class="tag">Seleção por cor ou tom</span>
+  <h2>Gama de cores</h2>
+  <div class="grid g2">
+    <div><p class="lead">Selecionar › <b>Gama de cores</b> escolhe por cor ou por tom em toda a imagem, mesmo em zonas não ligadas.</p>
+      <ul class="l"><li><b>Cores amostradas:</b> clica numa cor com o conta-gotas.</li>
+      <li><b>Dispersão:</b> tolerância do intervalo.</li>
+      <li><b>Predefinições:</b> vermelhos, verdes, azuis… tons claros, meios-tons e sombras.</li>
+      <li>A pré-visualização a preto e branco mostra o que entra: branco = selecionado.</li></ul></div>
+    <div class="card sun"><h3>Casos típicos</h3><ul class="l"><li>Trocar a cor de um objeto de cor uniforme</li><li>Selecionar apenas as sombras para as aclarar</li><li>Isolar o céu azul de uma fotografia</li></ul>
+      <p class="small muted">Diferença para a varinha: não precisa de ser «contíguo».</p></div>
+  </div>
+  
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="Seleções" data-title="Qual ferramenta?">
+  <span class="tag">Aplicação · 5 minutos</span>
+  <h2>Escolhe a ferramenta</h2>
+  <div class="grid g3">
+    <button class="flip"><b>1 · Uma janela retangular num edifício</b><span class="back">Letreiro retangular (ou laço poligonal se houver perspetiva).</span></button>
+    <button class="flip"><b>2 · Um céu azul uniforme</b><span class="back">Varinha mágica com tolerância média, ou gama de cores.</span></button>
+    <button class="flip"><b>3 · Uma bola sobre um fundo variado</b><span class="back">Letreiro elíptico com Shift, ou seleção de objeto.</span></button>
+    <button class="flip"><b>4 · Uma pessoa com cabelo solto</b><span class="back">Selecionar › Assunto / seleção de objeto e depois Selecionar e mascarar.</span></button>
+    <button class="flip"><b>5 · O telhado inclinado de uma casa</b><span class="back">Laço poligonal.</span></button>
+    <button class="flip"><b>6 · Todas as zonas escuras da fotografia</b><span class="back">Gama de cores com «sombras».</span></button>
+  </div>
+  <p class="muted small">Cada cartão tem uma resposta provável, não única. Pede aos formandos que justifiquem a escolha.</p>
+  
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="Seleções" data-title="Combinar seleções">
+  <span class="tag">Modos de seleção</span>
+  <h2>Somar, subtrair, intersetar</h2>
+  <div class="grid g2">
+    <div class="demo"><canvas id="d3" class="cv plain" width="400" height="240" aria-label="Dois círculos sobrepostos para combinar seleções"></canvas>
+      <div class="ctl"><button class="btn alt" data-m3="nova">Nova</button><button class="btn alt" data-m3="add">Adicionar</button><button class="btn alt" data-m3="sub">Subtrair</button><button class="btn alt" data-m3="int">Intersetar</button></div>
+      <div class="out" id="d3o" aria-live="polite"></div></div>
+    <div class="card"><h3>Na barra de opções</h3>
+      <ul class="l"><li><b>Nova seleção:</b> substitui a anterior.</li>
+      <li><b>Adicionar:</b> <kbd>Shift</kbd> (cursor com +).</li>
+      <li><b>Subtrair:</b> <kbd>Alt</kbd>/<kbd>Opt</kbd> (cursor com −).</li>
+      <li><b>Intersetar:</b> <kbd>Shift</kbd>+<kbd>Alt</kbd>/<kbd>Opt</kbd>.</li></ul>
+      <p class="small muted">Com estes quatro modos fazem-se formas complexas a partir de formas simples: um «donut» é um círculo menos outro círculo.</p></div>
+  </div>
+  
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="Seleções" data-title="Modificar seleções">
+  <span class="tag">Selecionar › Modificar</span>
+  <h2>Afinar o que já está selecionado</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Comando</th><th>Atalho</th><th>O que faz</th></tr>
+    <tr><td>Tudo / Desselecionar / Voltar a selecionar</td><td><kbd>Ctrl/⌘</kbd>+<kbd>A</kbd> · <kbd>D</kbd> · <kbd>Shift</kbd>+<kbd>D</kbd></td><td>Seleciona a tela, retira a seleção ou volta a pô-la</td></tr>
+    <tr><td>Inverter</td><td><kbd>Ctrl/⌘</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd></td><td>Troca selecionado e não selecionado (selecionar o fundo para ficar com o objeto)</td></tr>
+    <tr><td>Modificar › Expandir / Contrair</td><td>—</td><td>Aumenta ou diminui a seleção N píxeis (corrige halos)</td></tr>
+    <tr><td>Modificar › Suavizar</td><td>—</td><td>Arredonda cantos e remove pontas serrilhadas</td></tr>
+    <tr><td>Modificar › Contorno / Difusão</td><td><kbd>Shift</kbd>+<kbd>F6</kbd> (suave)</td><td>Cria uma faixa em volta da aresta / esbate a aresta</td></tr>
+    <tr><td>Transformar seleção</td><td>—</td><td>Roda ou redimensiona só o contorno, sem tocar nos píxeis</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 19 -->
+<section class="slide" data-sec="Seleções" data-title="Difusão">
+  <span class="tag">Transições suaves</span>
+  <h2>Difusão (feather)</h2>
+  <div class="grid g2">
+    <div class="demo"><canvas id="d4" class="cv plain" width="480" height="320" aria-label="Elipse preenchida com difusão ajustável"></canvas>
+      <div class="ctl"><label>Raio da difusão: <b id="d4v">0 px</b><input type="range" id="d4r" min="0" max="60" value="0"></label></div></div>
+    <div><div class="out" id="d4o" aria-live="polite"></div>
+      <ul class="l" style="margin-top:.8em"><li><b>Sem difusão:</b> aresta dura, recortada.</li>
+      <li><b>Com difusão:</b> a seleção esbate-se gradualmente, como uma «moldura difusa».</li>
+      <li>Usos: vinhetas, integrar um recorte num novo fundo, retoques discretos.</li>
+      <li>Não confundir com <i>suavizar</i> (anti-alias), que apenas evita serrilhado.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="Seleções" data-title="Guardar e carregar seleções">
+  <span class="tag">Reutilizar o trabalho</span>
+  <h2>Guardar a seleção</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Guardar</h3><ol class="steps">
+      <li>Cria a seleção e refina-a.</li>
+      <li>Selecionar › <b>Guardar seleção</b>…</li>
+      <li>Dá-lhe um nome claro («fundo», «pessoa», «céu»).</li>
+      <li>Fica como <b>canal alfa</b> no painel Canais e é gravada no PSD.</li></ol></div>
+    <div class="card"><h3>Carregar</h3><ul class="l">
+      <li>Selecionar › <b>Carregar seleção</b>…</li>
+      <li>No painel Canais, <kbd>Ctrl/⌘</kbd>+clique na miniatura do canal</li>
+      <li>Num elemento com transparência, <kbd>Ctrl/⌘</kbd>+clique na miniatura da camada seleciona os seus píxeis</li></ul>
+      <p class="small muted">Nas sessões seguintes, as seleções guardadas passam a máscaras de camada.</p></div>
+  </div>
+  <div class="strip">Uma seleção que levou dez minutos a fazer merece ser guardada em dez segundos.</div>
+  
+</section>
+
+<!-- 21 -->
+<section class="slide" data-sec="Seleções" data-title="Selecionar e mascarar">
+  <span class="tag">Arestas difíceis</span>
+  <h2>Refinar a aresta</h2>
+  <div class="grid g2">
+    <div><p class="lead">Espaço de trabalho próprio para <mark>refinar arestas</mark> de uma seleção já feita.</p>
+      <ul class="l"><li><b>Vista:</b> sobreposição, preto, branco ou camadas, para perceber a aresta.</li>
+      <li><b>Raio / suavizar / difusão / contraste / deslocar aresta.</b></li>
+      <li><b>Refinar aresta:</b> pinta-se sobre cabelo e pelo para os incluir; <b>Descontaminar cores</b> elimina halos do fundo antigo.</li>
+      <li><b>Saída para:</b> seleção, máscara de camada ou nova camada.</li>
+      <li>Atalho: <kbd>Alt</kbd>+<kbd>Ctrl/⌘</kbd>+<kbd>R</kbd>. Alternativa: <b>máscara rápida</b> (<kbd>Q</kbd>), onde pintar a preto subtrai e a branco adiciona.</li></ul></div>
+    <div class="card acc"><h3>Fluxo recomendado</h3><ol class="steps">
+      <li>Seleção inicial (assunto, objeto ou rápida).</li>
+      <li>Abrir Selecionar e mascarar.</li>
+      <li>Escolher uma vista contrastante.</li>
+      <li>Refinar a aresta e eliminar cor residual.</li>
+      <li>Saída para máscara de camada.</li></ol></div>
+  </div>
+  
+</section>
+
+<!-- 22 -->
+<section class="slide" data-sec="Seleções" data-title="Erros comuns">
+  <span class="tag">Prevenir problemas</span>
+  <h2>Quatro armadilhas</h2>
+  <div class="grid g2">
+    <div class="alerta"><h3>O halo branco</h3><p>Restos do fundo à volta do recorte. Solução: contrair a seleção 1 a 2 px ou limpar a franja nas opções de camada.</p></div>
+    <div class="alerta"><h3>Camada errada</h3><p>Selecionar numa camada e editar noutra. Confirma sempre a camada ativa no painel Camadas.</p></div>
+    <div class="alerta"><h3>Seleção esquecida</h3><p>Ficou uma seleção ativa e as ações só atuam numa zona. Experimenta <kbd>Ctrl/⌘</kbd>+<kbd>D</kbd>.</p></div>
+    <div class="alerta"><h3>Difusão residual</h3><p>Um valor ficou na barra de opções e as arestas surgem esborratadas sem motivo. Volta a 0 px.</p></div>
+  </div>
+  <div class="chk"><input type="checkbox" id="e1"><label for="e1">Antes de continuar: guardei o original numa pasta própria e trabalho numa cópia.</label></div>
+  
+</section>
+
+<!-- 23 -->
+<section class="slide" data-sec="Seleções" data-title="Mini-quiz de seleções">
+  <span class="tag">Verificação · 5 minutos</span>
+  <h2>Quanto sabes?</h2>
+  <div class="grid g3">
+    <div class="quiz card" data-ok="Certo: Alt/Opt subtrai." data-ko="Alt (Opt no Mac) subtrai da seleção existente.">
+      <h3>Que tecla subtrai da seleção?</h3><div class="opts"><button class="opt">Shift</button><button class="opt" data-ok>Alt/Opt</button><button class="opt">Ctrl/⌘</button></div><p class="fb"></p></div>
+    <div class="quiz card" data-ok="Certo: seleciona-se o fundo e inverte-se." data-ko="Quando o fundo é liso, é mais fácil selecioná-lo e inverter.">
+      <h3>Objeto sobre fundo liso: o caminho mais rápido é…</h3><div class="opts"><button class="opt" data-ok>Selecionar o fundo e inverter</button><button class="opt">Laço livre à volta do objeto</button><button class="opt">Difusão 100 px</button></div><p class="fb"></p></div>
+    <div class="quiz card" data-ok="Certo: Tolerância." data-ko="É a tolerância que controla a gama de cores aceite.">
+      <h3>Que parâmetro da varinha controla a gama de cores aceite?</h3><div class="opts"><button class="opt">Contíguo</button><button class="opt" data-ok>Tolerância</button><button class="opt">Suavizar</button></div><p class="fb"></p></div>
+    <div class="quiz card" data-ok="Certo: Ctrl/⌘ + D." data-ko="Desselecionar: Ctrl/⌘ + D.">
+      <h3>Atalho para desselecionar:</h3><div class="opts"><button class="opt">Ctrl/⌘ + Z</button><button class="opt" data-ok>Ctrl/⌘ + D</button><button class="opt">Ctrl/⌘ + I</button></div><p class="fb"></p></div>
+    <div class="quiz card" data-ok="Certo: canal alfa." data-ko="Uma seleção guardada fica como canal alfa.">
+      <h3>Uma seleção guardada fica como…</h3><div class="opts"><button class="opt">Camada de texto</button><button class="opt" data-ok>Canal alfa</button><button class="opt">Guia</button></div><p class="fb"></p></div>
+    <div class="quiz card" data-ok="Certo: reduz o serrilhado." data-ko="Suavizar (anti-alias) evita serrilhado; não esbate a aresta.">
+      <h3>«Suavizar» (anti-alias) serve para…</h3><div class="opts"><button class="opt" data-ok>Evitar serrilhado</button><button class="opt">Esbater a aresta em 30 px</button><button class="opt">Aumentar a tolerância</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<!-- 24 -->
+<section class="slide" data-sec="Seleções" data-title="Processo de seleção">
+  <span class="tag">Método</span>
+  <h2>Do início ao fim, por ordem</h2>
+  <p>Clica em «Ordenar» para ver a sequência correta do processo de seleção.</p>
+  <ol class="order" id="ord1">
+    <li data-o="4">Suavizar ou refinar as arestas</li>
+    <li data-o="1">Escolher a ferramenta de acordo com a imagem</li>
+    <li data-o="6">Usar a seleção (copiar para camada, ajustar, preencher)</li>
+    <li data-o="3">Adicionar e subtrair para corrigir falhas</li>
+    <li data-o="5">Guardar a seleção</li>
+    <li data-o="2">Criar a seleção inicial e verificar o resultado a 200 %</li>
+  </ol>
+  <div><button class="btn" data-ordenar="ord1">Ordenar</button></div>
+  
+</section>
+
+<!-- 25 -->
+<section class="slide" data-sec="Mover e copiar" data-title="Mover e copiar o selecionado">
+  <span class="tag">Mover é fácil, mover sem estragar é uma arte</span>
+  <h2>Ctrl+J, o atalho a decorar</h2>
+  <div class="grid g2">
+    <div class="tw"><table class="t">
+      <tr><th>Ação</th><th>Como</th></tr>
+      <tr><td>Mover os píxeis</td><td>Ferramenta Mover (<kbd>V</kbd>) com a seleção ativa</td></tr>
+      <tr><td>Duplicar ao arrastar</td><td><kbd>Alt</kbd>/<kbd>Opt</kbd> + arrastar com a ferramenta Mover</td></tr>
+      <tr><td>Nova camada por cópia</td><td><kbd>Ctrl/⌘</kbd>+<kbd>J</kbd></td></tr>
+      <tr><td>Nova camada por corte</td><td><kbd>Ctrl/⌘</kbd>+<kbd>Shift</kbd>+<kbd>J</kbd></td></tr>
+      <tr><td>Deslocar 1 px / 10 px</td><td>Setas / <kbd>Shift</kbd> + setas</td></tr>
+    </table></div>
+    <div class="alerta"><h3>Atenção ao «buraco»</h3><p>Se moveres píxeis na camada de fundo, o local de origem fica preenchido com a cor de fundo. Por isso o gesto mais seguro é <b>Ctrl/⌘+J</b>: copia para uma camada nova e preserva o original.</p></div>
+  </div>
+  
+</section>
+
+<!-- 26 -->
+<section class="slide" data-sec="Mover e copiar" data-title="Preencher e apagar">
+  <span class="tag">Ações sobre a seleção</span>
+  <h2>Preencher, apagar e traçar</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Ação</th><th>Comando</th><th>Nota</th></tr>
+    <tr><td>Preencher com a cor da frente</td><td><kbd>Alt</kbd>/<kbd>Opt</kbd>+<kbd>Backspace</kbd></td><td>Cor de primeiro plano</td></tr>
+    <tr><td>Preencher com a cor de fundo</td><td><kbd>Ctrl/⌘</kbd>+<kbd>Backspace</kbd></td><td>Cor de segundo plano</td></tr>
+    <tr><td>Janela de preenchimento</td><td>Editar › Preencher (<kbd>Shift</kbd>+<kbd>F5</kbd>)</td><td>Cor, padrão, <b>com base no conteúdo</b></td></tr>
+    <tr><td>Apagar o selecionado</td><td><kbd>Delete</kbd></td><td>Em camada normal torna transparente; no fundo, pinta com a cor de fundo</td></tr>
+    <tr><td>Traçar o contorno</td><td>Editar › Traçar</td><td>Linha de largura e cor à escolha</td></tr>
+  </table></div>
+  <div class="strip">O preenchimento com base no conteúdo («content-aware») estuda a vizinhança e inventa o que falta: bom para remover pequenos objetos.</div>
+  
+</section>
+
+<!-- 27 -->
+<section class="slide" data-sec="Mover e copiar" data-title="Demonstração integrada">
+  <span class="tag">Formador · 5 minutos</span>
+  <h2>O fluxo completo, passo a passo</h2>
+  <ol class="steps">
+    <li>Abrir a cópia da imagem em 02_Trabalho e guardar como <code>AAAA-MM-DD_demo-selecao_v01.psd</code>.</li>
+    <li>Selecionar o objeto com seleção de objeto ou seleção rápida.</li>
+    <li>Corrigir com Adicionar (Shift) e Subtrair (Alt/Opt).</li>
+    <li>Selecionar › Modificar › Contrair 1 px e Difusão 1 px.</li>
+    <li>Guardar a seleção com o nome «objeto».</li>
+    <li><kbd>Ctrl/⌘</kbd>+<kbd>J</kbd> para criar o recorte numa nova camada.</li>
+    <li>Colocar uma cor lisa por baixo para verificar a aresta.</li>
+  </ol>
+  
+</section>
+
+<!-- 28 -->
+<section class="slide" data-sec="Prática 1" data-title="Prática 1">
+  <span class="tag">Prática 1 · 30 minutos</span>
+  <h2>Seleções no computador</h2>
+  <ol class="steps">
+    <li><b>Varinha mágica:</b> seleciona o céu de uma fotografia com tolerância 20 e depois 60. Regista a diferença.</li>
+    <li><b>Letreiro elíptico com difusão:</b> cria uma vinheta com difusão de 0, 20 e 60 px (três versões).</li>
+    <li><b>Seleção de objeto ou rápida:</b> isola o objeto principal e faz <kbd>Ctrl/⌘</kbd>+<kbd>J</kbd>.</li>
+    <li><b>Combinar:</b> constrói uma forma com dois círculos e um retângulo (adicionar e subtrair).</li>
+    <li>Guarda a seleção do passo 3 e testa «Carregar seleção».</li>
+    <li>Ficheiro final: <code>AAAA-MM-DD_selecoes_v01.psd</code> em 02_Trabalho.</li>
+  </ol>
+  <p class="muted small">Usa só imagens fornecidas pelo formador ou próprias. Tempo: 30 minutos.</p>
+  
+</section>
+
+<!-- 29 -->
+<section class="slide" data-sec="Prática 1" data-title="Resultados esperados">
+  <span class="tag">Verificação da prática 1</span>
+  <h2>Como deve ficar</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Passo</th><th>Resultado esperado</th></tr>
+    <tr><td>Varinha, tolerância 20 vs 60</td><td>Com 20 seleciona-se uma faixa do céu; com 60 cobre-se quase todo o degradê (e pode escapar para as montanhas)</td></tr>
+    <tr><td>Difusão 0 / 20 / 60 px</td><td>Aresta dura, transição curta e transição larga (vinheta)</td></tr>
+    <tr><td>Seleção de objeto + Ctrl/⌘+J</td><td>Nova camada só com o objeto, sem restos de fundo</td></tr>
+    <tr><td>Forma combinada</td><td>Silhueta resultante de somar e subtrair formas simples</td></tr>
+    <tr><td>Seleção guardada</td><td>Canal alfa listado no painel Canais; é possível voltar a carregar</td></tr>
+  </table></div>
+  <div data-check="r1" class="grid g2" style="margin-top:.4em">
+    <label class="chk"><input type="checkbox"> Escolhi a ferramenta e sei justificar</label>
+    <label class="chk"><input type="checkbox"> Verifiquei a aresta a 200 %</label>
+    <label class="chk"><input type="checkbox"> Guardei a seleção</label>
+    <label class="chk"><input type="checkbox"> Nome do ficheiro segue a nomenclatura</label>
+  </div>
+  <p class="out" id="r1" aria-live="polite"></p>
+  
+</section>
+
+<!-- 30 -->
+<section class="slide sep" data-sec="Intervalo" data-title="Intervalo">
+  <span class="tag">15 minutos</span>
+  <h2>Pausa</h2>
+  <p class="lead">Intervalo de 15 minutos.</p>
+  <p class="muted">Aproveita para guardar o ficheiro da prática 1, levantar-te, alongar os ombros e olhar ao longe (regra 20-20-20).</p>
+  
+</section>
+
+<!-- 31 -->
+<section class="slide sep" data-sec="Corte e tamanho" data-title="Bloco 2">
+  <span class="tag">Bloco 2</span>
+  <h2>Enquadrar, dimensionar e ajustar</h2>
+  <p class="lead">Operações que atuam sobre a imagem inteira: enquadrar, cortar, dimensionar, transformar e ajustar a luz.</p>
+  <div class="grid g3"><div class="card"><span class="n">C</span><p>Recortar: a ferramenta do enquadramento</p></div>
+  <div class="card"><span class="n">Ctrl+T</span><p>Transformação livre</p></div>
+  <div class="card"><span class="n">Ctrl+L</span><p>Níveis</p></div></div>
+  
+</section>
+
+<!-- 32 -->
+<section class="slide" data-sec="Corte e tamanho" data-title="Enquadramento e proporção">
+  <span class="tag">Antes de cortar</span>
+  <h2>Compor e escolher a proporção</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Compor antes de cortar</h3><ul class="l">
+      <li><b>Regra dos terços:</b> divide a imagem em 3 × 3 e põe o assunto numa interseção.</li>
+      <li>Deixa espaço na direção do olhar ou do movimento.</li>
+      <li>Remove elementos que distraem nos bordos.</li>
+      <li>Endireita o horizonte.</li></ul></div>
+    <div class="tw"><table class="t">
+      <tr><th>Destino</th><th>Proporção</th></tr>
+      <tr><td>Publicação quadrada</td><td>1:1</td></tr>
+      <tr><td>Retrato para redes sociais</td><td>4:5</td></tr>
+      <tr><td>Ecrã / vídeo / banner</td><td>16:9</td></tr>
+      <tr><td>Fotografia 10 × 15 cm</td><td>3:2</td></tr>
+      <tr><td>Folha A4</td><td>210:297 (≈ 1:1,414)</td></tr>
+    </table></div>
+  </div>
+  <p class="muted small">Os formatos das redes sociais mudam com o tempo: confirmar na plataforma.</p>
+  
+</section>
+
+<!-- 33 -->
+<section class="slide" data-sec="Corte e tamanho" data-title="Ferramenta Recortar">
+  <span class="tag">Corte</span>
+  <h2>Ferramenta Recortar (C)</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Barra de opções</h3><ul class="l">
+      <li><b>Proporção</b> (ratio) ou <b>L × A × resolução</b></li>
+      <li><b>Endireitar</b>: traça uma linha sobre o horizonte</li>
+      <li><b>Sobreposição</b>: terços, grelha, diagonal, espiral</li>
+      <li><b>Eliminar píxeis recortados</b>: desligado, o corte fica reversível</li>
+      <li><b>Sensível ao conteúdo</b>: preenche os cantos vazios ao alargar ou rodar</li></ul></div>
+    <div class="card"><h3>Gestos</h3><ul class="l">
+      <li><kbd>C</kbd> ativa a ferramenta; arrasta os cantos</li>
+      <li><kbd>Enter</kbd> confirma; <kbd>Esc</kbd> cancela</li>
+      <li><kbd>Shift</kbd> mantém a proporção; <kbd>Alt</kbd>/<kbd>Opt</kbd> corta a partir do centro</li>
+      <li><kbd>O</kbd> alterna as sobreposições; <kbd>X</kbd> troca largura por altura</li></ul>
+      <p class="small muted">Outras vias: Imagem › Cortar (por cor das margens) e Imagem › Recortar e endireitar.</p></div>
+  </div>
+  
+</section>
+
+<!-- 34 -->
+<section class="slide" data-sec="Corte e tamanho" data-title="Calculadora de corte">
+  <span class="tag">Demonstração interativa</span>
+  <h2>Quanto sobra depois de cortar?</h2>
+  <div class="grid g2">
+    <div class="demo">
+      <div class="ctl"><label>Largura (px)<input type="number" id="c5w" value="4000" min="1"></label><label>Altura (px)<input type="number" id="c5h" value="3000" min="1"></label></div>
+      <div class="ctl"><button class="btn alt" data-r5="1:1">1:1</button><button class="btn alt" data-r5="4:5">4:5</button><button class="btn alt" data-r5="16:9">16:9</button><button class="btn alt" data-r5="3:2">3:2</button><button class="btn alt" data-r5="210:297">A4</button></div>
+      <div class="cropbox" id="c5b" style="aspect-ratio:4/3"><i id="c5f"></i></div></div>
+    <div><div class="out" id="c5o" aria-live="polite"></div>
+      <ul class="l" style="margin-top:.8em"><li>O maior corte possível numa proporção usa a largura ou a altura toda.</li>
+      <li>Em 4:5, uma foto 4000 × 3000 perde as laterais; em 16:9 perde cima e baixo.</li>
+      <li>Muda os valores para as fotografias do teu telemóvel.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 35 -->
+<section class="slide" data-sec="Corte e tamanho" data-title="Tamanho da imagem e da tela">
+  <span class="tag">Imagem ≠ tela</span>
+  <h2>Dois comandos, duas ideias</h2>
+  <div class="grid g2">
+    <div class="card acc"><h3>Tamanho da imagem</h3><p class="small muted">Imagem › Tamanho da imagem · <kbd>Ctrl/⌘</kbd>+<kbd>Alt</kbd>+<kbd>I</kbd></p>
+      <ul class="l"><li>Altera as dimensões <b>da imagem</b> em px, cm ou %.</li>
+      <li>Com <b>Reamostrar</b> ligado, muda o número de píxeis.</li>
+      <li>Com Reamostrar desligado, só muda o ppi (e o tamanho de impressão).</li>
+      <li>O cadeado mantém a proporção.</li></ul></div>
+    <div class="card sun"><h3>Tamanho da tela</h3><p class="small muted">Imagem › Tamanho da tela · <kbd>Ctrl/⌘</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd></p>
+      <ul class="l"><li>Altera a <b>área de trabalho</b>, não a imagem.</li>
+      <li>Aumentar adiciona margem (com a cor escolhida); diminuir corta.</li>
+      <li>A <b>âncora</b> define para que lado cresce ou encolhe.</li>
+      <li>Útil para molduras e margens de sangria.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 36 -->
+<section class="slide" data-sec="Corte e tamanho" data-title="Reamostrar com cuidado">
+  <span class="tag">Redimensionar</span>
+  <h2>Reduzir sim, ampliar com cautela</h2>
+  <div class="grid g2">
+    <div class="demo">
+      <div class="ctl"><label>Largura atual (px)<input type="number" id="c6w" value="4000" min="1"></label><label>Altura atual (px)<input type="number" id="c6h" value="3000" min="1"></label>
+        <label>Nova largura (px)<input type="number" id="c6n" value="1920" min="1"></label><label>Resolução (ppi)<input type="number" id="c6p" value="72" min="1"></label></div>
+      <div class="out" id="c6o" aria-live="polite"></div></div>
+    <div class="card"><h3>Regras práticas</h3><ul class="l">
+      <li><b>Reduzir</b> é normalmente seguro: faz-se numa cópia e de uma só vez.</li>
+      <li><b>Ampliar</b> inventa píxeis: usa moderadamente, com «Preservar detalhes».</li>
+      <li>Reduz com «Bicúbica mais nítida»; amplia com «Preservar detalhes 2.0» ou «Bicúbica mais suave».</li>
+      <li>Nunca reduzas e voltes a ampliar o mesmo ficheiro: a qualidade não regressa.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 37 -->
+<section class="slide" data-sec="Corte e tamanho" data-title="Quiz de corte e tamanho">
+  <span class="tag">Verificação · 3 minutos</span>
+  <h2>Calcula e decide</h2>
+  <div class="grid g3">
+    <div class="quiz card" data-ok="Certo: 4000 × 2250 px." data-ko="16:9 sobre 4000 px de largura dá 4000 ÷ 16 × 9 = 2250 px de altura.">
+      <h3>Um corte 16:9 da foto de 4000 × 3000 px tem…</h3><div class="opts"><button class="opt">3000 × 1688</button><button class="opt" data-ok>4000 × 2250</button><button class="opt">4000 × 3000</button></div><p class="fb"></p></div>
+    <div class="quiz card" data-ok="Certo: 1440 px." data-ko="1920 ÷ 4000 = 0,48; 3000 × 0,48 = 1440.">
+      <h3>Reduzir 4000 × 3000 para 1920 px de largura dá altura…</h3><div class="opts"><button class="opt">1080</button><button class="opt" data-ok>1440</button><button class="opt">1500</button></div><p class="fb"></p></div>
+    <div class="quiz card" data-ok="Certo: Tamanho da tela." data-ko="Alterar a área de trabalho, sem mexer na imagem, é o Tamanho da tela.">
+      <h3>Para acrescentar uma margem branca em volta da imagem usa-se…</h3><div class="opts"><button class="opt">Tamanho da imagem</button><button class="opt" data-ok>Tamanho da tela</button><button class="opt">Corte</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<!-- 38 -->
+<section class="slide" data-sec="Transformar" data-title="Transformação livre">
+  <span class="tag">Transformar</span>
+  <h2>Escala, rotação, inclinação e mais</h2>
+  <div class="grid g2">
+    <div class="tw"><table class="t">
+      <tr><th>Transformação</th><th>Quando usar</th></tr>
+      <tr><td><b>Escala</b></td><td>Aumentar ou diminuir um elemento</td></tr>
+      <tr><td><b>Rodar</b></td><td>Endireitar ou inclinar de propósito</td></tr>
+      <tr><td><b>Inclinar</b> (skew)</td><td>Dar efeito de sombra projetada ou de perspetiva simples</td></tr>
+      <tr><td><b>Distorcer</b></td><td>Mover cantos livremente</td></tr>
+      <tr><td><b>Perspetiva</b></td><td>Corrigir ou simular profundidade</td></tr>
+      <tr><td><b>Deformar</b> (warp)</td><td>Curvar para encaixar em superfícies</td></tr>
+      <tr><td><b>Inverter</b></td><td>Espelhar na horizontal ou na vertical</td></tr>
+    </table></div>
+    <div class="card"><h3>Gestos</h3><ul class="l">
+      <li><kbd>Ctrl/⌘</kbd>+<kbd>T</kbd> abre a transformação livre</li>
+      <li>Arrastar um canto escala; <kbd>Shift</kbd> alterna proporcional / livre</li>
+      <li><kbd>Alt</kbd>/<kbd>Opt</kbd> transforma a partir do centro</li>
+      <li>Arrastar fora da caixa roda</li>
+      <li><kbd>Enter</kbd> confirma; <kbd>Esc</kbd> cancela</li>
+      <li>Botão direito dentro da caixa: menu com todos os tipos</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 39 -->
+<section class="slide" data-sec="Transformar" data-title="Experimenta as transformações">
+  <span class="tag">Demonstração interativa</span>
+  <h2>Transformar e perceber o caminho de menu</h2>
+  <div class="grid g2">
+    <div class="demo"><div class="xf"><canvas id="d7" aria-label="Imagem a transformar"></canvas></div>
+      <div class="ctl"><button class="btn alt" data-x7="rot">Rodar +15°</button><button class="btn alt" data-x7="rotn">Rodar −15°</button><button class="btn alt" data-x7="up">Ampliar</button><button class="btn alt" data-x7="down">Reduzir</button>
+        <button class="btn alt" data-x7="fh">Inverter H</button><button class="btn alt" data-x7="fv">Inverter V</button><button class="btn alt" data-x7="sk">Inclinar</button><button class="btn" data-x7="rs">Repor</button></div></div>
+    <div><div class="out" id="d7o" aria-live="polite"></div>
+      <ul class="l" style="margin-top:.8em"><li>Repara que, depois de várias transformações, os caminhos de menu são sempre diferentes.</li>
+      <li>No programa, cada operação reamostra os píxeis; aqui o navegador só simula o resultado.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 40 -->
+<section class="slide" data-sec="Transformar" data-title="Transformar sem perder qualidade">
+  <span class="tag">Qualidade</span>
+  <h2>Cada transformação custa píxeis</h2>
+  <div class="grid g2">
+    <div class="alerta"><h3>O problema</h3><p>Cada transformação sobre píxeis obriga o programa a recalcular a imagem. Reduzir e voltar a ampliar, ou rodar várias vezes seguidas, faz a nitidez cair.</p></div>
+    <div class="card acc"><h3>As boas práticas</h3><ul class="l">
+      <li>Faz <b>uma só transformação</b> final em vez de várias pequenas.</li>
+      <li>Converte a camada em <b>Objeto inteligente</b> (botão direito na camada): permite escalar e voltar atrás sem perda.</li>
+      <li>Evita ampliar além de 100 % do tamanho original.</li>
+      <li>Usa «Escala com base no conteúdo» para recompor sem deformar o assunto principal.</li></ul></div>
+  </div>
+  <div class="strip">Regra: transforma uma vez, com decisão, e sempre sobre uma cópia ou um objeto inteligente.</div>
+  
+</section>
+
+<!-- 41 -->
+<section class="slide" data-sec="Transformar" data-title="Endireitar o horizonte">
+  <span class="tag">Passo a passo</span>
+  <h2>Horizonte direito em 5 passos</h2>
+  <ol class="steps">
+    <li>Abrir a fotografia inclinada (cópia em 02_Trabalho).</li>
+    <li>Ativar a ferramenta Recortar (<kbd>C</kbd>) e clicar em <b>Endireitar</b>.</li>
+    <li>Desenhar uma linha ao longo do horizonte (ou de uma vertical de um edifício).</li>
+    <li>Rever o enquadramento e, se faltarem cantos, ativar «Sensível ao conteúdo».</li>
+    <li>Confirmar com <kbd>Enter</kbd>.</li>
+  </ol>
+  <div class="ans"><b>Alternativa:</b> Imagem › Rotação da imagem › Arbitrária… permite escrever o ângulo, mas obriga a cortar depois.</div>
+  
+</section>
+
+<!-- 42 -->
+<section class="slide sep" data-sec="Luz" data-title="Luz">
+  <span class="tag">Brilho e contraste</span>
+  <h2>Luz</h2>
+  <p class="lead">Brilho, contraste, histograma e Níveis.</p>
+  <div class="grid g3"><div class="card"><span class="n">15′</span><p>Ler o histograma antes de mexer nos cursores</p></div>
+  <div class="card"><span class="n">0–255</span><p>Escala de tons de cada canal</p></div>
+  <div class="card"><span class="n">Ctrl+L</span><p>Níveis (levels)</p></div></div>
+  
+</section>
+
+<!-- 43 -->
+<section class="slide" data-sec="Luz" data-title="Brilho e contraste">
+  <span class="tag">Ajuste rápido</span>
+  <h2>Brilho e contraste</h2>
+  <div class="grid g2">
+    <div class="demo"><canvas id="d8" class="cv plain" width="480" height="320" aria-label="Imagem com brilho e contraste ajustáveis"></canvas>
+      <div class="ctl"><label>Brilho: <b id="d8bv">0</b><input type="range" id="d8b" min="-100" max="100" value="0"></label>
+        <label>Contraste: <b id="d8cv">0</b><input type="range" id="d8c" min="-100" max="100" value="0"></label><button class="btn alt" id="d8r">Repor</button></div></div>
+    <div><div class="out" id="d8o" aria-live="polite"></div>
+      <ul class="l" style="margin-top:.8em"><li><b>Brilho:</b> aclara ou escurece todos os tons.</li>
+      <li><b>Contraste:</b> afasta (ou aproxima) luzes e sombras.</li>
+      <li>Imagem › Ajustes › Brilho/Contraste: simples, mas pouco controlado.</li>
+      <li>Simulação aproximada: o algoritmo do Photoshop é diferente.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 44 -->
+<section class="slide" data-sec="Luz" data-title="Histograma e Níveis">
+  <span class="tag">Demonstração interativa</span>
+  <h2>Ler o histograma e corrigir com Níveis</h2>
+  <div class="demo" id="d9s">
+    <div class="ctl"><label>Fotografia de teste
+      <select id="d9p" style="font:inherit;padding:.35em;border:2px solid var(--ink);border-radius:5px;background:var(--card);color:var(--ink)"><option value="sub">Subexposta (escura)</option><option value="sob">Sobre-exposta (clara)</option><option value="baixo">Contraste baixo</option><option value="norm">Normal</option></select></label>
+      <label>Preto: <b id="d9bv">0</b><input type="range" id="d9b" min="0" max="253" value="0"></label>
+      <label>Meios-tons: <b id="d9gv">1,00</b><input type="range" id="d9g" min="0.2" max="3" step="0.01" value="1"></label>
+      <label>Branco: <b id="d9wv">255</b><input type="range" id="d9w" min="2" max="255" value="255"></label>
+      <button class="btn" id="d9auto">Automático</button></div>
+    <div class="pair">
+      <div class="demo"><canvas id="d9a" class="cv plain" width="480" height="320"></canvas><canvas id="d9h0" class="hist" width="320" height="90"></canvas><figcaption>Antes</figcaption></div>
+      <div class="demo"><canvas id="d9r" class="cv plain" width="480" height="320"></canvas><canvas id="d9h1" class="hist" width="320" height="90"></canvas><figcaption>Depois</figcaption></div>
+    </div>
+    <div class="out" id="d9o" aria-live="polite"></div></div>
+  
+</section>
+
+<!-- 45 -->
+<section class="slide" data-sec="Luz" data-title="Receita dos Níveis">
+  <span class="tag">Método</span>
+  <h2>Quatro cursores, um método</h2>
+  <div class="grid g2">
+    <div class="card"><h3>No programa</h3><ol class="steps">
+      <li>Imagem › Ajustes › Níveis (<kbd>Ctrl/⌘</kbd>+<kbd>L</kbd>).</li>
+      <li>Observa o histograma: onde estão os tons?</li>
+      <li>Arrasta o cursor preto até ao início da «montanha».</li>
+      <li>Arrasta o cursor branco até ao fim.</li>
+      <li>Afina o cursor do meio até a imagem ficar equilibrada.</li>
+      <li>Confirma e compara com <kbd>Ctrl/⌘</kbd>+<kbd>Z</kbd>.</li></ol></div>
+    <div class="card sun"><h3>Dica de profissional</h3><ul class="l">
+      <li>Mantém <kbd>Alt</kbd>/<kbd>Opt</kbd> premido ao arrastar o preto ou o branco: o ecrã mostra o que fica «cortado».</li>
+      <li>Curvas (<kbd>Ctrl/⌘</kbd>+<kbd>M</kbd>) dão ainda mais controlo; ficam para outra sessão.</li>
+      <li>Em camada de ajuste, o processo é reversível (sessão 3).</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 46 -->
+<section class="slide" data-sec="Luz" data-title="Ajustar só uma zona">
+  <span class="tag">Integração</span>
+  <h2>Seleção + ajuste</h2>
+  <div class="grid g2">
+    <div><p class="lead">Une o que aprendeste hoje: <mark>seleção</mark> + <mark>difusão</mark> + <mark>ajuste</mark>.</p>
+      <ol class="steps"><li>Seleciona a zona (por exemplo, o céu) com gama de cores ou varinha.</li>
+      <li>Difusão de 20 a 30 px para a transição não se notar.</li>
+      <li>Níveis ou Brilho/Contraste: só a zona selecionada é alterada.</li>
+      <li>Desseleciona com <kbd>Ctrl/⌘</kbd>+<kbd>D</kbd>.</li></ol></div>
+    <div class="quiz card" data-ok="Certo: a difusão evita o corte brusco." data-ko="Sem difusão, a transição do ajuste vê-se como uma linha dura.">
+      <h3>Por que usar difusão antes de ajustar uma zona?</h3>
+      <div class="opts"><button class="opt" data-ok>Para a transição entre zona ajustada e não ajustada ser gradual</button><button class="opt">Para ampliar a zona</button><button class="opt">Para guardar a seleção</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<!-- 47 -->
+<section class="slide" data-sec="Luz" data-title="Cartão de atalhos">
+  <span class="tag">Consulta</span>
+  <h2>Cartão de atalhos da sessão 2</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Ação</th><th>Windows</th><th>macOS</th></tr>
+    <tr><td>Desselecionar / Voltar a selecionar</td><td>Ctrl+D / Ctrl+Shift+D</td><td>⌘D / ⌘⇧D</td></tr>
+    <tr><td>Inverter seleção</td><td>Ctrl+Shift+I</td><td>⌘⇧I</td></tr>
+    <tr><td>Difusão</td><td>Shift+F6</td><td>⇧F6</td></tr>
+    <tr><td>Camada por cópia / por corte</td><td>Ctrl+J / Ctrl+Shift+J</td><td>⌘J / ⌘⇧J</td></tr>
+    <tr><td>Preencher cor da frente / do fundo</td><td>Alt+Backspace / Ctrl+Backspace</td><td>⌥⌫ / ⌘⌫</td></tr>
+    <tr><td>Transformação livre</td><td>Ctrl+T</td><td>⌘T</td></tr>
+    <tr><td>Tamanho da imagem / da tela</td><td>Ctrl+Alt+I / Ctrl+Alt+C</td><td>⌘⌥I / ⌘⌥C</td></tr>
+    <tr><td>Níveis / Curvas</td><td>Ctrl+L / Ctrl+M</td><td>⌘L / ⌘M</td></tr>
+    <tr><td>Ferramentas: marquee · laço · varinha · corte · mover</td><td>M · L · W · C · V</td><td>M · L · W · C · V</td></tr>
+  </table></div>
+  <p class="muted small">Atalhos habituais do Photoshop; podem variar com a versão e as personalizações.</p>
+  
+</section>
+
+<!-- 48 -->
+<section class="slide" data-sec="Prática 2" data-title="Prática 2">
+  <span class="tag">Prática 2 · 25 minutos</span>
+  <h2>Cortar, dimensionar e ajustar</h2>
+  <ol class="steps">
+    <li><b>Cortes:</b> a partir da fotografia de 4000 × 3000 px, cria um corte 1:1 e um corte 16:9. Anota as dimensões.</li>
+    <li><b>Endireitar:</b> corrige o horizonte da fotografia inclinada.</li>
+    <li><b>Dimensionar:</b> numa cópia, reduz o corte 16:9 para 1920 px de largura. Anota a altura.</li>
+    <li><b>Níveis:</b> corrige a fotografia escura (Ctrl/⌘+L) e compara com Brilho/Contraste.</li>
+    <li><b>Opcional:</b> aclara só o céu com seleção + difusão de 25 px.</li>
+    <li>Guarda PSD de trabalho e exporta JPEG, com nomes do tipo <code>AAAA-MM-DD_praticas-s02_v01.psd</code>.</li>
+  </ol>
+  <p class="muted small">Usa só imagens fornecidas pelo formador ou próprias. Tempo: 25 minutos.</p>
+  
+</section>
+
+<!-- 49 -->
+<section class="slide" data-sec="Prática 2" data-title="Resultados esperados">
+  <span class="tag">Verificação da prática 2</span>
+  <h2>Como deve ficar</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Passo</th><th>Resultado esperado</th></tr>
+    <tr><td>Corte 1:1</td><td>3000 × 3000 px</td></tr>
+    <tr><td>Corte 16:9</td><td>4000 × 2250 px</td></tr>
+    <tr><td>Endireitar</td><td>Horizonte horizontal; sem cantos vazios (ou preenchidos)</td></tr>
+    <tr><td>Redução do 16:9 para 1920 px</td><td>1920 × 1080 px</td></tr>
+    <tr><td>Níveis na foto escura</td><td>Cursores alinhados com o histograma; sombras e luzes sem perda de detalhe</td></tr>
+    <tr><td>Ficheiros</td><td>PSD de trabalho + JPEG exportado, com nomenclatura correta</td></tr>
+  </table></div>
+  <div data-check="r2" class="grid g2" style="margin-top:.4em">
+    <label class="chk"><input type="checkbox"> Confirmei as dimensões em Imagem › Tamanho da imagem</label>
+    <label class="chk"><input type="checkbox"> Reduzi numa cópia</label>
+    <label class="chk"><input type="checkbox"> Os Níveis não perderam detalhe nas luzes</label>
+    <label class="chk"><input type="checkbox"> Guardei PSD e exportei JPEG</label>
+  </div>
+  <p class="out" id="r2" aria-live="polite"></p>
+  
+</section>
+
+<!-- 50 -->
+<section class="slide" data-sec="Síntese" data-title="Ficha online">
+  <span class="tag">Avaliação formativa</span>
+  <h2>Ficha de trabalho n.º 2</h2>
+  <div class="grid g2">
+    <div class="card acc"><span class="big-n">15′</span><h3>Ficha de trabalho n.º 2</h3>
+      <ul class="l"><li>Resolução individual, no computador.</li><li>Cotação total de 100 pontos, convertidos em 0–20 valores.</li><li>Correção automática.</li><li>Código da ficha: <code>UC02140-S02</code></li></ul></div>
+    <div class="card"><h3>Antes de começar</h3><ul class="l"><li>Guarda os ficheiros das práticas.</li><li>Identifica-te com o nome completo.</li><li>Lê cada pergunta até ao fim; os cálculos são curtos.</li><li>Não há consulta de colegas.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 51 -->
+<section class="slide" data-sec="Síntese" data-title="Síntese">
+  <span class="tag">Síntese · 5 minutos</span>
+  <h2>Três ideias para levar</h2>
+  <div class="grid g3">
+    <div class="card"><span class="n">1</span><h3>Selecionar</h3><p>A seleção define onde atuas. Escolhe a ferramenta pela forma, pela cor ou pela complexidade da aresta, combina com Shift e Alt/Opt, refina e guarda.</p></div>
+    <div class="card"><span class="n">2</span><h3>Cortar e dimensionar</h3><p>Corta com a proporção do destino, reduz numa cópia e nunca contes com ampliar para ganhar qualidade.</p></div>
+    <div class="card"><span class="n">3</span><h3>Transformar e ajustar</h3><p>Transforma uma só vez, de preferência em objeto inteligente. Lê o histograma antes de mexer nos Níveis.</p></div>
+  </div>
+  <p class="muted small">Volta aos cartões do diapositivo 6: mudavas alguma resposta?</p>
+  
+</section>
+
+<!-- 52 -->
+<section class="slide" data-sec="Síntese" data-title="Próxima sessão">
+  <span class="tag">Trabalho e arrumação</span>
+  <h2>Para a próxima vez</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Para a sessão 3 · Camadas</h3><ul class="l">
+      <li>Leva três fotografias tuas (com autorização das pessoas que apareçam).</li>
+      <li>Organiza a pasta de projeto com 01_Originais, 02_Trabalho e 03_Exportacoes.</li>
+      <li>Termina a prática 2, se ficou por fazer.</li></ul></div>
+    <div class="card sun"><h3>Antes de sair</h3><ul class="l">
+      <li>Guarda e fecha os ficheiros; cópia de segurança dos PSD.</li>
+      <li>Desliga ou suspende o equipamento; não imprimas o desnecessário.</li>
+      <li>Ergonomia: pausas regulares e postura correta.</li></ul></div>
+  </div>
+  <div class="ans"><b>Próxima sessão:</b> camadas (layers), máscaras, modos de fusão e organização do processo de edição.</div>
+  
+</section>
+
+<!-- 53 -->
+<section class="slide" data-sec="Síntese" data-title="Sumário">
+  <span class="tag">Sumário para a plataforma</span>
+  <h2>Sumário da sessão 2</h2>
+  <div class="card"><p>Seleções: ferramentas letreiro retangular e elíptico, laços, varinha mágica, seleção rápida e de objeto, gama de cores. Combinar, modificar, suavizar, guardar e carregar seleções; selecionar e mascarar. Mover, copiar e preencher o selecionado. Enquadramento, ferramenta Recortar e proporções. Tamanho da imagem e da tela; reamostragem. Transformação livre e endireitar. Brilho, contraste, histograma e Níveis. Resolução da ficha de trabalho n.º 2.</p></div>
+  
+</section>
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+<script>
+// ---------- Cena de demonstração (gerada por código, sem ficheiros externos) ----------
+const SW=480,SH=320;
+function drawScene(x,w,h){
+  const sky=x.createLinearGradient(0,0,0,h*.62);sky.addColorStop(0,'#2E7FD6');sky.addColorStop(1,'#BFE3F7');
+  x.fillStyle=sky;x.fillRect(0,0,w,h);
+  x.fillStyle='#FFD23F';x.beginPath();x.arc(w*.82,h*.17,h*.085,0,7);x.fill();               // sol
+  x.fillStyle='#5E6B7A';x.beginPath();x.moveTo(0,h*.66);x.lineTo(w*.2,h*.3);x.lineTo(w*.42,h*.66);x.fill();   // montanha 1
+  x.fillStyle='#46556A';x.beginPath();x.moveTo(w*.25,h*.66);x.lineTo(w*.56,h*.22);x.lineTo(w*.88,h*.66);x.fill(); // montanha 2
+  x.fillStyle='#F4F7FA';x.beginPath();x.moveTo(w*.56,h*.22);x.lineTo(w*.5,h*.33);x.lineTo(w*.56,h*.31);x.lineTo(w*.61,h*.34);x.fill(); // neve
+  x.fillStyle='#4C9A4A';x.fillRect(0,h*.62,w,h*.38);                                          // relva
+  x.fillStyle='#2A7FA8';x.beginPath();x.ellipse(w*.7,h*.82,w*.2,h*.08,0,0,7);x.fill();       // lago
+  x.fillStyle='#C9482F';x.fillRect(w*.12,h*.56,w*.2,h*.22);                                    // casa
+  x.fillStyle='#7B2A1D';x.beginPath();x.moveTo(w*.1,h*.56);x.lineTo(w*.22,h*.42);x.lineTo(w*.34,h*.56);x.fill();
+  x.fillStyle='#FFE9A8';x.fillRect(w*.19,h*.64,w*.06,h*.14);
+  x.fillStyle='#6B4226';x.fillRect(w*.42,h*.7,w*.02,h*.12);x.fillRect(w*.9,h*.66,w*.02,h*.12);  // troncos
+  x.fillStyle='#1F6B3A';x.beginPath();x.arc(w*.43,h*.68,h*.075,0,7);x.fill();x.beginPath();x.arc(w*.91,h*.64,h*.07,0,7);x.fill();
+}
+function sceneCanvas(w=SW,h=SH){const c=document.createElement('canvas');c.width=w;c.height=h;drawScene(c.getContext('2d'),w,h);return c}
+const SCENE=sceneCanvas();
+const $=id=>document.getElementById(id);
+
+addEventListener('DOMContentLoaded',()=>{
+
+// ---------- Demo 1: ajustar só dentro da seleção ----------
+(()=>{const cv=$('d1');if(!cv)return;const x=cv.getContext('2d');let modo='sel';
+ const render=()=>{x.clearRect(0,0,SW,SH);x.drawImage(SCENE,0,0);
+  const lum=document.createElement('canvas');lum.width=SW;lum.height=SH;const lx=lum.getContext('2d');lx.drawImage(SCENE,0,0);
+  lx.globalCompositeOperation='source-atop';lx.fillStyle='rgba(255,255,255,.45)';lx.fillRect(0,0,SW,SH);
+  if(modo==='sel'){x.save();x.beginPath();x.ellipse(SW*.5,SH*.5,SW*.24,SH*.3,0,0,7);x.clip();x.drawImage(lum,0,0);x.restore();
+   x.lineWidth=2;x.setLineDash([7,7]);x.strokeStyle='#000';x.beginPath();x.ellipse(SW*.5,SH*.5,SW*.24,SH*.3,0,0,7);x.stroke();
+   x.lineDashOffset=7;x.strokeStyle='#fff';x.beginPath();x.ellipse(SW*.5,SH*.5,SW*.24,SH*.3,0,0,7);x.stroke();x.setLineDash([]);x.lineDashOffset=0}
+  else x.drawImage(lum,0,0)};
+ $('d1a').onclick=()=>{modo='sel';render();$('d1a').classList.add('on');$('d1b').classList.remove('on')};
+ $('d1b').onclick=()=>{modo='todo';render();$('d1b').classList.add('on');$('d1a').classList.remove('on')};
+ render();$('d1a').classList.add('on')})();
+
+// ---------- Demo 2: varinha mágica com tolerância ----------
+(()=>{const cv=$('d2');if(!cv)return;const x=cv.getContext('2d');
+ const base=SCENE.getContext('2d').getImageData(0,0,SW,SH);const D=base.data;
+ let mask=null,seed=null;
+ const tol=$('d2t'),cont=$('d2c'),out=$('d2o'),tv=$('d2tv');
+ function fill(sx,sy,t,contig){const m=new Uint8Array(SW*SH);const i0=(sy*SW+sx)*4;const r0=D[i0],g0=D[i0+1],b0=D[i0+2];
+  const ok=i=>{const j=i*4;return Math.max(Math.abs(D[j]-r0),Math.abs(D[j+1]-g0),Math.abs(D[j+2]-b0))<=t};
+  if(!contig){for(let i=0;i<SW*SH;i++)if(ok(i))m[i]=1;return m}
+  const st=[sx+sy*SW];m[st[0]]=1;
+  while(st.length){const p=st.pop();const px=p%SW,py=(p/SW)|0;
+   if(px>0&&!m[p-1]&&ok(p-1)){m[p-1]=1;st.push(p-1)}
+   if(px<SW-1&&!m[p+1]&&ok(p+1)){m[p+1]=1;st.push(p+1)}
+   if(py>0&&!m[p-SW]&&ok(p-SW)){m[p-SW]=1;st.push(p-SW)}
+   if(py<SH-1&&!m[p+SW]&&ok(p+SW)){m[p+SW]=1;st.push(p+SW)}}
+  return m}
+ function render(){const im=x.createImageData(SW,SH);const o=im.data;
+  for(let i=0;i<SW*SH;i++){const j=i*4;o[j]=D[j];o[j+1]=D[j+1];o[j+2]=D[j+2];o[j+3]=255;
+   if(mask&&mask[i]){o[j]=D[j]*.45+228*.55;o[j+1]=D[j+1]*.45+87*.55;o[j+2]=D[j+2]*.45+46*.55}}
+  if(mask)for(let y=0;y<SH;y++)for(let xx=0;xx<SW;xx++){const i=y*SW+xx;if(!mask[i])continue;
+   const e=xx==0||yy(i-1)||xx==SW-1||yy(i+1)||y==0||yy(i-SW)||y==SH-1||yy(i+SW);
+   if(e){const j=i*4,c=((xx+y)%8<4)?0:255;o[j]=o[j+1]=o[j+2]=c}}
+  function yy(k){return k>=0&&k<SW*SH&&!mask[k]}
+  x.putImageData(im,0,0);
+  if(mask){let n=0;for(let i=0;i<mask.length;i++)n+=mask[i];out.innerHTML='Píxeis selecionados: <b>'+n.toLocaleString('pt-PT')+'</b> ('+(n/mask.length*100).toFixed(1).replace('.',',')+' % da imagem) · tolerância <b>'+tol.value+'</b> · '+(cont.checked?'contíguo':'não contíguo')}
+  else out.textContent='Clica na imagem para escolher o píxel de partida.'}
+ const run=()=>{tv.textContent=tol.value;if(seed){mask=fill(seed[0],seed[1],+tol.value,cont.checked)}render()};
+ cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect();seed=[Math.min(SW-1,Math.max(0,Math.floor((e.clientX-r.left)/r.width*SW))),Math.min(SH-1,Math.max(0,Math.floor((e.clientY-r.top)/r.height*SH)))];run()});
+ tol.addEventListener('input',run);cont.addEventListener('change',run);
+ $('d2r').onclick=()=>{seed=null;mask=null;run()};
+ seed=[40,12];run()})();
+
+// ---------- Demo 3: combinar seleções ----------
+(()=>{const cv=$('d3');if(!cv)return;const x=cv.getContext('2d');const W=cv.width,H=cv.height;let modo='nova';
+ const circ=(c,cx,cy,r)=>{c.beginPath();c.arc(cx,cy,r,0,7);c.fill()};
+ const A=[W*.38,H*.5,H*.34],B=[W*.62,H*.5,H*.34];
+ const txt={nova:'Nova seleção: só o círculo A.',add:'Adicionar (Shift): A + B.',sub:'Subtrair (Alt/Opt): A menos B.',int:'Intersetar (Shift + Alt/Opt): só onde A e B coincidem.'};
+ function render(){x.clearRect(0,0,W,H);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+  const m=document.createElement('canvas');m.width=W;m.height=H;const c=m.getContext('2d');c.fillStyle='#000';circ(c,...A);
+  if(modo==='add')circ(c,...B);
+  if(modo==='sub'){c.globalCompositeOperation='destination-out';circ(c,...B)}
+  if(modo==='int'){const t=document.createElement('canvas');t.width=W;t.height=H;const tc=t.getContext('2d');tc.fillStyle='#000';circ(tc,...B);c.globalCompositeOperation='destination-in';c.drawImage(t,0,0)}
+  c.globalCompositeOperation='source-in';c.fillStyle='#E4572E';c.fillRect(0,0,W,H);
+  x.save();x.globalAlpha=.85;x.drawImage(m,0,0);x.restore();
+  x.lineWidth=2;x.setLineDash([6,6]);x.strokeStyle='#1A2A30';[A,B].forEach((k,i)=>{x.beginPath();x.arc(k[0],k[1],k[2],0,7);x.stroke()});x.setLineDash([]);
+  x.fillStyle='#1A2A30';x.font='bold 16px sans-serif';x.fillText('A',A[0]-H*.2,H*.5+5);x.fillText('B',B[0]+H*.2-10,H*.5+5);
+  $('d3o').textContent=txt[modo]}
+ document.querySelectorAll('[data-m3]').forEach(b=>b.addEventListener('click',()=>{modo=b.dataset.m3;document.querySelectorAll('[data-m3]').forEach(k=>k.classList.toggle('on',k===b));render()}));
+ render();document.querySelector('[data-m3="nova"]').classList.add('on')})();
+
+// ---------- Demo 4: difusão (feather) ----------
+(()=>{const cv=$('d4');if(!cv)return;const x=cv.getContext('2d');const r=$('d4r'),v=$('d4v');
+ function render(){const f=+r.value;v.textContent=f+' px';x.clearRect(0,0,SW,SH);x.drawImage(SCENE,0,0);
+  const m=document.createElement('canvas');m.width=SW;m.height=SH;const c=m.getContext('2d');
+  c.shadowColor='#000';c.shadowOffsetX=SW*3;c.shadowBlur=f*2;c.fillStyle='#000';c.beginPath();c.ellipse(SW*.5-SW*3,SH*.5,SW*.27,SH*.32,0,0,7);c.fill();
+  const col=document.createElement('canvas');col.width=SW;col.height=SH;const k=col.getContext('2d');k.fillStyle='#FFF4D6';k.fillRect(0,0,SW,SH);k.globalCompositeOperation='destination-in';k.drawImage(m,0,0);
+  x.drawImage(col,0,0);
+  $('d4o').innerHTML='Difusão: <b>'+f+' px</b> — '+(f==0?'aresta dura, passa de repente de dentro para fora.':f<15?'transição curta, boa para pequenos retoques.':'transição larga, boa para vinhetas e para integrar um recorte.')}
+ r.addEventListener('input',render);render()})();
+
+// ---------- Demo 5: calculadora de corte ----------
+(()=>{const W=$('c5w');if(!W)return;const H=$('c5h'),box=$('c5b'),fr=$('c5f'),out=$('c5o');let rw=1,rh=1;
+ const f=n=>n.toLocaleString('pt-PT',{maximumFractionDigits:1});
+ function run(){const w=+W.value,h=+H.value;if(!(w>0&&h>0)){out.textContent='Preenche largura e altura.';return}
+  const r=rw/rh;let cw,ch;if(w/h>r){ch=h;cw=Math.round(h*r)}else{cw=w;ch=Math.round(w/r)}
+  box.style.aspectRatio=w+' / '+h;fr.style.inset='auto';fr.style.width=(cw/w*100)+'%';fr.style.height=(ch/h*100)+'%';fr.style.left=((w-cw)/2/w*100)+'%';fr.style.top=((h-ch)/2/h*100)+'%';
+  out.innerHTML='Maior corte '+rw+':'+rh+' → <b>'+cw.toLocaleString('pt-PT')+' × '+ch.toLocaleString('pt-PT')+' px</b><br>A 300 ppi imprime <b>'+f(cw/300*2.54)+' × '+f(ch/300*2.54)+' cm</b> · aproveita '+f(cw*ch/(w*h)*100)+' % dos píxeis'}
+ document.querySelectorAll('[data-r5]').forEach(b=>b.addEventListener('click',()=>{[rw,rh]=b.dataset.r5.split(':').map(Number);document.querySelectorAll('[data-r5]').forEach(k=>k.classList.toggle('on',k===b));run()}));
+ [W,H].forEach(e=>e.addEventListener('input',run));rw=1;rh=1;document.querySelector('[data-r5="1:1"]').classList.add('on');run()})();
+
+// ---------- Demo 6: dimensionar imagem ----------
+(()=>{const W=$('c6w');if(!W)return;const H=$('c6h'),N=$('c6n'),P=$('c6p'),out=$('c6o');
+ const f=n=>n.toLocaleString('pt-PT',{maximumFractionDigits:2});
+ function run(){const w=+W.value,h=+H.value,n=+N.value,p=+P.value;if(!(w>0&&h>0&&n>0&&p>0)){out.textContent='Preenche os quatro valores.';return}
+  const nh=Math.round(h*n/w);const sc=n/w;
+  out.innerHTML='Nova dimensão: <b>'+n.toLocaleString('pt-PT')+' × '+nh.toLocaleString('pt-PT')+' px</b> ('+f(sc*100)+' % do original) — '+(sc<1?'redução: faz-se sobre uma cópia.':sc>1?'<b>ampliação</b>: o programa inventa píxeis, perde nitidez.':'sem alteração.')+'<br>A '+p+' ppi imprime <b>'+f(n/p*2.54)+' × '+f(nh/p*2.54)+' cm</b>'}
+ [W,H,N,P].forEach(e=>e.addEventListener('input',run));run()})();
+
+// ---------- Demo 7: transformação ----------
+(()=>{const cv=$('d7');if(!cv)return;cv.width=300;cv.height=200;drawScene(cv.getContext('2d'),300,200);
+ let rot=0,sx=1,sy=1,fx=1,fy=1,skx=0,sk=0;const out=$('d7o');
+ const caminho={rot:'Editar › Transformar › Rodar (ou Ctrl/Cmd+T e arrastar fora da caixa)',esc:'Editar › Transformar › Escala (ou Ctrl/Cmd+T e arrastar um canto; Alt/Opt para a partir do centro)',fh:'Editar › Transformar › Inverter horizontalmente',fv:'Editar › Transformar › Inverter verticalmente',sk:'Editar › Transformar › Inclinar (Ctrl/Cmd+T e Ctrl/Cmd+arrastar o ponto do meio)',rs:'Janela › Histórico, ou Ctrl/Cmd+Z para anular'};
+ const ap=k=>{cv.style.transform='translate(0,0) rotate('+rot+'deg) scale('+sx*fx+','+sy*fy+') skewX('+skx+'deg)';out.innerHTML='Photoshop: <b>'+caminho[k]+'</b><br>Rotação '+rot+'° · escala '+Math.round(sx*100)+' % × '+Math.round(sy*100)+' % · inclinação '+skx+'°'};
+ const acts={rot:()=>{rot+=15},rotn:()=>{rot-=15},up:()=>{sx*=1.2;sy*=1.2},down:()=>{sx/=1.2;sy/=1.2},fh:()=>{fx*=-1},fv:()=>{fy*=-1},sk:()=>{skx=skx>=30?0:skx+10},rs:()=>{rot=0;sx=sy=1;fx=fy=1;skx=0}};
+ const key={rot:'rot',rotn:'rot',up:'esc',down:'esc',fh:'fh',fv:'fv',sk:'sk',rs:'rs'};
+ document.querySelectorAll('[data-x7]').forEach(b=>b.addEventListener('click',()=>{acts[b.dataset.x7]();ap(key[b.dataset.x7])}));
+ ap('rs')})();
+
+// ---------- Demo 8: brilho e contraste (simulação) ----------
+(()=>{const cv=$('d8');if(!cv)return;const x=cv.getContext('2d');x.drawImage(SCENE,0,0);const b=$('d8b'),c=$('d8c');
+ const run=()=>{cv.style.filter='brightness('+(1+b.value/100)+') contrast('+(1+c.value/100)+')';$('d8bv').textContent=b.value;$('d8cv').textContent=c.value;
+  $('d8o').innerHTML='Brilho <b>'+b.value+'</b> · Contraste <b>'+c.value+'</b><br>'+(+b.value>60?'Atenção: zonas claras podem «queimar» e perder detalhe.':+c.value>60?'Atenção: sombras e luzes perdem pormenor.':'Valores moderados preservam o detalhe.')};
+ [b,c].forEach(e=>e.addEventListener('input',run));$('d8r').onclick=()=>{b.value=0;c.value=0;run()};run()})();
+
+// ---------- Demo 9: histograma e níveis ----------
+(()=>{const src=$('d9s');if(!src)return;const bl=$('d9b'),gm=$('d9g'),wh=$('d9w'),sel=$('d9p');
+ const orig=document.createElement('canvas');orig.width=SW;orig.height=SH;
+ const prep=()=>{const o=orig.getContext('2d');o.drawImage(SCENE,0,0);const im=o.getImageData(0,0,SW,SH),d=im.data,t=sel.value;
+  for(let i=0;i<d.length;i+=4)for(let k=0;k<3;k++){let v=d[i+k];
+   if(t==='sub')v=v*.42;else if(t==='sob')v=255-(255-v)*.4;else if(t==='baixo')v=90+v*.4;d[i+k]=Math.max(0,Math.min(255,v))}
+  o.putImageData(im,0,0)};
+ const hist=(cv,data)=>{const g=cv.getContext('2d'),W=cv.width,H=cv.height,bins=new Array(64).fill(0);
+  for(let i=0;i<data.length;i+=4)bins[(((data[i]*.299+data[i+1]*.587+data[i+2]*.114)|0)>>2)]++;
+  const mx=Math.max(...bins);g.clearRect(0,0,W,H);g.fillStyle=getComputedStyle(document.body).color;
+  bins.forEach((n,i)=>{const hh=Math.sqrt(n/mx)*(H-6);g.fillRect(i*W/64,H-hh,W/64-1,hh)})};
+ const run=()=>{prep();const b=+bl.value,w=+wh.value,gv=+gm.value;if(b>=w-1){bl.value=Math.min(b,w-2)}
+  const B=+bl.value,Wt=+wh.value;
+  const im=orig.getContext('2d').getImageData(0,0,SW,SH),d=im.data;const lut=new Uint8Array(256);
+  for(let v=0;v<256;v++){const t=Math.max(0,Math.min(1,(v-B)/(Wt-B)));lut[v]=Math.round(255*Math.pow(t,1/gv))}
+  hist($('d9h0'),d);
+  $('d9a').getContext('2d').drawImage(orig,0,0);
+  for(let i=0;i<d.length;i+=4){d[i]=lut[d[i]];d[i+1]=lut[d[i+1]];d[i+2]=lut[d[i+2]]}
+  $('d9r').getContext('2d').putImageData(im,0,0);hist($('d9h1'),d);
+  $('d9bv').textContent=B;$('d9gv').textContent=gv.toFixed(2).replace('.',',');$('d9wv').textContent=Wt;
+  $('d9o').innerHTML='Níveis de entrada: preto <b>'+B+'</b> · meios-tons <b>'+gv.toFixed(2).replace('.',',')+'</b> · branco <b>'+Wt+'</b>'};
+ [bl,gm,wh].forEach(e=>e.addEventListener('input',run));sel.addEventListener('change',()=>{bl.value=0;gm.value=1;wh.value=255;run()});
+ $('d9auto').onclick=()=>{prep();const d=orig.getContext('2d').getImageData(0,0,SW,SH).data,n=SW*SH,h=new Array(256).fill(0);
+  for(let i=0;i<d.length;i+=4)h[(d[i]*.299+d[i+1]*.587+d[i+2]*.114)|0]++;
+  let a=0,lo=0,hi=255;for(let v=0;v<256;v++){a+=h[v];if(a>n*.005){lo=v;break}}a=0;for(let v=255;v>=0;v--){a+=h[v];if(a>n*.005){hi=v;break}}
+  bl.value=lo;wh.value=hi;gm.value=1;run()};
+ sel.value='sub';run()})();
+
+});
+
+</script>
+<script>
+
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — posto de trabalho em ordem.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+</body>
+</html>

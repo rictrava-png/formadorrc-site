@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Escolhas com consciência</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,700;1,500&family=Work+Sans:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@500&display=swap">
+<style>
+:root{--paper:#FFF7F3;--card:#FFFFFF;--ink:#2B1A22;--muted:#6E5560;--line:#F0DCD8;--cobalt:#B83B5E;--sun:#F9C74F;--rose:#C2185B;--ok:#2A9D8F;--cobalt-soft:#FBE3EA;--sun-soft:#FEF3D2;--blk:#4A1D35;--f-display:"Lora",Georgia,serif;--f-body:"Work Sans","Segoe UI",system-ui,sans-serif;--f-mono:"DM Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#1A1015;--card:#26171F;--ink:#F7EAEF;--muted:#C7A9B5;--line:#43293A;--cobalt:#F07A9B;--sun:#F9D278;--rose:#FF7AA8;--ok:#5FD3C4;--cobalt-soft:#3D1C2A;--sun-soft:#3B3013;--blk:#2A0F1E;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#1A1015;--card:#26171F;--ink:#F7EAEF;--muted:#C7A9B5;--line:#43293A;--cobalt:#F07A9B;--sun:#F9D278;--rose:#FF7AA8;--ok:#5FD3C4;--cobalt-soft:#3D1C2A;--sun-soft:#3B3013;--blk:#2A0F1E;color-scheme:dark}
+
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.25vw + .45vh,21px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);font-weight:600}
+h1,h2{font-family:var(--f-display);font-weight:400;line-height:1.02;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7.2vw,6.4rem)}
+h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+h3{font-size:1.08em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.18em;max-width:60ch}
+.muted{color:var(--muted)}
+mark{background:var(--sun);color:#121833;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--cobalt)}
+.small{font-size:.86em}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:1em 1.1em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.2em;line-height:1;color:var(--cobalt)}
+.poster{background:var(--blk);color:#fff;padding:1.1em 1.3em}
+.poster h3,.poster p{color:#fff}
+.quote{border-left:6px solid var(--sun);padding:.4em 0 .4em 1em;font-size:1.15em;max-width:62ch}
+.strip{background:var(--sun);color:#121833;padding:.6em 1em;font-weight:600}
+.strip *{color:#121833}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.6em .8em;vertical-align:top}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-size:clamp(3rem,10vw,9rem);line-height:.92;text-transform:uppercase}
+.cover .big span{color:var(--cobalt)}
+.sep{justify-content:center;background:var(--blk);color:#fff}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#fff}
+.sep p{color:#E4E9FF}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:5px solid var(--sun);padding:.7em 1em}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.45em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 14%,var(--card))}
+.fb{font-weight:600;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--cobalt);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--cobalt);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.6em .8em}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--cobalt)}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl div{padding:.7em .7em 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-11px;left:0;width:14px;height:14px;background:var(--sun);border:3px solid var(--ink)}
+.tl b{font-family:var(--f-display);font-weight:400;font-size:1.6em;display:block;color:var(--cobalt);margin-top:.2em}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);color:var(--cobalt);font-size:1.3em;width:1.3em}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--cobalt);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--cobalt);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+
+/* componentes comuns */
+.card .n,.tl b{font-family:var(--f-display);font-size:1.7em}
+.card{border-radius:16px}
+.quote{font-family:var(--f-display);font-size:1.35em;line-height:1.3}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--card));padding:.7em 1em}
+.tl{row-gap:26px}
+.cont{display:grid;gap:.5em}
+.cont .bar{height:22px;border-radius:11px;background:linear-gradient(90deg,var(--rose),var(--sun),var(--cobalt))}
+.cont .ends{display:flex;justify-content:space-between;gap:1em;font-family:var(--f-mono);font-size:.74em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cam{border:2px solid var(--cobalt);border-radius:18px;padding:.6em .8em .8em;background:color-mix(in srgb,var(--cobalt) var(--m,6%),var(--card));font-size:.95em}
+.cam>b{display:block;margin-bottom:.45em;font-size:.95em}
+.cam.core{background:var(--cobalt);color:#fff;border-color:var(--cobalt);text-align:center;padding:.8em}
+.cam.core b{color:#fff;margin:0}
+.rk{display:grid;gap:.5em}
+.rk div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:.8em;align-items:center}
+.rk i{display:block;height:1.1em;background:var(--rose);border-radius:6px;width:var(--w)}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72em;letter-spacing:.06em;text-transform:uppercase;padding:.15em .6em;border-radius:99px;background:var(--cobalt-soft);color:var(--cobalt);font-weight:600}
+.pill.r{background:color-mix(in srgb,var(--rose) 14%,var(--card));color:var(--rose)}
+
+/* tema desta sessão */
+
+h1,h2{font-family:var(--f-display);font-weight:700;letter-spacing:0;line-height:1.08;text-transform:none}
+h1{font-size:clamp(2.2rem,5.4vw,4.6rem)} h2{font-size:clamp(1.6rem,3.1vw,2.7rem)}
+h2::after{content:"";display:block;width:2.2em;height:4px;background:var(--sun);margin-top:.25em;border-radius:2px}
+.sep h1::after,.cover h1::after{display:none}
+.cover .big{font-family:var(--f-display);font-weight:700;font-size:clamp(2.8rem,8vw,7rem);line-height:1}
+.cover .big span{font-style:italic;color:var(--cobalt);font-weight:500}
+.card{border-radius:24px;border:1px solid var(--line);box-shadow:0 2px 0 var(--cobalt-soft)}
+.poster{border-radius:24px}
+.flip{border-radius:20px}
+.sep{background:linear-gradient(135deg,var(--blk),#7A2E52)}
+.sep .tag{color:var(--sun)}
+.eff{display:grid;gap:.4em}
+.eff div{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.5em;gap:.7em;align-items:center}
+.eff i{display:block;height:1em;border-radius:6px;background:var(--cobalt);width:var(--w);min-width:4px}
+.eff span:last-child{font-family:var(--f-mono);font-size:.85em;text-align:right}
+
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <span class="tag">UC 6670 · Promoção da saúde · Sessão 6 de 8 · 3h</span>
+  <div class="big">Escolhas com <span>consciência</span></div>
+  <p class="lead">Sexualidade, relações saudáveis e planeamento familiar.</p>
+  <p class="muted small">Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 180 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 80 min</h3><ul class="l">
+      <li>Revisão, regras e caixa de perguntas — 10′</li>
+      <li>Sexualidade e saúde sexual — 20′</li>
+      <li>Relações saudáveis e consentimento — 25′</li>
+      <li>Ciclo menstrual, fecundação e gravidez — 25′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 85 min</h3><ul class="l">
+      <li>Planeamento familiar e a consulta no SNS — 15′</li>
+      <li>Métodos contracetivos — 25′</li>
+      <li>Contraceção de emergência e mitos — 10′</li>
+      <li>Casos — 10′ · Ficha — 20′ · Síntese — 5′</li></ul></div>
+  </div>
+  <p class="muted small">Intervalo de 15 minutos entre os blocos (total: 180 minutos).</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Regras da sessão">
+  <span class="tag">Antes de começar</span>
+  <h2>Como vamos falar deste tema</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Combinamos</h3><ul class="l"><li>Usar linguagem correta, sem ofender ninguém</li><li>Ninguém fala da sua vida íntima nem da dos outros</li><li>Todas as perguntas são legítimas</li><li>O que se diz na sala fica na sala</li></ul></div>
+    <div class="poster"><h3>Caixa de perguntas</h3><p>As perguntas anónimas que trouxeram vão sendo respondidas ao longo da sessão.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Sexualidade" data-title="Separador: sexualidade">
+  <span class="tag">Parte 1</span>
+  <h1>A sexualidade é muito mais do que sexo</h1>
+  <p class="lead">Dimensões da sexualidade e saúde sexual.</p>
+  
+</section>
+
+<section class="slide" data-sec="Sexualidade" data-title="O que é a sexualidade">
+  <span class="tag">Organização Mundial da Saúde</span>
+  <h2>O que é a sexualidade?</h2>
+  <p class="quote">Um aspeto central do ser humano ao longo de toda a vida, que inclui o sexo, as identidades e os papéis de género, a orientação sexual, o prazer, a intimidade e a reprodução.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Expressa-se em</h3><p>Pensamentos, desejos, crenças, atitudes, valores, comportamentos e relações.</p></div>
+    <div class="card"><h3>É influenciada por</h3><p>Fatores biológicos, psicológicos, sociais, culturais, éticos, religiosos e históricos.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Sexualidade" data-title="Dimensões da sexualidade">
+  <span class="tag">Quatro dimensões · toca no cartão</span>
+  <h2>As dimensões da sexualidade</h2>
+  <div class="grid g2">
+    <button class="flip"><b>Biológica</b><span class="back">O corpo: anatomia, hormonas, puberdade, resposta sexual, reprodução.</span></button>
+    <button class="flip"><b>Psicológica e afetiva</b><span class="back">Sentimentos, emoções, autoestima, imagem corporal, desejo, vínculos.</span></button>
+    <button class="flip"><b>Social e cultural</b><span class="back">Normas, valores, papéis atribuídos a homens e mulheres, influência dos media e das redes sociais.</span></button>
+    <button class="flip"><b>Ética</b><span class="back">Respeito, responsabilidade, consentimento, igualdade, decisões sobre o próprio corpo.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Sexualidade" data-title="Saúde sexual">
+  <span class="tag">OMS · saúde sexual</span>
+  <h2>O que é ter saúde sexual?</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Definição</h3><p>Estado de bem-estar físico, emocional, mental e social em relação à sexualidade — não apenas ausência de doença.</p></div>
+    <div class="card"><h3>Implica</h3><ul class="l"><li>Uma abordagem positiva e respeitosa</li><li>Experiências seguras e livres de coação, discriminação e violência</li><li>Acesso a informação e a serviços de saúde</li></ul></div>
+  </div>
+  <p class="strip">Liga-se diretamente à definição de saúde da OMS que vimos na sessão 1.</p>
+  
+</section>
+
+<section class="slide" data-sec="Sexualidade" data-title="Puberdade">
+  <span class="tag">Dimensão biológica</span>
+  <h2>Puberdade: o corpo muda</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Em todos</h3><ul class="l"><li>Crescimento rápido; pelos púbicos e axilares</li><li>Mais suor e oleosidade da pele (acne)</li><li>Mudanças emocionais; interesse por relações afetivas</li></ul></div>
+    <div class="card"><h3>Marcos</h3><ul class="l"><li>Primeira menstruação (menarca)</li><li>Primeiras ejaculações; mudança da voz</li><li>Idade de início variável: entre cerca dos 8–13 anos (raparigas) e 9–14 anos (rapazes)</li></ul></div>
+  </div>
+  <p class="ans">Cada pessoa tem o seu ritmo. Falar destas mudanças em casa e na escola reduz a ansiedade e os mitos.</p>
+  
+</section>
+
+<section class="slide" data-sec="Sexualidade" data-title="Diversidade e respeito">
+  <span class="tag">Cada pessoa é única</span>
+  <h2>Diversidade e respeito</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Sexo</h3><p>Características biológicas (cromossomas, hormonas, órgãos).</p></div>
+    <div class="card"><h3>Identidade de género</h3><p>Como cada pessoa se sente e se identifica.</p></div>
+    <div class="card"><h3>Orientação sexual</h3><p>Por quem a pessoa sente atração afetiva e sexual.</p></div>
+  </div>
+  <p class="ans">A Constituição da República Portuguesa proíbe a discriminação, incluindo em razão da orientação sexual. Respeitar a diversidade é também uma questão de saúde: a discriminação causa sofrimento e afasta as pessoas dos serviços.</p>
+  
+</section>
+
+<section class="slide" data-sec="Sexualidade" data-title="Sexualidade ao longo da vida">
+  <span class="tag">Da infância à velhice</span>
+  <h2>A sexualidade muda ao longo da vida</h2>
+  <div class="tl">
+    <div>Infância<b>descoberta</b>do corpo e dos afetos</div>
+    <div>Adolescência<b>puberdade</b>mudanças, identidade</div>
+    <div>Idade adulta<b>relações</b>projetos, parentalidade</div>
+    <div>Meia-idade<b>mudanças</b>menopausa, andropausa</div>
+    <div>Velhice<b>continuidade</b>intimidade e afeto</div>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Relações e consentimento" data-title="Separador: relações">
+  <span class="tag">Parte 2</span>
+  <h1>Relações saudáveis e consentimento</h1>
+  <p class="lead">Respeito, comunicação e limites.</p>
+  
+</section>
+
+<section class="slide" data-sec="Relações e consentimento" data-title="Relação saudável">
+  <span class="tag">Sinais verdes e sinais vermelhos</span>
+  <h2>O que é uma relação saudável?</h2>
+  <div class="grid g2">
+    <div class="card"><h3 style="color:var(--ok)">Sinais verdes</h3><ul class="l"><li>Respeito pelas opiniões e pelos limites</li><li>Confiança e comunicação</li><li>Cada um mantém amigos, família e interesses</li><li>As decisões são partilhadas</li></ul></div>
+    <div class="card"><h3 style="color:var(--rose)">Sinais vermelhos</h3><ul class="l"><li>Ciúmes excessivos, controlo do telemóvel</li><li>Proibir de sair ou de estar com amigos</li><li>Insultos, humilhações, ameaças</li><li>Pressão para práticas sexuais ou para partilhar fotos íntimas</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Relações e consentimento" data-title="Consentimento">
+  <span class="tag">Sem consentimento, não</span>
+  <h2>Consentimento</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>Livre</h3><p>Sem pressão, ameaça, chantagem ou medo.</p></div>
+    <div class="card"><div class="n">2</div><h3>Informado e consciente</h3><p>Não existe se a pessoa estiver inconsciente ou muito alterada por álcool ou drogas.</p></div>
+    <div class="card"><div class="n">3</div><h3>Reversível e específico</h3><p>Pode ser retirado a qualquer momento; dizer sim a uma coisa não é dizer sim a tudo.</p></div>
+  </div>
+  <p class="strip">Silêncio não é consentimento. Uma relação anterior também não.</p>
+  
+</section>
+
+<section class="slide" data-sec="Relações e consentimento" data-title="Quiz do consentimento">
+  <span class="tag">Mini-quiz · há consentimento?</span>
+  <h2>Há consentimento?</h2>
+  <div class="grid g2">
+    <div class="quiz" data-ok="Certo: quem não está consciente não pode consentir." data-ko="Uma pessoa muito embriagada não pode consentir."><p><b>1.</b> A pessoa está muito embriagada e quase a dormir.</p><div class="opts"><button class="opt">Sim</button><button class="opt" data-ok>Não</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: o consentimento pode ser retirado a qualquer momento." data-ko="Dizer sim antes não obriga a continuar."><p><b>2.</b> Disse que sim, mas a meio disse que queria parar.</p><div class="opts"><button class="opt">Sim, porque já tinha dito que sim</button><button class="opt" data-ok>Não, a partir daí não há</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: ceder por pressão não é consentir livremente." data-ko="Houve pressão e ameaça."><p><b>3.</b> Disse que sim depois de ouvir «se não quiseres, acabo contigo».</p><div class="opts"><button class="opt">Sim</button><button class="opt" data-ok>Não</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: é livre, consciente e claro." data-ko="Aqui existe acordo livre e claro."><p><b>4.</b> Ambos conversaram, querem e estão conscientes.</p><div class="opts"><button class="opt" data-ok>Sim</button><button class="opt">Não</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Relações e consentimento" data-title="Violência nas relações">
+  <span class="tag">Violência no namoro e violência doméstica</span>
+  <h2>Quando a relação magoa</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Formas de violência</h3><ul class="l"><li>Física, psicológica, sexual, económica</li><li>Digital: controlo do telemóvel, partilha de imagens íntimas sem autorização</li></ul><p class="small">A violência no namoro é crime de violência doméstica, mesmo sem coabitação.</p></div>
+    <div class="card"><h3>Onde pedir ajuda</h3><ul class="l"><li>Emergência: <b>112</b></li><li>Serviço de Informação às Vítimas de Violência Doméstica: <b>800 202 148</b> (gratuito, anónimo)</li><li>Médico de família; APAV</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Relações e consentimento" data-title="Imagens íntimas">
+  <span class="tag">Sexualidade e mundo digital</span>
+  <h2>Fotos íntimas e redes sociais</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Antes de enviar</h3><p>O que se envia pode ser guardado, reencaminhado e ficar na internet para sempre.</p></div>
+    <div class="card"><h3>Se recebes</h3><p>Não reencaminhes. Partilhar imagens íntimas sem consentimento é violência e pode ser crime.</p></div>
+    <div class="card"><h3>Se aconteceu</h3><p>Guardar provas, não pagar a quem ameaça (sextortion), denunciar à plataforma e às autoridades, pedir apoio.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Reprodução" data-title="Separador: reprodução">
+  <span class="tag">Parte 3</span>
+  <h1>Como acontece uma gravidez</h1>
+  <p class="lead">Ciclo menstrual, período fértil, fecundação e vigilância da gravidez.</p>
+  
+</section>
+
+<section class="slide" data-sec="Reprodução" data-title="Ciclo menstrual">
+  <span class="tag">Um ciclo médio de cerca de 28 dias (varia entre pessoas)</span>
+  <h2>O ciclo menstrual</h2>
+  <div class="tl">
+    <div>Dia 1<b>menstruação</b>começa o ciclo</div>
+    <div>Fase folicular<b>óvulo</b>amadurece no ovário</div>
+    <div>≈ dia 14<b>ovulação</b>o óvulo é libertado</div>
+    <div>Fase lútea<b>útero</b>prepara-se para uma gravidez</div>
+    <div>Sem fecundação<b>nova menstruação</b></div>
+  </div>
+  <p class="ans">A ovulação acontece cerca de 14 dias <b>antes</b> da menstruação seguinte. Em ciclos irregulares é difícil prever.</p>
+  
+</section>
+
+<section class="slide" data-sec="Reprodução" data-title="Período fértil e fecundação">
+  <span class="tag">Fecundação</span>
+  <h2>Período fértil e fecundação</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Período fértil</h3><p>Cerca de 6 dias por ciclo: os 5 dias antes da ovulação e o dia da ovulação. Os espermatozoides podem sobreviver até cerca de 5 dias no corpo da mulher; o óvulo, cerca de 24 horas.</p></div>
+    <div class="card"><h3>Fecundação</h3><p>Encontro do espermatozoide com o óvulo, geralmente nas trompas de Falópio. O ovo desloca-se e implanta-se no útero (nidação).</p></div>
+  </div>
+  <p class="strip">Pode haver gravidez na primeira relação sexual e mesmo sem ejaculação completa dentro da vagina.</p>
+  
+</section>
+
+<section class="slide" data-sec="Reprodução" data-title="Preparar e vigiar a gravidez">
+  <span class="tag">Saúde reprodutiva</span>
+  <h2>Preparar e vigiar uma gravidez</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Consulta pré-concecional</h3><p>Antes de engravidar: rever vacinas, doenças e medicação; suplemento de ácido fólico; deixar de fumar e de beber.</p></div>
+    <div class="card"><h3>Vigilância da gravidez</h3><p>Consultas, análises e ecografias gratuitas no SNS, no centro de saúde e no hospital.</p></div>
+    <div class="card"><h3>Hábitos</h3><p>Zero álcool e tabaco; alimentação equilibrada (sessão 2); atividade física adaptada (sessão 3).</p></div>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Intervalo" data-title="Intervalo">
+  <span class="tag">Pausa · 15 minutos</span>
+  <h1>Intervalo</h1>
+  <p class="lead">No regresso: planeamento familiar e métodos contracetivos.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Planeamento familiar" data-title="Separador: planeamento familiar">
+  <span class="tag">Parte 4</span>
+  <h1>Planeamento familiar</h1>
+  <p class="lead">Decidir se, quando e quantos filhos ter.</p>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="O que é o planeamento familiar">
+  <span class="tag">Definição</span>
+  <h2>O que é o planeamento familiar?</h2>
+  <p class="quote">Permite às pessoas decidir, de forma livre e informada, se querem ter filhos, quantos e quando — através da contraceção e do apoio na fertilidade.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Para a pessoa</h3><p>Autonomia, menos gravidezes não desejadas, melhor saúde.</p></div>
+    <div class="card"><h3>Para a criança</h3><p>Nascer numa família que a deseja e se preparou.</p></div>
+    <div class="card"><h3>Para a sociedade</h3><p>Menos gravidezes na adolescência, menos abandono escolar, mais igualdade.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="A consulta no SNS">
+  <span class="tag">Centro de saúde · gratuita</span>
+  <h2>A consulta de planeamento familiar</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O que se faz</h3><ul class="l"><li>Aconselhamento sobre sexualidade e contraceção</li><li>Escolha do método mais adequado e acompanhamento</li><li>Rastreios (ex.: cancro do colo do útero) e prevenção das IST</li><li>Consulta pré-concecional e apoio na infertilidade</li></ul></div>
+    <div class="card"><h3>Como aceder</h3><ul class="l"><li>Marcar no centro de saúde (médico ou enfermeiro de família)</li><li>Gratuita, incluindo os métodos contracetivos fornecidos</li><li>Jovens podem ir sozinhos; confidencialidade garantida</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="Direitos e lei">
+  <span class="tag">Direitos sexuais e reprodutivos em Portugal</span>
+  <h2>O que diz a lei</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Lei</th><th>Tema</th></tr>
+    <tr><td>Lei n.º 3/84</td><td>Educação sexual e planeamento familiar; consultas gratuitas</td></tr>
+    <tr><td>Lei n.º 60/2009</td><td>Educação sexual nas escolas</td></tr>
+    <tr><td>Lei n.º 32/2006</td><td>Procriação medicamente assistida</td></tr>
+    <tr><td>Lei n.º 16/2007</td><td>Interrupção voluntária da gravidez nos termos e prazos legais</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="Métodos contracetivos">
+  <span class="tag">Grandes grupos · toca no cartão</span>
+  <h2>Métodos contracetivos</h2>
+  <div class="grid g3">
+    <button class="flip"><b>Barreira</b><span class="back">Preservativo masculino e feminino, diafragma. O preservativo é o único que também protege das IST.</span></button>
+    <button class="flip"><b>Hormonais</b><span class="back">Pílula, anel vaginal, adesivo, injetável, implante, DIU hormonal. Impedem a ovulação e/ou a passagem dos espermatozoides.</span></button>
+    <button class="flip"><b>Dispositivo intrauterino (DIU)</b><span class="back">De cobre (sem hormonas) ou hormonal. Colocado no útero por um profissional; dura vários anos.</span></button>
+    <button class="flip"><b>Naturais</b><span class="back">Baseados no conhecimento da fertilidade (calendário, temperatura, muco). Exigem ciclos regulares e muita disciplina.</span></button>
+    <button class="flip"><b>Definitivos</b><span class="back">Laqueação de trompas e vasectomia. Para quem não quer ter (mais) filhos.</span></button>
+    <button class="flip"><b>Emergência</b><span class="back">Pílula do dia seguinte ou DIU de cobre, depois de uma relação desprotegida. Não é um método de uso regular.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="Eficácia dos métodos">
+  <span class="tag">Gravidezes por 100 mulheres no 1.º ano de uso típico (aproximado)</span>
+  <h2>Qual a eficácia de cada método?</h2>
+  <div class="eff">
+    <div><span>Implante</span><i style="--w:1%"></i><span>0,1</span></div>
+    <div><span>DIU hormonal</span><i style="--w:1%"></i><span>0,1–0,4</span></div>
+    <div><span>DIU de cobre</span><i style="--w:1%"></i><span>0,8</span></div>
+    <div><span>Vasectomia / laqueação</span><i style="--w:1%"></i><span>0,15–0,5</span></div>
+    <div><span>Injetável</span><i style="--w:5%"></i><span>4</span></div>
+    <div><span>Pílula, anel, adesivo</span><i style="--w:8%"></i><span>7</span></div>
+    <div><span>Preservativo masculino</span><i style="--w:15%"></i><span>13</span></div>
+    <div><span>Coito interrompido</span><i style="--w:24%"></i><span>20</span></div>
+    <div><span>Nenhum método</span><i style="--w:100%"></i><span>85</span></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="Dupla proteção">
+  <span class="tag">Prevenir a gravidez e as IST ao mesmo tempo</span>
+  <h2>Dupla proteção</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O princípio</h3><p>Usar <b>preservativo</b> (contra as IST e a gravidez) e, se se quiser, outro método mais eficaz contra a gravidez (ex.: pílula, implante, DIU).</p></div>
+    <div class="card"><h3>Usar bem o preservativo</h3><ul class="l"><li>Ver validade e embalagem</li><li>Colocar antes de qualquer contacto</li><li>Um de cada vez (dois aumentam o risco de rutura)</li><li>Só lubrificantes à base de água</li><li>Gratuito nos centros de saúde</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="Ordenar pela eficácia">
+  <span class="tag">Atividade · ordena do mais para o menos eficaz</span>
+  <h2>Do mais ao menos eficaz</h2>
+  <ol class="order" id="ord61">
+    <li data-o="3"><span>Pílula</span><span class="d" hidden>≈ 7</span></li>
+    <li data-o="5"><span>Coito interrompido</span><span class="d" hidden>≈ 20</span></li>
+    <li data-o="1"><span>Implante</span><span class="d" hidden>≈ 0,1</span></li>
+    <li data-o="4"><span>Preservativo masculino</span><span class="d" hidden>≈ 13</span></li>
+    <li data-o="6"><span>Nenhum método</span><span class="d" hidden>≈ 85</span></li>
+    <li data-o="2"><span>DIU de cobre</span><span class="d" hidden>≈ 0,8</span></li>
+  </ol>
+  <button class="btn" data-ordenar="ord61">Ordenar e mostrar (gravidezes por 100 mulheres/ano)</button>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="Escolher um método">
+  <span class="tag">Perguntas a levar à consulta</span>
+  <h2>Como escolher o método certo?</h2>
+  <div class="grid g3">
+    <div class="card"><h3>A minha vida</h3><p>Quero ter filhos em breve? Tenho relações com frequência? Lembro-me de tomar algo todos os dias?</p></div>
+    <div class="card"><h3>A minha saúde</h3><p>Fumo? Tenho enxaqueca, tensão alta, doenças ou medicação? Estou a amamentar?</p></div>
+    <div class="card"><h3>A relação</h3><p>Relação estável ou nova? Já fizemos testes de IST? Como partilhamos a responsabilidade?</p></div>
+  </div>
+  <p class="ans">Algumas condições (ex.: fumar depois dos 35 anos, certas enxaquecas, hipertensão) contraindicam os métodos com estrogénios — por isso a escolha é feita na consulta.</p>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="Contraceção de emergência">
+  <span class="tag">Depois de uma relação desprotegida ou de falha do método</span>
+  <h2>Contraceção de emergência</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Pílula do dia seguinte</h3><ul class="l"><li>Quanto mais cedo, mais eficaz (até 72 h ou até 120 h, consoante o tipo)</li><li>Na farmácia <b>sem receita</b>; gratuita nos centros de saúde</li><li>Não é abortiva: atrasa ou impede a ovulação</li></ul></div>
+    <div class="card"><h3>DIU de cobre</h3><ul class="l"><li>Pode ser colocado até 5 dias depois</li><li>É o método de emergência mais eficaz</li><li>Fica depois como contraceção regular</li></ul></div>
+  </div>
+  <p class="ans">Não é para uso regular. Depois, procurar a consulta de planeamento familiar para escolher um método.</p>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="Mitos da contraceção">
+  <span class="tag">Mitos e factos · toca no cartão</span>
+  <h2>O que se ouve por aí</h2>
+  <div class="grid g2">
+    <button class="flip"><b>«Na primeira vez não se engravida.»</b><span class="back">Mito. Pode haver gravidez em qualquer relação sexual desprotegida, incluindo a primeira.</span></button>
+    <button class="flip"><b>«Durante a menstruação não há risco.»</b><span class="back">Mito. O risco é menor, mas existe, sobretudo em ciclos curtos ou irregulares.</span></button>
+    <button class="flip"><b>«A pílula causa infertilidade.»</b><span class="back">Mito. A fertilidade regressa depois de parar a pílula.</span></button>
+    <button class="flip"><b>«Dois preservativos protegem mais.»</b><span class="back">Mito. O atrito aumenta o risco de rutura. Usa-se só um.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="Gravidez na adolescência">
+  <span class="tag">Um desafio de saúde e social</span>
+  <h2>Gravidez na adolescência</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Riscos</h3><ul class="l"><li>Mais complicações na gravidez e no parto, sobretudo sem vigilância</li><li>Abandono escolar e dificuldades económicas</li><li>Isolamento e sobrecarga emocional</li></ul></div>
+    <div class="card"><h3>Prevenção</h3><ul class="l"><li>Educação sexual na escola e em família</li><li>Acesso fácil e confidencial a consultas e contraceção</li><li>Projetos de vida e apoio social</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Planeamento familiar" data-title="Onde pedir informação">
+  <span class="tag">Recursos</span>
+  <h2>Onde pedir informação e apoio</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Serviços de saúde</h3><ul class="l"><li>Centro de saúde: consulta de planeamento familiar</li><li>Farmácia: aconselhamento e contraceção de emergência</li><li>Linha SNS 24 — 808 24 24 24</li></ul></div>
+    <div class="card"><h3>Outros</h3><ul class="l"><li>APF — Associação para o Planeamento da Família</li><li>Linha Sexualidade em Linha (IPDJ) — 800 222 003</li><li>Portal do SNS 24: temas de saúde sexual e reprodutiva</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Casos: instruções">
+  <span class="tag">Trabalho em pares · 10 minutos</span>
+  <h2>Que conselho darias?</h2>
+  <div class="grid g3">
+    <div class="poster"><h3>Caso 1 — Rita, 19 anos</h3><p>Esqueceu-se de tomar a pílula dois dias seguidos e teve relações ontem.</p></div>
+    <div class="poster"><h3>Caso 2 — Sérgio e Ana, 30 anos</h3><p>Querem ter um filho daqui a um ano. Ela fuma e ele bebe com frequência ao fim de semana.</p></div>
+    <div class="poster"><h3>Caso 3 — Carlos, 24 anos</h3><p>Começou uma relação nova. «Ela toma a pílula, não preciso de preservativo.»</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Ficha online">
+  <span class="tag">Avaliação formativa · 20 minutos</span>
+  <h2>Ficha de trabalho online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como funciona</h3><ul class="l"><li>Abre a ligação dada pelo formador</li><li>Responde a todos os grupos de questões</li><li>Não saias da página: as saídas ficam registadas</li><li>No fim, submete</li></ul></div>
+    <div class="poster"><h3>O que sai</h3><p>I. Sexualidade e relações<br>II. Reprodução e planeamento familiar<br>III. Métodos contracetivos</p></div>
+  </div>
+  <p class="ans">Ligação da ficha: <a href="https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S06" target="_blank" rel="noopener"><b>abrir a ficha UC6670-S06</b></a><br><span class="small muted" style="word-break:break-all">https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S06</span></p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Síntese final">
+  <span class="tag">Três ideias para levar</span>
+  <h2>O que levamos hoje</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>Sexualidade é bem-estar</h3><p>Com respeito, comunicação e consentimento livre.</p></div>
+    <div class="card"><div class="n">2</div><h3>Planear é um direito</h3><p>Consulta de planeamento familiar gratuita no centro de saúde.</p></div>
+    <div class="card"><div class="n">3</div><h3>Dupla proteção</h3><p>Preservativo contra as IST + método eficaz contra a gravidez.</p></div>
+  </div>
+  <p class="strip">Próxima sessão: infeções sexualmente transmissíveis, sida e outras doenças da atualidade.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Tarefa para a sessão 7">
+  <span class="tag">Para a próxima sessão</span>
+  <h2>Tarefa</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Uma doença da atualidade</h3><p>Escolhe uma doença muito frequente hoje (ex.: diabetes, hipertensão, AVC, cancro, depressão) e traz três factos que encontraste em fontes fiáveis (SNS 24, DGS, OMS).</p></div>
+    <div class="card"><h3>Lembra-te</h3><ul class="l"><li>Indica a fonte e a data</li><li>Desconfia de sites que vendem curas</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Sumário">
+  <span class="tag">Sumário · sessão 6</span>
+  <h2>Sumário</h2>
+  <p class="quote">Sexualidade: conceito, dimensões e saúde sexual; diversidade e respeito; sexualidade ao longo da vida. Relações saudáveis, consentimento e prevenção da violência nas relações. Ciclo menstrual, período fértil, fecundação e vigilância da gravidez. Planeamento familiar: importância, consulta no SNS e enquadramento legal. Métodos contracetivos e eficácia; dupla proteção; contraceção de emergência; mitos. Análise de casos. Resolução da ficha de trabalho n.º 6.</p>
+  
+</section>
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — tudo assinalado.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

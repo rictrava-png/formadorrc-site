@@ -1,0 +1,725 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comer bem, à portuguesa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Karla:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--paper:#FBF6EE;--card:#FFFFFF;--ink:#2A1E14;--muted:#6B5D50;--line:#E6DACA;--cobalt:#C8442B;--sun:#E9B949;--rose:#B3261E;--ok:#4C7A2A;--cobalt-soft:#F8E1D9;--sun-soft:#FBEFCF;--blk:#5A2A1C;--f-display:"Bricolage Grotesque",Georgia,serif;--f-body:"Karla","Segoe UI",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#1A1410;--card:#251D17;--ink:#F4EADF;--muted:#BBA897;--line:#3D3128;--cobalt:#F08A6E;--sun:#F2CB6B;--rose:#FF8A80;--ok:#9BCB6F;--cobalt-soft:#3A2219;--sun-soft:#3A2F12;--blk:#3B1D14;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#1A1410;--card:#251D17;--ink:#F4EADF;--muted:#BBA897;--line:#3D3128;--cobalt:#F08A6E;--sun:#F2CB6B;--rose:#FF8A80;--ok:#9BCB6F;--cobalt-soft:#3A2219;--sun-soft:#3A2F12;--blk:#3B1D14;color-scheme:dark}
+
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.25vw + .45vh,21px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);font-weight:600}
+h1,h2{font-family:var(--f-display);font-weight:400;line-height:1.02;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7.2vw,6.4rem)}
+h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+h3{font-size:1.08em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.18em;max-width:60ch}
+.muted{color:var(--muted)}
+mark{background:var(--sun);color:#121833;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--cobalt)}
+.small{font-size:.86em}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:1em 1.1em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.2em;line-height:1;color:var(--cobalt)}
+.poster{background:var(--blk);color:#fff;padding:1.1em 1.3em}
+.poster h3,.poster p{color:#fff}
+.quote{border-left:6px solid var(--sun);padding:.4em 0 .4em 1em;font-size:1.15em;max-width:62ch}
+.strip{background:var(--sun);color:#121833;padding:.6em 1em;font-weight:600}
+.strip *{color:#121833}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.6em .8em;vertical-align:top}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-size:clamp(3rem,10vw,9rem);line-height:.92;text-transform:uppercase}
+.cover .big span{color:var(--cobalt)}
+.sep{justify-content:center;background:var(--blk);color:#fff}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#fff}
+.sep p{color:#E4E9FF}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:5px solid var(--sun);padding:.7em 1em}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.45em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 14%,var(--card))}
+.fb{font-weight:600;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--cobalt);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--cobalt);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.6em .8em}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--cobalt)}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl div{padding:.7em .7em 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-11px;left:0;width:14px;height:14px;background:var(--sun);border:3px solid var(--ink)}
+.tl b{font-family:var(--f-display);font-weight:400;font-size:1.6em;display:block;color:var(--cobalt);margin-top:.2em}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);color:var(--cobalt);font-size:1.3em;width:1.3em}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--cobalt);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--cobalt);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+
+/* componentes comuns */
+.card .n,.tl b{font-family:var(--f-display);font-size:1.7em}
+.card{border-radius:16px}
+.quote{font-family:var(--f-display);font-size:1.35em;line-height:1.3}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--card));padding:.7em 1em}
+.tl{row-gap:26px}
+.cont{display:grid;gap:.5em}
+.cont .bar{height:22px;border-radius:11px;background:linear-gradient(90deg,var(--rose),var(--sun),var(--cobalt))}
+.cont .ends{display:flex;justify-content:space-between;gap:1em;font-family:var(--f-mono);font-size:.74em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cam{border:2px solid var(--cobalt);border-radius:18px;padding:.6em .8em .8em;background:color-mix(in srgb,var(--cobalt) var(--m,6%),var(--card));font-size:.95em}
+.cam>b{display:block;margin-bottom:.45em;font-size:.95em}
+.cam.core{background:var(--cobalt);color:#fff;border-color:var(--cobalt);text-align:center;padding:.8em}
+.cam.core b{color:#fff;margin:0}
+.rk{display:grid;gap:.5em}
+.rk div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:.8em;align-items:center}
+.rk i{display:block;height:1.1em;background:var(--rose);border-radius:6px;width:var(--w)}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72em;letter-spacing:.06em;text-transform:uppercase;padding:.15em .6em;border-radius:99px;background:var(--cobalt-soft);color:var(--cobalt);font-weight:600}
+.pill.r{background:color-mix(in srgb,var(--rose) 14%,var(--card));color:var(--rose)}
+
+/* tema desta sessão */
+
+h1,h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em;line-height:1.04;text-transform:none}
+h1{font-size:clamp(2.3rem,5.6vw,4.8rem)} h2{font-size:clamp(1.7rem,3.2vw,2.8rem)}
+.cover .big{font-family:var(--f-display);font-weight:700;font-size:clamp(2.8rem,8vw,7rem);line-height:.95}
+.cover .big span{color:var(--cobalt)}
+.card{border-radius:4px 22px 4px 22px;border-top:5px solid var(--cobalt)}
+.sep{background:var(--blk)} .sep .tag{color:var(--sun)}
+.roda{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.roda div{padding:.7em .8em;border-radius:14px;color:#1d140d;min-width:0}
+.roda b{display:block;font-family:var(--f-display);font-size:1.6em;line-height:1}
+.lbl{font-family:var(--f-mono);font-size:.82em;background:var(--card);border:2px solid var(--ink);padding:.7em 1em;max-width:28em}
+.lbl div{display:flex;justify-content:space-between;gap:1em;border-bottom:1px solid var(--line);padding:.15em 0}
+.lbl .in{padding-left:1.2em;color:var(--muted)}
+
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <span class="tag">UC 6670 · Promoção da saúde · Sessão 2 de 8 · 3h</span>
+  <div class="big">Comer bem, <span>à portuguesa</span></div>
+  <p class="lead">Alimentação racional, rótulos e desvios alimentares: o que pomos no prato e o que isso faz por nós.</p>
+  <p class="muted small">Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 180 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 80 min</h3><ul class="l">
+      <li>Revisão da sessão 1 e tarefa do registo alimentar — 15′</li>
+      <li>Alimentos, nutrientes e alimentação racional — 30′</li>
+      <li>Roda dos Alimentos e dieta mediterrânica — 35′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 85 min</h3><ul class="l">
+      <li>Ler rótulos: açúcar, sal e gordura — 25′</li>
+      <li>Desvios alimentares — 20′</li>
+      <li>Planear um dia equilibrado (grupos) — 15′</li>
+      <li>Ficha online — 20′ · Síntese e sumário — 5′</li></ul></div>
+  </div>
+  <p class="muted small">Entre os dois blocos há um intervalo de 15 minutos (total: 180 minutos).</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Revisão da sessão 1">
+  <span class="tag">Revisão · 5 minutos · toca no cartão</span>
+  <h2>Do que falámos na sessão 1?</h2>
+  <div class="grid g3">
+    <button class="flip"><b>Saúde, segundo a OMS</b><span class="back">Estado de completo bem-estar físico, mental e social, e não apenas ausência de doença.</span></button>
+    <button class="flip"><b>Os quatro campos de Lalonde</b><span class="back">Biologia humana, ambiente, estilo de vida e organização dos cuidados de saúde.</span></button>
+    <button class="flip"><b>Prevenção primária</b><span class="back">Evitar que a doença apareça. Uma alimentação equilibrada é um bom exemplo.</span></button>
+  </div>
+  <p class="strip">Hoje: a alimentação é um dos estilos de vida com mais peso na saúde.</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="O meu registo alimentar">
+  <span class="tag">Tarefa da sessão 1 · reflexão individual · 10 minutos</span>
+  <h2>Olhar para o meu registo (só para mim)</h2>
+  <p class="lead">Pega no registo de dois dias que fizeste. Sem mostrar a ninguém, responde mentalmente:</p>
+  <div class="grid g2">
+    <div class="card"><h3>Ritmo</h3><ul class="l"><li>Quantas refeições fiz por dia?</li><li>Houve alguma em que passei muitas horas sem comer?</li></ul></div>
+    <div class="card"><h3>Variedade</h3><ul class="l"><li>Comi fruta e hortícolas (legumes, sopa, salada)?</li><li>Que bebidas bebi mais: água, sumos, refrigerantes, café?</li></ul></div>
+  </div>
+  <p class="muted small">Guarda o registo: no fim do bloco 1 vamos compará-lo com a Roda dos Alimentos.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Alimentação racional" data-title="Separador: alimentação racional">
+  <span class="tag">Parte 1</span>
+  <h1>O que é comer «racionalmente»?</h1>
+  <p class="lead">Alimentos, nutrientes e as três regras de ouro de uma alimentação saudável.</p>
+  
+</section>
+
+<section class="slide" data-sec="Alimentação racional" data-title="Alimento e nutriente">
+  <span class="tag">Dois conceitos que se confundem</span>
+  <h2>Alimento ≠ nutriente</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Alimento</h3><p>Produto que comemos ou bebemos e que fornece ao organismo os materiais e a energia de que precisa.</p><p class="muted">Ex.: pão, maçã, feijão, leite, sardinha, azeite.</p></div>
+    <div class="card"><h3>Nutriente</h3><p>Substância contida nos alimentos que o organismo usa para obter energia, construir e reparar tecidos e regular funções.</p><p class="muted">Ex.: hidratos de carbono, proteínas, lípidos, vitaminas, minerais, água.</p></div>
+  </div>
+  <p class="quote">Nenhum alimento tem todos os nutrientes de que precisamos (exceto o leite materno nos primeiros meses de vida). Por isso é preciso variar.</p>
+  
+</section>
+
+<section class="slide" data-sec="Alimentação racional" data-title="Os nutrientes e as suas funções">
+  <span class="tag">Para que servem os nutrientes</span>
+  <h2>Energia, construção e regulação</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Nutriente</th><th>Função principal</th><th>Onde se encontra</th></tr>
+    <tr><td><b>Hidratos de carbono</b></td><td>Energética (principal fonte de energia)</td><td>Pão, arroz, massa, batata, cereais, fruta, leguminosas</td></tr>
+    <tr><td><b>Lípidos (gorduras)</b></td><td>Energética e de reserva; transporte de vitaminas A, D, E e K</td><td>Azeite, óleos, manteiga, frutos oleaginosos, peixe gordo</td></tr>
+    <tr><td><b>Proteínas</b></td><td>Plástica ou estrutural (construir e reparar tecidos)</td><td>Carne, pescado, ovos, laticínios, leguminosas</td></tr>
+    <tr><td><b>Vitaminas e minerais</b></td><td>Reguladora (controlam reações do organismo)</td><td>Fruta, hortícolas, laticínios, cereais integrais</td></tr>
+    <tr><td><b>Água</b></td><td>Reguladora; transporte; regulação da temperatura</td><td>Água, sopa, fruta, hortícolas</td></tr>
+    <tr><td><b>Fibra</b></td><td>Ajuda o funcionamento do intestino e dá saciedade</td><td>Hortícolas, fruta, leguminosas, cereais integrais</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="Alimentação racional" data-title="Classificar nutrientes">
+  <span class="tag">Mini-quiz</span>
+  <h2>Qual é a função principal?</h2>
+  <div class="grid g3">
+    <div class="quiz" data-ok="Certo: as proteínas constroem e reparam tecidos." data-ko="Pensa: construir músculo é «construir»."><p><b>1.</b> Proteínas</p><div class="opts"><button class="opt">Energética</button><button class="opt" data-ok>Plástica</button><button class="opt">Reguladora</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: são a principal fonte de energia." data-ko="Pensa no que os atletas comem antes de uma prova."><p><b>2.</b> Hidratos de carbono</p><div class="opts"><button class="opt" data-ok>Energética</button><button class="opt">Plástica</button><button class="opt">Reguladora</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: controlam reações do organismo." data-ko="Não dão energia nem constroem tecidos."><p><b>3.</b> Vitaminas</p><div class="opts"><button class="opt">Energética</button><button class="opt">Plástica</button><button class="opt" data-ok>Reguladora</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Alimentação racional" data-title="Três regras de ouro">
+  <span class="tag">Alimentação racional</span>
+  <h2>Completa, equilibrada e variada</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>Completa</h3><p>Comer alimentos de todos os grupos todos os dias.</p></div>
+    <div class="card"><div class="n">2</div><h3>Equilibrada</h3><p>Comer mais de uns grupos e menos de outros, nas proporções certas.</p></div>
+    <div class="card"><div class="n">3</div><h3>Variada</h3><p>Variar os alimentos dentro de cada grupo, ao longo do dia e da semana.</p></div>
+  </div>
+  <p class="strip">Estas três mensagens estão desenhadas na Roda dos Alimentos portuguesa.</p>
+  
+</section>
+
+<section class="slide" data-sec="Alimentação racional" data-title="Ritmo das refeições">
+  <span class="tag">Não é só o quê: é também o quando</span>
+  <h2>Distribuir as refeições ao longo do dia</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Pequeno-almoço</h3><p>Quebra o jejum da noite. Ex.: pão escuro, laticínio, fruta.</p></div>
+    <div class="card"><h3>Almoço e jantar</h3><p>Sopa de hortícolas, prato com hortícolas, uma fonte de hidratos de carbono e uma pequena porção de proteína; fruta.</p></div>
+    <div class="card"><h3>Merendas</h3><p>Evitam chegar com muita fome à refeição seguinte. Ex.: fruta, iogurte, pão, frutos secos sem sal.</p></div>
+  </div>
+  <div class="alerta"><b>Saltar refeições não é uma boa estratégia:</b> tende a aumentar a fome e a escolha de alimentos mais calóricos mais tarde.</div>
+  
+</section>
+
+<section class="slide" data-sec="Alimentação racional" data-title="Água">
+  <span class="tag">O centro da Roda</span>
+  <h2>A água é o primeiro «alimento»</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Porquê?</h3><ul class="l"><li>Cerca de 60% do corpo de um adulto é água</li><li>Transporta nutrientes, regula a temperatura, elimina resíduos</li><li>Perdemos água pela urina, pelo suor e pela respiração</li></ul></div>
+    <div class="card"><h3>Quanto?</h3><p>Em regra, entre <b>1,5 e 3 litros por dia</b>, mais com calor ou atividade física. A sopa, a fruta e os hortícolas também contam.</p><p class="muted">Sinal prático: a urina deve ser clara.</p></div>
+  </div>
+  <p class="ans">A melhor bebida para matar a sede é a água. Sumos e refrigerantes trazem açúcar; o álcool desidrata.</p>
+  
+</section>
+
+<section class="slide" data-sec="Alimentação racional" data-title="Mitos e factos">
+  <span class="tag">Mitos e factos · vota e depois revela</span>
+  <h2>Verdade ou mito?</h2>
+  <div class="grid g2">
+    <button class="flip"><b>«O pão engorda.»</b><span class="back">Mito. O pão faz parte do grupo maior da Roda. Engorda o excesso total de energia e o que se junta ao pão (manteiga, enchidos).</span></button>
+    <button class="flip"><b>«Fruta à noite engorda.»</b><span class="back">Mito. O valor energético da fruta não muda com a hora do dia.</span></button>
+    <button class="flip"><b>«Um sumo natural é igual a comer a fruta.»</b><span class="back">Mito. O sumo perde a fibra, sacia menos e concentra o açúcar de várias peças de fruta.</span></button>
+    <button class="flip"><b>«Light quer dizer saudável.»</b><span class="back">Mito. «Light» só significa menos de algum componente (ex.: gordura) em relação ao produto de referência. Pode ter muito açúcar ou sal.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Roda e dieta mediterrânica" data-title="Separador: Roda dos Alimentos">
+  <span class="tag">Parte 2</span>
+  <h1>A Roda dos Alimentos e a dieta mediterrânica</h1>
+  <p class="lead">O guia alimentar português e o padrão alimentar que é património da humanidade.</p>
+  
+</section>
+
+<section class="slide" data-sec="Roda e dieta mediterrânica" data-title="A Roda dos Alimentos">
+  <span class="tag">Guia alimentar português · 7 grupos + água ao centro</span>
+  <h2>A Roda dos Alimentos</h2>
+  <div class="roda">
+    <div style="background:#E8C27A"><b>28%</b>Cereais e derivados, tubérculos</div>
+    <div style="background:#8CC084"><b>23%</b>Hortícolas</div>
+    <div style="background:#F2A65A"><b>20%</b>Fruta</div>
+    <div style="background:#B7D3E9"><b>18%</b>Laticínios</div>
+    <div style="background:#E79C8C"><b>5%</b>Carne, pescado e ovos</div>
+    <div style="background:#C7A27C"><b>4%</b>Leguminosas</div>
+    <div style="background:#F3DD8B"><b>2%</b>Gorduras e óleos</div>
+    <div style="background:#9ED3DC"><b>Centro</b>Água</div>
+  </div>
+  <p class="muted small">As percentagens são a proporção de cada grupo na alimentação diária (o tamanho de cada fatia da roda).</p>
+  
+</section>
+
+<section class="slide" data-sec="Roda e dieta mediterrânica" data-title="Porções diárias">
+  <span class="tag">Quanto de cada grupo por dia</span>
+  <h2>Porções recomendadas</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Grupo</th><th>Porções/dia</th><th>Exemplo de 1 porção</th></tr>
+    <tr><td>Cereais e derivados, tubérculos</td><td>4 a 11</td><td>1 pão (50 g); 2 colheres de sopa de arroz ou massa cozinhados; 1 batata pequena</td></tr>
+    <tr><td>Hortícolas</td><td>3 a 5</td><td>2 chávenas almoçadeiras de hortícolas crus; 1 chávena de cozinhados</td></tr>
+    <tr><td>Fruta</td><td>3 a 5</td><td>1 peça de fruta média</td></tr>
+    <tr><td>Laticínios</td><td>2 a 3</td><td>1 chávena de leite; 1 iogurte; 2 fatias finas de queijo</td></tr>
+    <tr><td>Carne, pescado e ovos</td><td>1,5 a 4,5</td><td>30 g de carne ou pescado cozinhados; 1 ovo</td></tr>
+    <tr><td>Leguminosas</td><td>1 a 2</td><td>3 colheres de sopa de feijão ou grão cozinhados</td></tr>
+    <tr><td>Gorduras e óleos</td><td>1 a 3</td><td>1 colher de sopa de azeite; 1 colher de chá de manteiga</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="Roda e dieta mediterrânica" data-title="Em que grupo está?">
+  <span class="tag">Mini-quiz · grupos da Roda</span>
+  <h2>Em que grupo está?</h2>
+  <div class="grid g3">
+    <div class="quiz" data-ok="Certo: a batata é um tubérculo." data-ko="A batata não é um hortícola na Roda."><p><b>1.</b> Batata</p><div class="opts"><button class="opt">Hortícolas</button><button class="opt" data-ok>Cereais, derivados e tubérculos</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: grão e feijão são leguminosas." data-ko="Têm grupo próprio na Roda."><p><b>2.</b> Grão-de-bico</p><div class="opts"><button class="opt">Hortícolas</button><button class="opt" data-ok>Leguminosas</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: a manteiga é uma gordura." data-ko="Apesar de vir do leite, não está nos laticínios."><p><b>3.</b> Manteiga</p><div class="opts"><button class="opt">Laticínios</button><button class="opt" data-ok>Gorduras e óleos</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo." data-ko="Ovos estão com a carne e o pescado."><p><b>4.</b> Ovo</p><div class="opts"><button class="opt" data-ok>Carne, pescado e ovos</button><button class="opt">Laticínios</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: é um hortícola." data-ko="Pensa na sopa."><p><b>5.</b> Abóbora</p><div class="opts"><button class="opt" data-ok>Hortícolas</button><button class="opt">Fruta</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: as natas são uma gordura." data-ko="As natas não estão nos laticínios."><p><b>6.</b> Natas</p><div class="opts"><button class="opt">Laticínios</button><button class="opt" data-ok>Gorduras e óleos</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Roda e dieta mediterrânica" data-title="O meu registo e a Roda">
+  <span class="tag">Atividade individual · 8 minutos</span>
+  <h2>O meu registo comparado com a Roda</h2>
+  <p class="lead">Classifica os alimentos de um dia do teu registo pelos sete grupos. Depois, assinala:</p>
+  <div data-check="chk2" class="grid g2">
+    <label class="chk"><input type="checkbox"><span>Comi alimentos de todos os grupos (completa).</span></label>
+    <label class="chk"><input type="checkbox"><span>Os grupos maiores da Roda foram os que comi mais (equilibrada).</span></label>
+    <label class="chk"><input type="checkbox"><span>Comi pelo menos 3 porções de hortícolas e 3 de fruta.</span></label>
+    <label class="chk"><input type="checkbox"><span>Comi leguminosas (feijão, grão, lentilhas, ervilhas, favas).</span></label>
+    <label class="chk"><input type="checkbox"><span>A água foi a minha bebida principal.</span></label>
+    <label class="chk"><input type="checkbox"><span>Variei os alimentos do dia anterior para o seguinte (variada).</span></label>
+  </div>
+  <p id="chk2" class="ans"></p>
+  
+</section>
+
+<section class="slide" data-sec="Roda e dieta mediterrânica" data-title="Dieta mediterrânica">
+  <span class="tag">Património Cultural Imaterial da Humanidade · UNESCO · 2013</span>
+  <h2>A dieta mediterrânica</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Mais do que comida</h3><p>É um estilo de vida: produtos da época e locais, cozinhar em casa, comer à mesa e em convívio, moderação e atividade física.</p></div>
+    <div class="card"><h3>Portugal</h3><p>Portugal integra a candidatura reconhecida pela UNESCO em 2013, com <b>Tavira</b> como comunidade representativa.</p></div>
+  </div>
+  <div class="grid g3">
+    <div class="poster"><h3>Muito</h3><p>Hortícolas, fruta, pão e cereais pouco refinados, leguminosas, azeite.</p></div>
+    <div class="poster"><h3>Moderado</h3><p>Pescado, laticínios, ovos, carnes brancas.</p></div>
+    <div class="poster"><h3>Pouco</h3><p>Carnes vermelhas e processadas, doces, sal.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Roda e dieta mediterrânica" data-title="Pratos portugueses">
+  <span class="tag">Exemplos da nossa cozinha · toca para analisar</span>
+  <h2>A Roda no prato português</h2>
+  <div class="grid g2">
+    <button class="flip"><b>Sopa de legumes com feijão</b><span class="back">Hortícolas + leguminosas (+ batata e azeite). Excelente entrada para almoço e jantar.</span></button>
+    <button class="flip"><b>Sardinhas assadas com salada e batata cozida</b><span class="back">Pescado gordo (ómega-3), hortícolas e tubérculos. Atenção ao sal no assar.</span></button>
+    <button class="flip"><b>Bacalhau com grão</b><span class="back">Pescado + leguminosas + hortícolas + azeite. Moderar o azeite e escolher bacalhau bem demolhado.</span></button>
+    <button class="flip"><b>Francesinha com batatas fritas</b><span class="back">Muitos enchidos e carnes processadas, queijo, molho e fritos: muita gordura e sal. Para ocasiões, não para todos os dias.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Roda e dieta mediterrânica" data-title="Síntese do bloco 1">
+  <span class="tag">Síntese do bloco 1</span>
+  <h2>Antes do intervalo</h2>
+  <ul class="l">
+    <li>Alimentos fornecem nutrientes com funções <b>energética, plástica e reguladora</b>.</li>
+    <li>Comer bem é comer de forma <b>completa, equilibrada e variada</b>, com um ritmo regular de refeições.</li>
+    <li>A <b>Roda dos Alimentos</b> tem 7 grupos e a água ao centro; hortícolas e fruta valem quase metade.</li>
+    <li>A <b>dieta mediterrânica</b> é o nosso padrão tradicional e é Património da Humanidade.</li>
+  </ul>
+  
+</section>
+
+<section class="slide sep" data-sec="Intervalo" data-title="Intervalo">
+  <span class="tag">Pausa · 15 minutos</span>
+  <h1>Intervalo</h1>
+  <p class="lead">Desafio: se comeres alguma coisa no intervalo, em que grupo da Roda está?</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Ler rótulos" data-title="Separador: ler rótulos">
+  <span class="tag">Parte 3</span>
+  <h1>Ler o rótulo antes de pôr no carrinho</h1>
+  <p class="lead">Açúcar, sal e gordura: onde se escondem e como os encontrar.</p>
+  
+</section>
+
+<section class="slide" data-sec="Ler rótulos" data-title="O que diz um rótulo">
+  <span class="tag">Regulamento (UE) n.º 1169/2011 · informação obrigatória</span>
+  <h2>O que um rótulo tem de dizer</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Lista de ingredientes</h3><p>Por <b>ordem decrescente de peso</b>: o primeiro é o que existe em maior quantidade.</p></div>
+    <div class="card"><h3>Alergénios</h3><p>Destacados na lista de ingredientes (ex.: em negrito): glúten, leite, ovo, frutos de casca rija, entre outros.</p></div>
+    <div class="card"><h3>Declaração nutricional</h3><p>Energia, lípidos, saturados, hidratos de carbono, açúcares, proteínas e sal, <b>por 100 g ou 100 ml</b>.</p></div>
+    <div class="card"><h3>Datas</h3><p>«Consumir até» (segurança: não consumir depois) e «Consumir de preferência antes de» (qualidade).</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Ler rótulos" data-title="Comparar dois cereais">
+  <span class="tag">Exercício · rótulos fictícios · por 100 g</span>
+  <h2>Qual escolhias para o pequeno-almoço?</h2>
+  <div class="grid g2">
+    <div class="lbl"><b>Cereais A — «crocantes de chocolate»</b>
+      <div><span>Energia</span><span>1650 kJ / 392 kcal</span></div>
+      <div><span>Lípidos</span><span>4,5 g</span></div><div class="in"><span>dos quais saturados</span><span>1,8 g</span></div>
+      <div><span>Hidratos de carbono</span><span>80 g</span></div><div class="in"><span>dos quais açúcares</span><span>32 g</span></div>
+      <div><span>Fibra</span><span>3 g</span></div><div><span>Proteínas</span><span>7 g</span></div><div><span>Sal</span><span>0,7 g</span></div></div>
+    <div class="lbl"><b>Cereais B — flocos de aveia</b>
+      <div><span>Energia</span><span>1550 kJ / 370 kcal</span></div>
+      <div><span>Lípidos</span><span>7 g</span></div><div class="in"><span>dos quais saturados</span><span>1,3 g</span></div>
+      <div><span>Hidratos de carbono</span><span>59 g</span></div><div class="in"><span>dos quais açúcares</span><span>1 g</span></div>
+      <div><span>Fibra</span><span>10 g</span></div><div><span>Proteínas</span><span>13 g</span></div><div><span>Sal</span><span>0,01 g</span></div></div>
+  </div>
+  <button class="btn" data-reveal="r21">Mostrar resposta</button>
+  <div id="r21" class="ans" hidden>B: quase sem açúcar (1 g contra 32 g por 100 g), mais fibra e mais proteína. Os A têm cerca de um terço do peso em açúcar.</div>
+  
+</section>
+
+<section class="slide" data-sec="Ler rótulos" data-title="Muito ou pouco?">
+  <span class="tag">Referência prática por 100 g · semáforo nutricional</span>
+  <h2>É muito ou é pouco?</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Por 100 g</th><th>Pouco (verde)</th><th>Médio (amarelo)</th><th>Muito (vermelho)</th></tr>
+    <tr><td><b>Açúcares</b></td><td>≤ 5 g</td><td>5 – 22,5 g</td><td>&gt; 22,5 g</td></tr>
+    <tr><td><b>Lípidos</b></td><td>≤ 3 g</td><td>3 – 17,5 g</td><td>&gt; 17,5 g</td></tr>
+    <tr><td><b>Saturados</b></td><td>≤ 1,5 g</td><td>1,5 – 5 g</td><td>&gt; 5 g</td></tr>
+    <tr><td><b>Sal</b></td><td>≤ 0,3 g</td><td>0,3 – 1,5 g</td><td>&gt; 1,5 g</td></tr>
+  </table></div>
+  <p class="muted small">Limiares do sistema de «semáforo» usado no Reino Unido e por algumas cadeias de distribuição em Portugal. Outros sistemas: Nutri-Score (A a E).</p>
+  
+</section>
+
+<section class="slide" data-sec="Ler rótulos" data-title="Açúcar escondido">
+  <span class="tag">Organização Mundial da Saúde · açúcares livres</span>
+  <h2>O açúcar que não se vê</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Recomendação da OMS</h3><p>Açúcares livres abaixo de <b>10%</b> da energia diária, e idealmente abaixo de <b>5%</b> — cerca de 25 g (6 colheres de chá) num adulto.</p></div>
+    <div class="card"><h3>Onde se esconde</h3><ul class="l"><li>Refrigerantes e néctares</li><li>Iogurtes açucarados e leites com chocolate</li><li>Cereais de pequeno-almoço, bolachas</li><li>Molhos (ketchup), refeições prontas</li></ul></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><div class="n">≈ 35 g</div><p>açúcar numa lata de 33 cl de refrigerante com açúcar: mais do que o limite ideal para um dia inteiro.</p></div>
+    <div class="card"><h3>Outros nomes</h3><p class="muted">sacarose, glicose, frutose, xarope de glicose, xarope de milho, dextrose, maltose, mel, açúcar invertido.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Ler rótulos" data-title="Sal">
+  <span class="tag">OMS · menos de 5 g de sal por dia</span>
+  <h2>O sal: um problema português</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Quanto?</h3><p>A OMS recomenda <b>menos de 5 g de sal por dia</b> num adulto (cerca de uma colher de chá rasa), incluindo o sal que já vem nos alimentos.</p><p class="muted">Em Portugal o consumo médio está acima deste valor.</p></div>
+    <div class="card"><h3>Porque importa?</h3><p>O excesso de sal aumenta a tensão arterial, um dos principais fatores de risco para o AVC e o enfarte.</p></div>
+  </div>
+  <div class="grid g3">
+    <div class="poster"><h3>Pão</h3><p>Uma das maiores fontes de sal na nossa alimentação.</p></div>
+    <div class="poster"><h3>Enchidos, presunto, queijo</h3><p>Muito sal por porção.</p></div>
+    <div class="poster"><h3>Snacks e refeições prontas</h3><p>Batatas fritas, aperitivos, pizzas, sopas instantâneas.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Ler rótulos" data-title="Gorduras">
+  <span class="tag">Nem todas as gorduras são iguais</span>
+  <h2>Gorduras: escolher bem</h2>
+  <div class="grid g3">
+    <div class="card"><span class="pill">Preferir</span><h3>Insaturadas</h3><p>Azeite, frutos oleaginosos (nozes, amêndoas), peixe gordo (sardinha, cavala, salmão).</p></div>
+    <div class="card"><span class="pill r">Moderar</span><h3>Saturadas</h3><p>Manteiga, banha, natas, carnes gordas, enchidos, queijos gordos, bolos.</p></div>
+    <div class="card"><span class="pill r">Evitar</span><h3>Trans (industriais)</h3><p>«Óleos/gorduras parcialmente hidrogenados»; a UE limita-as desde 2021.</p></div>
+  </div>
+  <p class="ans">Regra prática: o azeite é a gordura de eleição para cozinhar e temperar; os fritos devem ser ocasionais.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Desvios alimentares" data-title="Separador: desvios alimentares">
+  <span class="tag">Parte 4</span>
+  <h1>Quando a alimentação se desvia</h1>
+  <p class="lead">Excessos, carências e perturbações do comportamento alimentar.</p>
+  
+</section>
+
+<section class="slide" data-sec="Desvios alimentares" data-title="Três tipos de desvios">
+  <span class="tag">Desvios alimentares</span>
+  <h2>A mais, a menos ou uma relação difícil com a comida</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Por excesso</h3><p>Demasiada energia, sal, açúcar, gordura saturada ou álcool.</p><p class="muted">→ pré-obesidade e obesidade, hipertensão, diabetes tipo 2, cáries, doenças cardiovasculares.</p></div>
+    <div class="card"><h3>Por carência</h3><p>Falta de energia ou de nutrientes (ferro, vitaminas, proteínas).</p><p class="muted">→ desnutrição, anemia, fragilidade, defesas mais baixas.</p></div>
+    <div class="card"><h3>Perturbações do comportamento alimentar</h3><p>Doenças em que a relação com a comida, o peso e a imagem corporal causa sofrimento.</p><p class="muted">→ anorexia nervosa, bulimia nervosa, perturbação de ingestão alimentar compulsiva.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Desvios alimentares" data-title="Índice de Massa Corporal">
+  <span class="tag">Um indicador simples (com limites)</span>
+  <h2>Índice de Massa Corporal (IMC)</h2>
+  <p class="quote">IMC = peso (kg) ÷ altura² (m)</p>
+  <div class="tw"><table class="t">
+    <tr><th>IMC (adultos, OMS)</th><th>Classificação</th></tr>
+    <tr><td>&lt; 18,5</td><td>Baixo peso</td></tr>
+    <tr><td>18,5 – 24,9</td><td>Peso normal</td></tr>
+    <tr><td>25,0 – 29,9</td><td>Pré-obesidade</td></tr>
+    <tr><td>≥ 30,0</td><td>Obesidade</td></tr>
+  </table></div>
+  <button class="btn" data-reveal="r22">Exemplo fictício: 80 kg e 1,75 m</button>
+  <div id="r22" class="ans" hidden>80 ÷ (1,75 × 1,75) = 80 ÷ 3,06 ≈ 26,1 → pré-obesidade.</div>
+  
+</section>
+
+<section class="slide" data-sec="Desvios alimentares" data-title="Obesidade">
+  <span class="tag">Doença crónica</span>
+  <h2>Obesidade: uma doença, não uma falha de caráter</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Causas</h3><ul class="l"><li>Excesso de energia em relação ao gasto</li><li>Sedentarismo, sono insuficiente, stress</li><li>Ambiente: oferta de alimentos processados, publicidade, horários</li><li>Fatores genéticos, hormonais e medicamentos</li></ul></div>
+    <div class="card"><h3>Consequências</h3><ul class="l"><li>Diabetes tipo 2, hipertensão, doenças cardiovasculares</li><li>Alguns tipos de cancro</li><li>Problemas articulares e respiratórios (apneia do sono)</li><li>Estigma e impacto na saúde mental</li></ul></div>
+  </div>
+  <p class="ans">Prevenção e tratamento: alimentação equilibrada, atividade física, sono e acompanhamento por profissionais de saúde (médico de família, nutricionista).</p>
+  
+</section>
+
+<section class="slide" data-sec="Desvios alimentares" data-title="Carências alimentares">
+  <span class="tag">Comer pouco ou mal também é um desvio</span>
+  <h2>Carências e desnutrição</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Anemia por falta de ferro</h3><p>Cansaço, palidez, falta de concentração. Fontes de ferro: carne, pescado, leguminosas, hortícolas de folha verde-escura.</p></div>
+    <div class="card"><h3>Desnutrição no idoso</h3><p>Perda de apetite, dificuldade em mastigar, isolamento ou pouco rendimento levam a perda de peso e de massa muscular.</p></div>
+    <div class="card"><h3>Dietas muito restritivas</h3><p>Eliminar grupos inteiros de alimentos sem acompanhamento pode causar falta de nutrientes.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Desvios alimentares" data-title="Perturbações do comportamento alimentar">
+  <span class="tag">Doenças de saúde mental · tratáveis</span>
+  <h2>Perturbações do comportamento alimentar</h2>
+  <div class="grid g3">
+    <button class="flip"><b>Anorexia nervosa</b><span class="back">Restrição alimentar marcada, medo intenso de ganhar peso e perceção distorcida do corpo.</span></button>
+    <button class="flip"><b>Bulimia nervosa</b><span class="back">Episódios de ingestão excessiva seguidos de comportamentos para compensar, com grande sofrimento e vergonha.</span></button>
+    <button class="flip"><b>Ingestão alimentar compulsiva</b><span class="back">Episódios repetidos de comer grandes quantidades com sensação de perda de controlo, sem comportamentos compensatórios.</span></button>
+  </div>
+  <div class="alerta"><b>Não são escolhas nem «manias»:</b> são doenças que precisam de ajuda especializada. Quanto mais cedo, melhor.</div>
+  
+</section>
+
+<section class="slide" data-sec="Desvios alimentares" data-title="Sinais de alerta e ajuda">
+  <span class="tag">Saber reconhecer e encaminhar</span>
+  <h2>Sinais de alerta e onde pedir ajuda</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Sinais que merecem atenção</h3><ul class="l"><li>Preocupação constante com o peso, a forma do corpo ou a comida</li><li>Evitar comer em frente aos outros</li><li>Mudanças grandes e rápidas de peso</li><li>Isolamento, irritabilidade, tristeza</li></ul></div>
+    <div class="card"><h3>Como ajudar</h3><ul class="l"><li>Falar com calma, sem críticas sobre o corpo ou a comida</li><li>Mostrar disponibilidade e incentivar a pedir ajuda</li><li>Médico de família ou Linha SNS 24 — 808 24 24 24</li><li>Em perigo imediato: 112</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Desvios alimentares" data-title="Excesso ou carência?">
+  <span class="tag">Mini-quiz · classifica a situação</span>
+  <h2>Que tipo de desvio?</h2>
+  <div class="grid g2">
+    <div class="quiz" data-ok="Certo: excesso de sal e açúcar." data-ko="Há nutrientes a mais, não a menos."><p><b>1.</b> O Paulo almoça todos os dias num snack-bar: bifana, batatas fritas e refrigerante.</p><div class="opts"><button class="opt" data-ok>Excesso</button><button class="opt">Carência</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: risco de desnutrição." data-ko="Está a comer menos do que precisa."><p><b>2.</b> A D. Rosa, 80 anos, vive sozinha e já só janta chá com bolachas.</p><div class="opts"><button class="opt">Excesso</button><button class="opt" data-ok>Carência</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: falta de ferro, sinais de anemia." data-ko="Faltam alimentos ricos em ferro."><p><b>3.</b> A Inês deixou de comer carne e peixe sem substituir por leguminosas e anda sempre cansada.</p><div class="opts"><button class="opt">Excesso</button><button class="opt" data-ok>Carência</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: excesso de energia e gordura." data-ko="É uma situação de excesso."><p><b>4.</b> O Rui petisca enchidos e queijo todas as noites em frente à televisão.</p><div class="opts"><button class="opt" data-ok>Excesso</button><button class="opt">Carência</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Prática e fecho" data-title="Separador: pôr em prática">
+  <span class="tag">Parte 5</span>
+  <h1>Planear um dia equilibrado</h1>
+  <p class="lead">Trabalho em grupo, ficha online e síntese.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Trabalho de grupo: instruções">
+  <span class="tag">Trabalho de grupo · 15 minutos</span>
+  <h2>Um dia de refeições para…</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Grupos 1 e 3 — Carla, 34 anos</h3><p>Operadora de caixa num hipermercado em Braga, turno das 14h às 22h. Almoça em casa às 12h30 e janta no intervalo.</p></div>
+    <div class="poster"><h3>Grupos 2 e 4 — António, 52 anos</h3><p>Trabalhador da construção civil em Penafiel, começa às 7h30. Leva marmita; tem tensão arterial alta.</p></div>
+  </div>
+  <ul class="l"><li>Distribuam as refeições pelo dia (horas).</li><li>Usem alimentos de todos os grupos da Roda e pratos portugueses.</li><li>Indiquem a bebida de cada refeição.</li><li>Expliquem uma escolha a pensar no açúcar, no sal ou na gordura.</li></ul>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Exemplo de resolução">
+  <span class="tag">Uma proposta possível (Carla)</span>
+  <h2>Exemplo de um dia equilibrado</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Hora</th><th>Refeição</th><th>Proposta</th></tr>
+    <tr><td>9h30</td><td>Pequeno-almoço</td><td>Pão de mistura com queijo fresco, leite meio-gordo, uma laranja</td></tr>
+    <tr><td>12h30</td><td>Almoço</td><td>Sopa de legumes; arroz de pescada com salada; maçã; água</td></tr>
+    <tr><td>16h30</td><td>Merenda</td><td>Iogurte natural e um punhado de nozes</td></tr>
+    <tr><td>19h00</td><td>Jantar (intervalo)</td><td>Marmita: feijoada de legumes com pouco enchido, ou frango com grão e brócolos; pera; água</td></tr>
+    <tr><td>22h30</td><td>Ceia leve</td><td>Chá sem açúcar e uma fatia de pão</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Ficha online">
+  <span class="tag">Avaliação formativa · 20 minutos</span>
+  <h2>Ficha de trabalho online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como funciona</h3><ul class="l"><li>Abre a ligação dada pelo formador</li><li>Responde a todos os grupos de questões</li><li>Não saias da página: as saídas ficam registadas</li><li>No fim, submete</li></ul></div>
+    <div class="poster"><h3>O que sai</h3><p>I. Nutrientes e alimentação racional<br>II. Roda dos Alimentos e dieta mediterrânica<br>III. Rótulos e desvios alimentares</p></div>
+  </div>
+  <p class="ans">Ligação da ficha: <a href="https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S02" target="_blank" rel="noopener"><b>abrir a ficha UC6670-S02</b></a><br><span class="small muted" style="word-break:break-all">https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S02</span></p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Síntese final">
+  <span class="tag">Três ideias para levar</span>
+  <h2>O que levamos hoje</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>A Roda é o guia</h3><p>Completa, equilibrada e variada, com água ao centro e muitos hortícolas e fruta.</p></div>
+    <div class="card"><div class="n">2</div><h3>O rótulo diz a verdade</h3><p>Comparar por 100 g e procurar açúcares, sal e saturados.</p></div>
+    <div class="card"><div class="n">3</div><h3>Desvios têm resposta</h3><p>Excessos e carências corrigem-se com hábitos; as perturbações alimentares tratam-se com ajuda especializada.</p></div>
+  </div>
+  <p class="strip">Próxima sessão: atividade física e repouso.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Tarefa para a sessão 3">
+  <span class="tag">Para a próxima sessão</span>
+  <h2>Tarefa</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Movimento e sono durante 3 dias</h3><p>Anota, em cada dia: quantos minutos andaste a pé ou fizeste atividade física; quantas horas estiveste sentado(a); a que horas te deitaste e acordaste.</p></div>
+    <div class="card"><h3>Traz também</h3><ul class="l"><li>Calçado confortável (vamos mexer-nos um pouco)</li><li>Uma pergunta sobre exercício ou sono</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Sumário">
+  <span class="tag">Sumário · sessão 2</span>
+  <h2>Sumário</h2>
+  <p class="quote">Alimentos e nutrientes: funções energética, plástica e reguladora. Alimentação racional: completa, equilibrada e variada. A Roda dos Alimentos e a dieta mediterrânica. Leitura de rótulos: açúcar, sal e gorduras. Desvios alimentares por excesso e por carência; perturbações do comportamento alimentar e onde pedir ajuda. Planeamento de um dia alimentar equilibrado. Resolução da ficha de trabalho n.º 2.</p>
+  
+</section>
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — tudo assinalado.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

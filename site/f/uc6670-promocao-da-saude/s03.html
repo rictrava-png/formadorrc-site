@@ -1,0 +1,667 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mexer mais, dormir melhor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{--paper:#F2F5F9;--card:#FFFFFF;--ink:#0F1B2D;--muted:#526079;--line:#D5DDE8;--cobalt:#1F5BFF;--sun:#C6F432;--rose:#E5484D;--ok:#16A34A;--cobalt-soft:#E1E9FF;--sun-soft:#F1FBD2;--blk:#101A3A;--f-display:"Barlow Condensed","Arial Narrow",sans-serif;--f-body:"Barlow","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#0B1220;--card:#131D33;--ink:#E8EEF8;--muted:#9AA8C2;--line:#26324D;--cobalt:#7EA2FF;--sun:#D4F75E;--rose:#FF7A7E;--ok:#4ADE80;--cobalt-soft:#1A2850;--sun-soft:#2B3510;--blk:#0A1330;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0B1220;--card:#131D33;--ink:#E8EEF8;--muted:#9AA8C2;--line:#26324D;--cobalt:#7EA2FF;--sun:#D4F75E;--rose:#FF7A7E;--ok:#4ADE80;--cobalt-soft:#1A2850;--sun-soft:#2B3510;--blk:#0A1330;color-scheme:dark}
+
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.25vw + .45vh,21px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);font-weight:600}
+h1,h2{font-family:var(--f-display);font-weight:400;line-height:1.02;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7.2vw,6.4rem)}
+h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+h3{font-size:1.08em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.18em;max-width:60ch}
+.muted{color:var(--muted)}
+mark{background:var(--sun);color:#121833;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--cobalt)}
+.small{font-size:.86em}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:1em 1.1em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.2em;line-height:1;color:var(--cobalt)}
+.poster{background:var(--blk);color:#fff;padding:1.1em 1.3em}
+.poster h3,.poster p{color:#fff}
+.quote{border-left:6px solid var(--sun);padding:.4em 0 .4em 1em;font-size:1.15em;max-width:62ch}
+.strip{background:var(--sun);color:#121833;padding:.6em 1em;font-weight:600}
+.strip *{color:#121833}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.6em .8em;vertical-align:top}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-size:clamp(3rem,10vw,9rem);line-height:.92;text-transform:uppercase}
+.cover .big span{color:var(--cobalt)}
+.sep{justify-content:center;background:var(--blk);color:#fff}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#fff}
+.sep p{color:#E4E9FF}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:5px solid var(--sun);padding:.7em 1em}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.45em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 14%,var(--card))}
+.fb{font-weight:600;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--cobalt);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--cobalt);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.6em .8em}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--cobalt)}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl div{padding:.7em .7em 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-11px;left:0;width:14px;height:14px;background:var(--sun);border:3px solid var(--ink)}
+.tl b{font-family:var(--f-display);font-weight:400;font-size:1.6em;display:block;color:var(--cobalt);margin-top:.2em}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);color:var(--cobalt);font-size:1.3em;width:1.3em}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--cobalt);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--cobalt);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+
+/* componentes comuns */
+.card .n,.tl b{font-family:var(--f-display);font-size:1.7em}
+.card{border-radius:16px}
+.quote{font-family:var(--f-display);font-size:1.35em;line-height:1.3}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--card));padding:.7em 1em}
+.tl{row-gap:26px}
+.cont{display:grid;gap:.5em}
+.cont .bar{height:22px;border-radius:11px;background:linear-gradient(90deg,var(--rose),var(--sun),var(--cobalt))}
+.cont .ends{display:flex;justify-content:space-between;gap:1em;font-family:var(--f-mono);font-size:.74em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cam{border:2px solid var(--cobalt);border-radius:18px;padding:.6em .8em .8em;background:color-mix(in srgb,var(--cobalt) var(--m,6%),var(--card));font-size:.95em}
+.cam>b{display:block;margin-bottom:.45em;font-size:.95em}
+.cam.core{background:var(--cobalt);color:#fff;border-color:var(--cobalt);text-align:center;padding:.8em}
+.cam.core b{color:#fff;margin:0}
+.rk{display:grid;gap:.5em}
+.rk div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:.8em;align-items:center}
+.rk i{display:block;height:1.1em;background:var(--rose);border-radius:6px;width:var(--w)}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72em;letter-spacing:.06em;text-transform:uppercase;padding:.15em .6em;border-radius:99px;background:var(--cobalt-soft);color:var(--cobalt);font-weight:600}
+.pill.r{background:color-mix(in srgb,var(--rose) 14%,var(--card));color:var(--rose)}
+
+/* tema desta sessão */
+
+h1,h2{font-family:var(--f-display);font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:.98}
+h1{font-size:clamp(2.6rem,6.4vw,5.6rem)} h2{font-size:clamp(1.9rem,3.6vw,3.2rem)}
+.cover{background:linear-gradient(135deg,var(--paper) 55%,var(--cobalt-soft) 55%)}
+.cover .big{font-family:var(--f-display);font-weight:700;text-transform:uppercase;font-size:clamp(3rem,9vw,8rem);line-height:.9}
+.cover .big span{color:var(--cobalt);display:block}
+.card{border-radius:0;border:0;border-left:6px solid var(--cobalt);box-shadow:0 1px 0 var(--line)}
+.card .n{font-family:var(--f-display);font-weight:700;font-size:2.4em}
+.sep{background:var(--blk);background-image:repeating-linear-gradient(-45deg,transparent 0 26px,rgba(255,255,255,.03) 26px 52px)}
+.sep .tag{color:var(--sun)}
+mark{background:var(--sun);color:#0F1B2D}
+.meter{display:grid;gap:.5em}
+.meter div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:.8em;align-items:center}
+.meter i{display:block;height:1.2em;background:var(--cobalt);width:var(--w)}
+.meter i.l{background:var(--sun)}
+.big-num{font-family:var(--f-display);font-weight:700;font-size:clamp(3rem,8vw,6rem);line-height:1;color:var(--cobalt)}
+
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <span class="tag">UC 6670 · Promoção da saúde · Sessão 3 de 8 · 3h</span>
+  <div class="big">Mexer mais, <span>dormir melhor</span></div>
+  <p class="lead">Atividade física e repouso: dois comportamentos que protegem o corpo e a mente.</p>
+  <p class="muted small">Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 180 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 80 min · Atividade física</h3><ul class="l">
+      <li>Revisão da sessão 2 e o meu registo de 3 dias — 15′</li>
+      <li>Conceitos, benefícios e riscos do sedentarismo — 25′</li>
+      <li>Recomendações da OMS e intensidade — 20′</li>
+      <li>Como começar com segurança (FITT) — 20′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 85 min · Repouso</h3><ul class="l">
+      <li>O sono: para que serve e quanto precisamos — 20′</li>
+      <li>Higiene do sono, turnos e perturbações — 15′</li>
+      <li>Pausas, stress e relaxação — 10′</li>
+      <li>Plano semanal em grupo — 15′ · Ficha online — 20′ · Síntese — 5′</li></ul></div>
+  </div>
+  <p class="muted small">Intervalo de 15 minutos entre os blocos (incluído).</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Revisão da sessão 2">
+  <span class="tag">Revisão · toca no cartão</span>
+  <h2>Lembras-te da sessão 2?</h2>
+  <div class="grid g3">
+    <button class="flip"><b>Os três maiores grupos da Roda</b><span class="back">Cereais e derivados, tubérculos (28%); hortícolas (23%); fruta (20%).</span></button>
+    <button class="flip"><b>Sal por dia (OMS)</b><span class="back">Menos de 5 g num adulto, contando com o sal que já vem nos alimentos.</span></button>
+    <button class="flip"><b>Como comparar dois rótulos?</b><span class="back">Sempre por 100 g (ou 100 ml), olhando para açúcares, sal e saturados.</span></button>
+  </div>
+  <p class="strip">Alimentação + atividade física + sono = os três pilares do estilo de vida saudável.</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="O meu registo de 3 dias">
+  <span class="tag">Tarefa da sessão 2 · reflexão individual · 10 minutos</span>
+  <h2>O meu movimento e o meu sono</h2>
+  <p class="lead">Olha para o teu registo (é só para ti) e calcula:</p>
+  <div class="grid g3">
+    <div class="card"><h3>Movimento</h3><p>Média de minutos por dia a andar a pé ou em atividade física. Multiplica por 7: quantos minutos por semana?</p></div>
+    <div class="card"><h3>Tempo sentado</h3><p>Quantas horas por dia estive sentado(a), entre trabalho, transportes, refeições e ecrãs?</p></div>
+    <div class="card"><h3>Sono</h3><p>Quantas horas dormi, em média? Deitei-me e acordei a horas parecidas nos três dias?</p></div>
+  </div>
+  <p class="muted small">Guarda os teus números: vamos compará-los com as recomendações daqui a pouco.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Atividade física" data-title="Separador: atividade física">
+  <span class="tag">Parte 1</span>
+  <h1>O corpo foi feito para se mexer</h1>
+  <p class="lead">Conceitos, benefícios e o risco de passar o dia sentado.</p>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Conceitos">
+  <span class="tag">Quatro palavras diferentes · toca no cartão</span>
+  <h2>Não é tudo a mesma coisa</h2>
+  <div class="grid g2">
+    <button class="flip"><b>Atividade física</b><span class="back">Qualquer movimento do corpo produzido pelos músculos que gaste energia: andar, subir escadas, limpar a casa, jardinar, brincar.</span></button>
+    <button class="flip"><b>Exercício físico</b><span class="back">Atividade física planeada, estruturada e repetida, com um objetivo (ex.: melhorar a condição física). Ex.: caminhada diária de 30 minutos, ginásio.</span></button>
+    <button class="flip"><b>Desporto</b><span class="back">Exercício físico com regras, muitas vezes com competição. Ex.: futebol, natação federada.</span></button>
+    <button class="flip"><b>Comportamento sedentário</b><span class="back">Estar acordado sentado, reclinado ou deitado, com pouco gasto de energia: ver televisão, conduzir, trabalhar ao computador.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Benefícios">
+  <span class="tag">Porque vale a pena</span>
+  <h2>Benefícios da atividade física regular</h2>
+  <div class="grid g3">
+    <div class="card"><h3>No corpo</h3><ul class="l"><li>Coração e circulação mais fortes; tensão arterial mais baixa</li><li>Melhor controlo do açúcar no sangue e do peso</li><li>Ossos e músculos mais fortes; menos quedas nos idosos</li></ul></div>
+    <div class="card"><h3>Na mente</h3><ul class="l"><li>Menos sintomas de ansiedade e depressão</li><li>Melhor sono</li><li>Mais concentração e memória</li></ul></div>
+    <div class="card"><h3>Na vida social</h3><ul class="l"><li>Convívio (caminhadas em grupo, clubes, dança)</li><li>Mais autonomia ao envelhecer</li><li>Menos faltas por doença</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Riscos do sedentarismo">
+  <span class="tag">Organização Mundial da Saúde</span>
+  <h2>O risco de não se mexer</h2>
+  <div class="grid g2">
+    <div class="card"><div class="big-num">20–30%</div><p>é quanto aumenta o risco de morte nas pessoas insuficientemente ativas, em comparação com as que fazem atividade física suficiente (OMS).</p></div>
+    <div class="card"><h3>Associado a</h3><ul class="l"><li>Doenças cardiovasculares e AVC</li><li>Diabetes tipo 2 e obesidade</li><li>Cancro do cólon e da mama</li><li>Depressão, perda de massa muscular e óssea</li></ul></div>
+  </div>
+  <p class="strip">Portugal está entre os países da União Europeia com maior proporção de pessoas que nunca ou raramente fazem exercício (Eurobarómetro).</p>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Sentar menos">
+  <span class="tag">Um dia típico de trabalho de escritório</span>
+  <h2>Quantas horas passamos sentados?</h2>
+  <div class="meter">
+    <div><span>Transporte</span><i style="--w:12%"></i></div>
+    <div><span>Trabalho ao computador</span><i style="--w:62%"></i></div>
+    <div><span>Refeições</span><i style="--w:12%"></i></div>
+    <div><span>Televisão e telemóvel</span><i style="--w:30%"></i></div>
+    <div><span>Movimento</span><i class="l" style="--w:5%"></i></div>
+  </div>
+  <p class="muted small">Exemplo fictício: cerca de 10 horas sentado para menos de 30 minutos de movimento.</p>
+  <div class="ans"><b>Ideias para quebrar o tempo sentado:</b> levantar a cada 30–60 minutos; telefonar de pé; usar as escadas; reuniões a andar; estacionar mais longe; sair uma paragem antes.</div>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Pausa ativa">
+  <span class="tag">Pausa ativa · 3 minutos · opcional</span>
+  <h2>Vamos levantar-nos</h2>
+  <ol class="order done">
+    <li><span>Rodar os ombros para trás, 10 vezes</span></li>
+    <li><span>Inclinar a cabeça para cada lado, devagar, 5 segundos</span></li>
+    <li><span>Pôr-se em bicos de pés e descer, 10 vezes</span></li>
+    <li><span>Sentar e levantar da cadeira sem usar as mãos, 8 vezes</span></li>
+    <li><span>Marcar passo no lugar, 30 segundos</span></li>
+    <li><span>Respirar fundo três vezes</span></li>
+  </ol>
+  <p class="muted small">Movimentos lentos e sem dor. Quem preferir pode fazer sentado ou observar.</p>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Recomendações da OMS">
+  <span class="tag">OMS · Diretrizes sobre atividade física e comportamento sedentário · 2020</span>
+  <h2>Quanto devemos mexer-nos?</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Idade</th><th>Recomendação</th></tr>
+    <tr><td><b>Crianças e adolescentes (5–17)</b></td><td>Média de <b>60 minutos por dia</b> de atividade moderada a vigorosa; atividades vigorosas e de fortalecimento muscular e ósseo em pelo menos 3 dias por semana.</td></tr>
+    <tr><td><b>Adultos (18–64)</b></td><td><b>150 a 300 minutos por semana</b> de atividade moderada <i>ou</i> 75 a 150 minutos de vigorosa (ou combinação); fortalecimento muscular em 2 ou mais dias.</td></tr>
+    <tr><td><b>Mais de 65 anos</b></td><td>Igual aos adultos, mais exercícios de <b>equilíbrio e força</b> em 3 ou mais dias por semana, para prevenir quedas.</td></tr>
+    <tr><td><b>Todos</b></td><td>Limitar o tempo sedentário; <b>qualquer atividade é melhor do que nenhuma</b>.</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Comparar com o meu registo">
+  <span class="tag">Atividade individual · 3 minutos</span>
+  <h2>Estou perto dos 150 minutos?</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">&lt; 60</div><p>minutos por semana: há muito a ganhar com pequenas mudanças. Começa por 10 minutos por dia.</p></div>
+    <div class="card"><div class="n">60–149</div><p>minutos: estás no caminho. Acrescenta um dia ou mais 10 minutos por sessão.</p></div>
+    <div class="card"><div class="n">≥ 150</div><p>minutos: cumpres o mínimo. Lembra-te do fortalecimento muscular e de sentar menos.</p></div>
+  </div>
+  <p class="muted small">Só para ti. Não é uma nota: é um ponto de partida.</p>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Teste da fala">
+  <span class="tag">Medir a intensidade sem aparelhos</span>
+  <h2>O teste da fala</h2>
+  <div class="grid g3">
+    <div class="card"><span class="pill">Leve</span><h3>Fala e canta</h3><p>Respiração quase normal. Ex.: passear devagar, arrumar a casa.</p></div>
+    <div class="card"><span class="pill">Moderada</span><h3>Fala, mas não canta</h3><p>Respiração mais rápida, aquece. Ex.: caminhada rápida, bicicleta em plano, dançar.</p></div>
+    <div class="card"><span class="pill r">Vigorosa</span><h3>Só diz poucas palavras</h3><p>Respiração ofegante. Ex.: correr, subir escadas depressa, futebol, natação rápida.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Quiz da intensidade">
+  <span class="tag">Mini-quiz · moderada ou vigorosa?</span>
+  <h2>Que intensidade?</h2>
+  <div class="grid g2">
+    <div class="quiz" data-ok="Certo: dá para falar, mas não para cantar." data-ko="Consegues conversar enquanto caminhas depressa?"><p><b>1.</b> Caminhada rápida com um amigo</p><div class="opts"><button class="opt" data-ok>Moderada</button><button class="opt">Vigorosa</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo." data-ko="A correr, é difícil dizer mais do que poucas palavras."><p><b>2.</b> Corrida</p><div class="opts"><button class="opt">Moderada</button><button class="opt" data-ok>Vigorosa</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo." data-ko="Pedalar em plano, sem pressa, permite conversar."><p><b>3.</b> Bicicleta em terreno plano, a ritmo calmo</p><div class="opts"><button class="opt" data-ok>Moderada</button><button class="opt">Vigorosa</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo." data-ko="Um jogo de futebol tem muitos momentos de esforço intenso."><p><b>4.</b> Jogo de futebol</p><div class="opts"><button class="opt">Moderada</button><button class="opt" data-ok>Vigorosa</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Princípio FITT">
+  <span class="tag">Planear exercício · princípio FITT</span>
+  <h2>Frequência, Intensidade, Tempo, Tipo</h2>
+  <div class="grid g2">
+    <div class="card"><div class="n">F</div><h3>Frequência</h3><p>Quantas vezes por semana? Ex.: 5 dias.</p></div>
+    <div class="card"><div class="n">I</div><h3>Intensidade</h3><p>Leve, moderada ou vigorosa? Ex.: moderada (teste da fala).</p></div>
+    <div class="card"><div class="n">T</div><h3>Tempo</h3><p>Quantos minutos de cada vez? Ex.: 30 minutos (ou 3 × 10).</p></div>
+    <div class="card"><div class="n">T</div><h3>Tipo</h3><p>Que atividade? Aeróbia (caminhar), força (exercícios com o peso do corpo), equilíbrio e flexibilidade.</p></div>
+  </div>
+  <p class="ans">Progressão: aumentar aos poucos — primeiro a frequência e o tempo, depois a intensidade.</p>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Começar com segurança">
+  <span class="tag">Segurança</span>
+  <h2>Começar sem riscos</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Boas práticas</h3><ul class="l"><li>Aquecer 5–10 minutos e terminar com retorno à calma</li><li>Calçado e roupa adequados; hidratação</li><li>Evitar as horas de maior calor no verão</li><li>Pessoas com doença crónica, grávidas ou após longa paragem: falar antes com o médico de família</li></ul></div>
+    <div class="card"><h3 style="color:var(--rose)">Parar e pedir ajuda se…</h3><ul class="l"><li>Dor ou aperto no peito</li><li>Falta de ar desproporcionada ao esforço</li><li>Tonturas, desmaio ou palpitações</li><li>Dor articular forte</li></ul><p class="small"><b>Sintomas graves: 112.</b></p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Força e equilíbrio">
+  <span class="tag">Sem equipamento · em casa ou no trabalho</span>
+  <h2>Exemplos de força e equilíbrio</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Pernas</h3><p>Sentar e levantar da cadeira (2 séries de 8–12); subir e descer um degrau.</p></div>
+    <div class="card"><h3>Braços e tronco</h3><p>Flexões apoiadas na parede; levantar garrafas de água; prancha apoiada nos joelhos.</p></div>
+    <div class="card"><h3>Equilíbrio</h3><p>Ficar num pé só junto a uma parede; andar em linha reta, calcanhar com a ponta do pé.</p></div>
+  </div>
+  <p class="ans">Força: 2 ou mais dias por semana (adultos). Equilíbrio e força: 3 ou mais dias depois dos 65 anos, para prevenir quedas.</p>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Mitos do exercício">
+  <span class="tag">Mitos e factos · toca no cartão</span>
+  <h2>O que se ouve no ginásio</h2>
+  <div class="grid g2">
+    <button class="flip"><b>«Sem dor não há ganho.»</b><span class="back">Mito. Algum cansaço é normal; dor forte é sinal para parar.</span></button>
+    <button class="flip"><b>«Caminhar não conta como exercício.»</b><span class="back">Mito. Uma caminhada rápida é atividade moderada e conta para os 150 minutos.</span></button>
+    <button class="flip"><b>«Os idosos não devem fazer exercícios de força.»</b><span class="back">Mito. A OMS recomenda-os, adaptados, para manter a autonomia e prevenir quedas.</span></button>
+    <button class="flip"><b>«Suar muito é queimar muita gordura.»</b><span class="back">Mito. O suor serve para arrefecer o corpo; perde-se sobretudo água, que é preciso repor.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Atividade física" data-title="Oportunidades perto de nós">
+  <span class="tag">Atividade física no dia a dia, em Portugal</span>
+  <h2>Onde e como mexer-me?</h2>
+  <div class="grid g3">
+    <div class="card"><h3>De graça</h3><p>Caminhar ou ir de bicicleta para o trabalho; ecovias e ciclovias; parques urbanos; escadas.</p></div>
+    <div class="card"><h3>Na comunidade</h3><p>Programas municipais de atividade física para adultos e seniores; associações e coletividades; grupos de caminhada.</p></div>
+    <div class="card"><h3>No trabalho</h3><p>Pausas ativas; ginástica laboral; desafios de passos entre colegas.</p></div>
+  </div>
+  <p class="muted small">A Direção-Geral da Saúde tem um Programa Nacional para a Promoção da Atividade Física.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Intervalo" data-title="Intervalo">
+  <span class="tag">Pausa · 15 minutos</span>
+  <h1>Intervalo</h1>
+  <p class="lead">Desafio: usa as escadas e dá uma volta ao quarteirão.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Sono e repouso" data-title="Separador: sono e repouso">
+  <span class="tag">Parte 2</span>
+  <h1>Descansar também é saúde</h1>
+  <p class="lead">O sono, as pausas e a recuperação do stress.</p>
+  
+</section>
+
+<section class="slide" data-sec="Sono e repouso" data-title="Para que serve o sono">
+  <span class="tag">Enquanto dormimos, o corpo trabalha</span>
+  <h2>Para que serve dormir?</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Recuperar o corpo</h3><p>Reparação de tecidos e músculos, regulação de hormonas (incluindo as do apetite) e reforço do sistema imunitário.</p></div>
+    <div class="card"><h3>Organizar o cérebro</h3><p>Consolidação da memória e da aprendizagem; regulação das emoções.</p></div>
+  </div>
+  <div class="grid g2">
+    <div class="poster"><h3>Ciclos de sono</h3><p>Ao longo da noite repetem-se ciclos de cerca de 90 minutos, com fases de sono leve, profundo e REM (a fase dos sonhos mais vívidos).</p></div>
+    <div class="poster"><h3>Relógio biológico</h3><p>O ritmo circadiano, de cerca de 24 horas, é acertado pela luz do dia: luz de manhã ajuda; luz forte à noite atrasa o sono.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Sono e repouso" data-title="Quantas horas">
+  <span class="tag">Recomendações de duração do sono · National Sleep Foundation</span>
+  <h2>Quantas horas devo dormir?</h2>
+  <div class="meter">
+    <div><span>Adolescentes (14–17)</span><i style="--w:83%"></i></div>
+    <div><span>Jovens adultos (18–25)</span><i class="l" style="--w:75%"></i></div>
+    <div><span>Adultos (26–64)</span><i class="l" style="--w:75%"></i></div>
+    <div><span>Mais de 65 anos</span><i style="--w:66%"></i></div>
+  </div>
+  <div class="tw"><table class="t"><tr><th>Idade</th><th>Horas recomendadas</th></tr>
+    <tr><td>14–17 anos</td><td>8 a 10 h</td></tr><tr><td>18–64 anos</td><td>7 a 9 h</td></tr><tr><td>65 ou mais</td><td>7 a 8 h</td></tr></table></div>
+  
+</section>
+
+<section class="slide" data-sec="Sono e repouso" data-title="Dormir pouco">
+  <span class="tag">Privação de sono</span>
+  <h2>O que acontece quando dormimos pouco?</h2>
+  <div class="grid g2">
+    <div class="card"><h3>A curto prazo</h3><ul class="l"><li>Sonolência, irritabilidade, falta de concentração</li><li>Mais erros e acidentes de trabalho</li><li><b>Sonolência ao volante</b>: risco de acidente grave</li></ul></div>
+    <div class="card"><h3>A longo prazo</h3><ul class="l"><li>Maior risco de obesidade e diabetes tipo 2</li><li>Hipertensão e doenças cardiovasculares</li><li>Ansiedade e depressão; defesas mais baixas</li></ul></div>
+  </div>
+  <div class="alerta"><b>Ao volante:</b> bocejos repetidos, pestanejar, desviar-se da faixa → parar num local seguro e descansar. Café e janela aberta não resolvem.</div>
+  
+</section>
+
+<section class="slide" data-sec="Sono e repouso" data-title="Ecrãs e cafeína">
+  <span class="tag">Dois inimigos do sono à noite</span>
+  <h2>Ecrãs e cafeína</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Ecrãs</h3><ul class="l"><li>A luz dos ecrãs atrasa a produção de melatonina</li><li>Conteúdos estimulantes (redes sociais, jogos, notícias, trabalho) mantêm o cérebro em alerta</li><li>Notificações acordam e interrompem o sono</li></ul><p class="small"><b>Dica:</b> carregar o telemóvel fora do quarto; usar um despertador simples.</p></div>
+    <div class="card"><h3>Cafeína</h3><ul class="l"><li>Está no café, no chá preto e verde, em refrigerantes de cola e em bebidas energéticas</li><li>O efeito dura várias horas</li><li>Evitar ao fim da tarde e à noite</li></ul><p class="small"><b>Dica:</b> trocar o café depois do jantar por uma infusão sem cafeína.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Sono e repouso" data-title="Higiene do sono">
+  <span class="tag">Higiene do sono · checklist pessoal</span>
+  <h2>Hábitos que ajudam a dormir</h2>
+  <div data-check="chk3" class="grid g2">
+    <label class="chk"><input type="checkbox"><span>Deito-me e acordo a horas regulares, mesmo ao fim de semana.</span></label>
+    <label class="chk"><input type="checkbox"><span>Apanho luz natural de manhã.</span></label>
+    <label class="chk"><input type="checkbox"><span>Evito café, chá preto e refrigerantes com cafeína ao fim da tarde e à noite.</span></label>
+    <label class="chk"><input type="checkbox"><span>Desligo os ecrãs cerca de uma hora antes de dormir.</span></label>
+    <label class="chk"><input type="checkbox"><span>O quarto é escuro, silencioso e fresco.</span></label>
+    <label class="chk"><input type="checkbox"><span>Não janto pesado nem bebo álcool antes de deitar.</span></label>
+    <label class="chk"><input type="checkbox"><span>Faço atividade física durante o dia (não mesmo antes de dormir).</span></label>
+    <label class="chk"><input type="checkbox"><span>Se faço sesta, é curta (até cerca de 20–30 minutos).</span></label>
+  </div>
+  <p id="chk3" class="ans"></p>
+  
+</section>
+
+<section class="slide" data-sec="Sono e repouso" data-title="Trabalho por turnos">
+  <span class="tag">Quando o horário não ajuda</span>
+  <h2>Dormir com trabalho por turnos</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Estratégias</h3><ul class="l"><li>Proteger o período de sono: quarto escuro, telemóvel em silêncio, combinar com a família</li><li>Óculos de sol no regresso a casa após o turno da noite</li><li>Sesta curta antes do turno da noite</li><li>Refeições leves durante a noite; cafeína só no início do turno</li></ul></div>
+    <div class="poster"><h3>Caso fictício</h3><p>O Nuno, enfermeiro, sai às 8h do turno da noite, conduz 40 minutos até casa e dorme às 9h30 com o estore aberto. Que mudanças sugeres?</p><button class="btn alt" data-reveal="r31" style="color:#fff;border-color:#fff">Ver sugestões</button><p id="r31" hidden>Fechar os estores ou usar máscara; óculos escuros no regresso; evitar conduzir com sonolência (sesta curta antes, se necessário); silenciar o telemóvel; refeição leve antes de deitar.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Sono e repouso" data-title="Perturbações do sono">
+  <span class="tag">Quando procurar o médico</span>
+  <h2>Perturbações do sono</h2>
+  <div class="grid g2">
+    <button class="flip"><b>Insónia</b><span class="back">Dificuldade em adormecer, acordar muitas vezes ou cedo demais, várias noites por semana, com cansaço durante o dia.</span></button>
+    <button class="flip"><b>Apneia obstrutiva do sono</b><span class="back">Pausas na respiração durante o sono, ressonar alto, sonolência diurna. Mais frequente com obesidade; aumenta o risco cardiovascular e de acidentes.</span></button>
+  </div>
+  <div class="alerta"><b>Comprimidos para dormir só com receita e acompanhamento médico.</b> Os ansiolíticos e hipnóticos podem causar dependência; em Portugal o seu consumo é elevado.</div>
+  
+</section>
+
+<section class="slide" data-sec="Sono e repouso" data-title="Pausas e stress">
+  <span class="tag">Repouso não é só dormir</span>
+  <h2>Pausas, lazer e gestão do stress</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Pausas no trabalho</h3><p>Pequenas pausas regulares reduzem a fadiga e os erros: levantar, olhar ao longe, beber água.</p></div>
+    <div class="card"><h3>Tempo de lazer</h3><p>Atividades de que gostamos, contacto com a natureza, convívio. Também é saúde mental.</p></div>
+    <div class="card"><h3>Desligar</h3><p>Limites para mensagens de trabalho fora do horário; férias para descansar de verdade.</p></div>
+  </div>
+  <p class="ans">O stress prolongado prejudica o sono, a tensão arterial e o humor. Movimento, sono e convívio são três «antídotos» simples.</p>
+  
+</section>
+
+<section class="slide" data-sec="Sono e repouso" data-title="Regra 20-20-20">
+  <span class="tag">Pausas para os olhos e para as costas</span>
+  <h2>Ao computador: a regra 20-20-20</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">20</div><p>minutos de trabalho ao ecrã…</p></div>
+    <div class="card"><div class="n">20</div><p>…olhar para algo a cerca de 6 metros (20 pés)…</p></div>
+    <div class="card"><div class="n">20</div><p>…durante 20 segundos.</p></div>
+  </div>
+  <p class="ans">E a cada 30–60 minutos: levantar, esticar, andar um pouco. Ecrã à altura dos olhos, costas apoiadas, pés no chão.</p>
+  
+</section>
+
+<section class="slide" data-sec="Sono e repouso" data-title="Respiração calma">
+  <span class="tag">Técnica de relaxação · 2 minutos · opcional</span>
+  <h2>Respiração lenta</h2>
+  <ol class="order done">
+    <li><span>Senta-te confortável, pés no chão, ombros soltos</span></li>
+    <li><span>Inspira pelo nariz contando até 4</span></li>
+    <li><span>Expira devagar pela boca contando até 6</span></li>
+    <li><span>Repete durante cerca de 2 minutos</span></li>
+  </ol>
+  <p class="muted small">Pode usar-se antes de dormir, antes de uma tarefa difícil ou numa pausa.</p>
+  
+</section>
+
+<section class="slide" data-sec="Sono e repouso" data-title="Verdade ou mito?">
+  <span class="tag">Mitos e factos · toca no cartão</span>
+  <h2>Verdade ou mito?</h2>
+  <div class="grid g2">
+    <button class="flip"><b>«Ao fim de semana recupero o sono da semana.»</b><span class="back">Mito (em parte). Dormir mais ajuda um pouco, mas não compensa uma privação regular e desregula o relógio biológico.</span></button>
+    <button class="flip"><b>«Um copo antes de dormir ajuda.»</b><span class="back">Mito. O álcool pode ajudar a adormecer, mas torna o sono mais leve e interrompido.</span></button>
+    <button class="flip"><b>«Fazer exercício melhora o sono.»</b><span class="back">Verdade. A atividade física regular melhora a qualidade do sono (evitar exercício intenso mesmo antes de deitar).</span></button>
+    <button class="flip"><b>«Os idosos precisam de muito menos sono.»</b><span class="back">Mito. Continuam a precisar de 7–8 horas; o sono é que se torna mais leve e fragmentado.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Prática e fecho" data-title="Separador: pôr em prática">
+  <span class="tag">Parte 3</span>
+  <h1>Um plano para a semana</h1>
+  <p class="lead">Trabalho em grupo, ficha online e síntese.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Trabalho de grupo: instruções">
+  <span class="tag">Trabalho de grupo · 15 minutos</span>
+  <h2>Um plano FITT e um plano de sono</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Grupos 1 e 3 — Sónia, 41 anos</h3><p>Administrativa em Guimarães, 9h–18h ao computador, vai de carro para o trabalho. Dorme cerca de 6 horas: fica no telemóvel até tarde.</p></div>
+    <div class="poster"><h3>Grupos 2 e 4 — Sr. Joaquim, 68 anos</h3><p>Reformado em Amarante, vive com a mulher. Passa muito tempo a ver televisão; teve uma queda no inverno; sesta de 2 horas à tarde e dificuldade em adormecer.</p></div>
+  </div>
+  <ul class="l"><li>Plano de atividade física com o princípio FITT (realista para a pessoa).</li><li>Duas formas de reduzir o tempo sentado.</li><li>Três mudanças de higiene do sono.</li><li>Um sinal de alerta que deve levar a pessoa ao médico.</li></ul>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Exemplo de resolução">
+  <span class="tag">Uma proposta possível (Sónia)</span>
+  <h2>Exemplo de plano</h2>
+  <div class="tw"><table class="t">
+    <tr><th>FITT</th><th>Proposta</th></tr>
+    <tr><td><b>Frequência</b></td><td>5 dias por semana + 2 dias de força</td></tr>
+    <tr><td><b>Intensidade</b></td><td>Moderada (consegue falar, mas não cantar)</td></tr>
+    <tr><td><b>Tempo</b></td><td>30 minutos (ex.: 15 ao almoço + 15 ao fim da tarde)</td></tr>
+    <tr><td><b>Tipo</b></td><td>Caminhada rápida; 2× por semana exercícios com o peso do corpo (agachamentos na cadeira, flexões na parede)</td></tr>
+  </table></div>
+  <p class="ans">Sentar menos: levantar a cada 45 minutos; estacionar a 10 minutos do trabalho. Sono: telemóvel fora do quarto, deitar à mesma hora, luz natural de manhã.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Ficha online">
+  <span class="tag">Avaliação formativa · 20 minutos</span>
+  <h2>Ficha de trabalho online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como funciona</h3><ul class="l"><li>Abre a ligação dada pelo formador</li><li>Responde a todos os grupos de questões</li><li>Não saias da página: as saídas ficam registadas</li><li>No fim, submete</li></ul></div>
+    <div class="poster"><h3>O que sai</h3><p>I. Atividade física e sedentarismo<br>II. Recomendações, intensidade e segurança<br>III. Sono e repouso</p></div>
+  </div>
+  <p class="ans">Ligação da ficha: <a href="https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S03" target="_blank" rel="noopener"><b>abrir a ficha UC6670-S03</b></a><br><span class="small muted" style="word-break:break-all">https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S03</span></p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Síntese final">
+  <span class="tag">Três ideias para levar</span>
+  <h2>O que levamos hoje</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">150</div><h3>minutos por semana</h3><p>de atividade moderada (adultos), mais força 2 dias. E sentar menos.</p></div>
+    <div class="card"><div class="n">7–9</div><h3>horas de sono</h3><p>nos adultos, com horários regulares e boa higiene do sono.</p></div>
+    <div class="card"><div class="n">+1</div><h3>qualquer passo conta</h3><p>Começar devagar e progredir é melhor do que não começar.</p></div>
+  </div>
+  <p class="strip">Próxima sessão: tabaco e álcool.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Tarefa para a sessão 4">
+  <span class="tag">Para a próxima sessão</span>
+  <h2>Tarefa: detetive da publicidade</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Durante a semana</h3><p>Repara em quantas vezes vês bebidas alcoólicas ou tabaco (incluindo cigarros eletrónicos) em anúncios, séries, filmes, redes sociais ou eventos.</p></div>
+    <div class="card"><h3>Anota</h3><ul class="l"><li>Onde apareceu</li><li>Que mensagem passava (diversão, sucesso, relaxe…)</li><li>Se havia algum aviso de saúde</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Sumário">
+  <span class="tag">Sumário · sessão 3</span>
+  <h2>Sumário</h2>
+  <p class="quote">Atividade física, exercício físico e comportamento sedentário. Benefícios da atividade física e riscos do sedentarismo. Recomendações da OMS por idade; intensidade e teste da fala; princípio FITT e segurança. O sono: funções, duração recomendada, privação e higiene do sono; trabalho por turnos e perturbações do sono. Pausas, lazer e gestão do stress. Plano semanal em grupo. Resolução da ficha de trabalho n.º 3.</p>
+  
+</section>
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — tudo assinalado.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

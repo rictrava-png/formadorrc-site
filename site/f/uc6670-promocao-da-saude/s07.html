@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doenças do nosso tempo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:ital,wght@0,400;0,600;0,700;1,400&family=Red+Hat+Mono:wght@500&display=swap">
+<style>
+:root{--paper:#F4F6F8;--card:#FFFFFF;--ink:#14202B;--muted:#55626F;--line:#D8DFE6;--cobalt:#0B4F8A;--sun:#FFC857;--rose:#C1121F;--ok:#2A9D8F;--cobalt-soft:#DDEAF6;--sun-soft:#FFF2D6;--blk:#0B2545;--f-display:"Red Hat Display","Segoe UI",sans-serif;--f-body:"Red Hat Text","Segoe UI",system-ui,sans-serif;--f-mono:"Red Hat Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#0B1118;--card:#131C26;--ink:#E8EEF4;--muted:#9AA8B6;--line:#24313F;--cobalt:#6FB1EE;--sun:#FFD27F;--rose:#FF6B6B;--ok:#5FD3C4;--cobalt-soft:#16304B;--sun-soft:#3B3013;--blk:#081A33;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0B1118;--card:#131C26;--ink:#E8EEF4;--muted:#9AA8B6;--line:#24313F;--cobalt:#6FB1EE;--sun:#FFD27F;--rose:#FF6B6B;--ok:#5FD3C4;--cobalt-soft:#16304B;--sun-soft:#3B3013;--blk:#081A33;color-scheme:dark}
+
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.25vw + .45vh,21px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);font-weight:600}
+h1,h2{font-family:var(--f-display);font-weight:400;line-height:1.02;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7.2vw,6.4rem)}
+h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+h3{font-size:1.08em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.18em;max-width:60ch}
+.muted{color:var(--muted)}
+mark{background:var(--sun);color:#121833;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--cobalt)}
+.small{font-size:.86em}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:1em 1.1em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.2em;line-height:1;color:var(--cobalt)}
+.poster{background:var(--blk);color:#fff;padding:1.1em 1.3em}
+.poster h3,.poster p{color:#fff}
+.quote{border-left:6px solid var(--sun);padding:.4em 0 .4em 1em;font-size:1.15em;max-width:62ch}
+.strip{background:var(--sun);color:#121833;padding:.6em 1em;font-weight:600}
+.strip *{color:#121833}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.6em .8em;vertical-align:top}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-size:clamp(3rem,10vw,9rem);line-height:.92;text-transform:uppercase}
+.cover .big span{color:var(--cobalt)}
+.sep{justify-content:center;background:var(--blk);color:#fff}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#fff}
+.sep p{color:#E4E9FF}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:5px solid var(--sun);padding:.7em 1em}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.45em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 14%,var(--card))}
+.fb{font-weight:600;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--cobalt);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--cobalt);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.6em .8em}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--cobalt)}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl div{padding:.7em .7em 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-11px;left:0;width:14px;height:14px;background:var(--sun);border:3px solid var(--ink)}
+.tl b{font-family:var(--f-display);font-weight:400;font-size:1.6em;display:block;color:var(--cobalt);margin-top:.2em}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);color:var(--cobalt);font-size:1.3em;width:1.3em}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--cobalt);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--cobalt);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+
+/* componentes comuns */
+.card .n,.tl b{font-family:var(--f-display);font-size:1.7em}
+.card{border-radius:16px}
+.quote{font-family:var(--f-display);font-size:1.35em;line-height:1.3}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--card));padding:.7em 1em}
+.tl{row-gap:26px}
+.cont{display:grid;gap:.5em}
+.cont .bar{height:22px;border-radius:11px;background:linear-gradient(90deg,var(--rose),var(--sun),var(--cobalt))}
+.cont .ends{display:flex;justify-content:space-between;gap:1em;font-family:var(--f-mono);font-size:.74em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cam{border:2px solid var(--cobalt);border-radius:18px;padding:.6em .8em .8em;background:color-mix(in srgb,var(--cobalt) var(--m,6%),var(--card));font-size:.95em}
+.cam>b{display:block;margin-bottom:.45em;font-size:.95em}
+.cam.core{background:var(--cobalt);color:#fff;border-color:var(--cobalt);text-align:center;padding:.8em}
+.cam.core b{color:#fff;margin:0}
+.rk{display:grid;gap:.5em}
+.rk div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:.8em;align-items:center}
+.rk i{display:block;height:1.1em;background:var(--rose);border-radius:6px;width:var(--w)}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72em;letter-spacing:.06em;text-transform:uppercase;padding:.15em .6em;border-radius:99px;background:var(--cobalt-soft);color:var(--cobalt);font-weight:600}
+.pill.r{background:color-mix(in srgb,var(--rose) 14%,var(--card));color:var(--rose)}
+
+/* tema desta sessão */
+
+h1,h2{font-family:var(--f-display);font-weight:900;letter-spacing:-.015em;line-height:1.02;text-transform:none}
+h1{font-size:clamp(2.3rem,5.6vw,4.8rem)} h2{font-size:clamp(1.7rem,3.2vw,2.8rem)}
+.cover{background:var(--blk);color:#E8EEF4}
+.cover .tag{color:var(--sun)} .cover .muted{color:#9AA8B6} .cover .lead{color:#DCE5EE}
+.cover .big{font-family:var(--f-display);font-weight:900;font-size:clamp(3rem,9vw,8rem);line-height:.92}
+.cover .big span{color:#FF5A5F}
+.card{border-radius:6px;border:1px solid var(--line);border-top:4px solid var(--cobalt)}
+.card.r{border-top-color:var(--rose)}
+.sep{background:var(--blk)} .sep .tag{color:#FF5A5F}
+.kpi{font-family:var(--f-display);font-weight:900;font-size:clamp(2.4rem,6vw,4.6rem);line-height:1;color:var(--rose)}
+.fff{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.fff div{background:var(--card);border:2px solid var(--rose);border-radius:12px;padding:.9em}
+.fff b{display:block;font-family:var(--f-display);font-weight:900;font-size:2.2em;color:var(--rose);line-height:1}
+
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <span class="tag">UC 6670 · Promoção da saúde · Sessão 7 de 8 · 3h</span>
+  <div class="big">Doenças do <span>nosso tempo</span></div>
+  <p class="lead">Infeções sexualmente transmissíveis, VIH e sida, e as doenças crónicas mais frequentes hoje: causas, sintomas, prevenção, transmissão e tratamento.</p>
+  <p class="muted small">Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 180 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 80 min · Infeções</h3><ul class="l">
+      <li>Revisão e perguntas — 10′</li>
+      <li>Infeções sexualmente transmissíveis — 30′</li>
+      <li>VIH e sida — 40′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 85 min · Doenças crónicas</h3><ul class="l">
+      <li>Doenças crónicas não transmissíveis — 35′</li>
+      <li>Saúde mental — 10′</li>
+      <li>Partilha das pesquisas em grupo — 15′</li>
+      <li>Ficha online — 20′ · Síntese — 5′</li></ul></div>
+  </div>
+  <p class="muted small">Intervalo de 15 minutos entre os blocos (total: 180 minutos).</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Revisão da sessão 6">
+  <span class="tag">Revisão · toca no cartão</span>
+  <h2>Lembras-te da sessão 6?</h2>
+  <div class="grid g3">
+    <button class="flip"><b>Dupla proteção</b><span class="back">Preservativo (contra as IST e a gravidez) + um método muito eficaz contra a gravidez.</span></button>
+    <button class="flip"><b>O único método que protege das IST</b><span class="back">O preservativo, masculino ou feminino.</span></button>
+    <button class="flip"><b>Consulta de planeamento familiar</b><span class="back">No centro de saúde, gratuita e confidencial.</span></button>
+  </div>
+  <p class="strip">Hoje vemos porque é que o preservativo é tão importante — e as doenças que mais afetam a população portuguesa.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="IST" data-title="Separador: IST">
+  <span class="tag">Parte 1</span>
+  <h1>Infeções sexualmente transmissíveis</h1>
+  <p class="lead">Muitas não dão sintomas. Todas se podem prevenir ou tratar.</p>
+  
+</section>
+
+<section class="slide" data-sec="IST" data-title="O que são as IST">
+  <span class="tag">Organização Mundial da Saúde</span>
+  <h2>O que são as IST?</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Definição</h3><p>Infeções causadas por bactérias, vírus ou parasitas, transmitidas sobretudo por contacto sexual (vaginal, anal ou oral). Algumas transmitem-se também pelo sangue e de mãe para filho.</p></div>
+    <div class="card"><div class="kpi">&gt; 1 milhão</div><p>de novas IST curáveis por dia no mundo, a maioria sem sintomas (OMS).</p></div>
+  </div>
+  <div class="alerta"><b>Sem sintomas não quer dizer sem infeção.</b> Por isso os testes são importantes, mesmo quando a pessoa se sente bem.</div>
+  
+</section>
+
+<section class="slide" data-sec="IST" data-title="Principais IST">
+  <span class="tag">Agente, curável ou não</span>
+  <h2>As principais IST</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Infeção</th><th>Agente</th><th>Tratamento</th></tr>
+    <tr><td><b>Clamídia</b></td><td>Bactéria</td><td>Cura-se com antibiótico</td></tr>
+    <tr><td><b>Gonorreia</b></td><td>Bactéria</td><td>Cura-se com antibiótico (resistências crescentes)</td></tr>
+    <tr><td><b>Sífilis</b></td><td>Bactéria</td><td>Cura-se com antibiótico</td></tr>
+    <tr><td><b>Tricomoníase</b></td><td>Parasita</td><td>Cura-se com medicamento</td></tr>
+    <tr><td><b>Herpes genital</b></td><td>Vírus</td><td>Controla-se; não tem cura</td></tr>
+    <tr><td><b>HPV</b> (vírus do papiloma humano)</td><td>Vírus</td><td>Muitas vezes desaparece sozinho; há vacina; pode causar verrugas e cancros</td></tr>
+    <tr><td><b>Hepatite B</b></td><td>Vírus</td><td>Há vacina; a forma crónica controla-se</td></tr>
+    <tr><td><b>VIH</b></td><td>Vírus</td><td>Controla-se com tratamento antirretroviral; não tem cura</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="IST" data-title="Sinais e sintomas">
+  <span class="tag">Quando existem sintomas</span>
+  <h2>Sinais que devem levar a uma consulta</h2>
+  <div class="grid g3">
+    <div class="card r"><h3>Nos genitais</h3><ul class="l"><li>Corrimento anormal</li><li>Feridas, úlceras ou bolhas</li><li>Verrugas</li><li>Comichão, vermelhidão</li></ul></div>
+    <div class="card r"><h3>Ao urinar e nas relações</h3><ul class="l"><li>Ardor ao urinar</li><li>Dor durante as relações sexuais</li><li>Dor na parte baixa do abdómen</li></ul></div>
+    <div class="card r"><h3>Gerais</h3><ul class="l"><li>Febre, gânglios inchados</li><li>Manchas na pele (ex.: sífilis)</li><li>Pele ou olhos amarelados (hepatites)</li></ul></div>
+  </div>
+  <p class="ans">Não fazer automedicação. Ir ao centro de saúde (ou ligar SNS 24) e avisar os parceiros sexuais para também serem testados e tratados.</p>
+  
+</section>
+
+<section class="slide" data-sec="IST" data-title="Prevenir as IST">
+  <span class="tag">Comportamentos que previnem as IST</span>
+  <h2>Como prevenir as IST</h2>
+  <div class="grid g3">
+    <div class="card"><div class="kpi" style="color:var(--cobalt)">1</div><h3>Preservativo</h3><p>Em todas as relações (vaginais, anais e orais), do início ao fim.</p></div>
+    <div class="card"><div class="kpi" style="color:var(--cobalt)">2</div><h3>Vacinas</h3><p>HPV e hepatite B fazem parte do Programa Nacional de Vacinação.</p></div>
+    <div class="card"><div class="kpi" style="color:var(--cobalt)">3</div><h3>Testes</h3><p>Fazer testes regularmente e antes de deixar o preservativo numa relação nova.</p></div>
+    <div class="card"><div class="kpi" style="color:var(--cobalt)">4</div><h3>Comunicação</h3><p>Falar com o parceiro sobre testes e prevenção.</p></div>
+    <div class="card"><div class="kpi" style="color:var(--cobalt)">5</div><h3>Não partilhar</h3><p>Seringas, agulhas, lâminas, escovas de dentes; tatuagens e piercings só em locais licenciados.</p></div>
+    <div class="card"><div class="kpi" style="color:var(--cobalt)">6</div><h3>PrEP e PEP</h3><p>Medicação preventiva contra o VIH (ver parte 2).</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="IST" data-title="Falar com o parceiro">
+  <span class="tag">Comunicação · prevenção</span>
+  <h2>Como falar de testes e de proteção</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Frases que ajudam</h3><ul class="l"><li>«Antes de deixarmos o preservativo, fazemos os dois o teste?»</li><li>«Eu fiz o teste há pouco; e tu?»</li><li>«Para mim, usar preservativo é cuidar de nós os dois.»</li></ul></div>
+    <div class="card"><h3>Se tiver uma IST</h3><ul class="l"><li>Avisar os parceiros recentes, para serem testados e tratados</li><li>Não ter relações até o tratamento terminar (ou com preservativo, conforme indicação)</li><li>O centro de saúde pode ajudar a avisar de forma confidencial</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="IST" data-title="Risco ou sem risco">
+  <span class="tag">Mini-quiz · há risco de IST?</span>
+  <h2>Há risco de transmissão?</h2>
+  <div class="grid g2">
+    <div class="quiz" data-ok="Certo: o sexo oral sem preservativo pode transmitir IST." data-ko="Várias IST (gonorreia, sífilis, herpes) transmitem-se por sexo oral."><p><b>1.</b> Sexo oral sem preservativo</p><div class="opts"><button class="opt" data-ok>Há risco</button><button class="opt">Sem risco</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: partilhar loiça não transmite IST." data-ko="As IST não se transmitem por loiça ou talheres."><p><b>2.</b> Partilhar copos e talheres</p><div class="opts"><button class="opt">Há risco</button><button class="opt" data-ok>Sem risco</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: a pílula não protege das IST." data-ko="A pílula só previne a gravidez."><p><b>3.</b> Relação com pílula, sem preservativo</p><div class="opts"><button class="opt" data-ok>Há risco</button><button class="opt">Sem risco</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: partilhar seringas transmite VIH e hepatites." data-ko="O sangue transmite VIH e hepatites B e C."><p><b>4.</b> Partilhar seringas</p><div class="opts"><button class="opt" data-ok>Há risco</button><button class="opt">Sem risco</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="VIH e sida" data-title="Separador: VIH e sida">
+  <span class="tag">Parte 2</span>
+  <h1>VIH e sida</h1>
+  <p class="lead">Da sentença à doença crónica controlável.</p>
+  
+</section>
+
+<section class="slide" data-sec="VIH e sida" data-title="VIH não é sida">
+  <span class="tag">Dois conceitos diferentes</span>
+  <h2>VIH não é o mesmo que sida</h2>
+  <div class="grid g2">
+    <div class="card"><h3>VIH</h3><p><b>Vírus da Imunodeficiência Humana.</b> Ataca as células de defesa do organismo (linfócitos CD4). Uma pessoa pode viver anos com VIH sem sintomas.</p></div>
+    <div class="card r"><h3>Sida</h3><p><b>Síndrome da Imunodeficiência Adquirida.</b> Fase avançada da infeção por VIH não tratada: as defesas estão tão fracas que surgem infeções e cancros graves («doenças oportunistas»).</p></div>
+  </div>
+  <p class="ans">Com diagnóstico precoce e tratamento, a infeção por VIH não evolui para sida.</p>
+  
+</section>
+
+<section class="slide" data-sec="VIH e sida" data-title="Como se transmite o VIH">
+  <span class="tag">Três vias de transmissão</span>
+  <h2>Como se transmite (e como não se transmite)</h2>
+  <div class="grid g2">
+    <div class="card r"><h3>Transmite-se por</h3><ul class="l"><li><b>Relações sexuais</b> sem preservativo (vaginais, anais e, com menor risco, orais)</li><li><b>Sangue</b>: partilha de seringas e outro material</li><li><b>Mãe para filho</b>: gravidez, parto ou amamentação (evitável com tratamento)</li></ul></div>
+    <div class="card"><h3>Não se transmite por</h3><ul class="l"><li>Beijos, abraços, apertos de mão</li><li>Partilha de loiça, casas de banho, piscinas</li><li>Tosse, espirros, suor, lágrimas</li><li>Picadas de mosquito</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="VIH e sida" data-title="VIH em Portugal">
+  <span class="tag">Relatório DGS/INSA · dados de 2024 (publicados em 2025)</span>
+  <h2>O VIH em Portugal hoje</h2>
+  <div class="grid g3">
+    <div class="card"><div class="kpi">997</div><p>novos diagnósticos de infeção por VIH notificados em 2024.</p></div>
+    <div class="card"><div class="kpi">≈ 54%</div><p>dos novos diagnósticos foram <b>tardios</b> (a pessoa já vivia com o vírus há muito tempo).</p></div>
+    <div class="card"><div class="kpi">97%</div><p>dos casos por transmissão sexual (a maioria heterossexual).</p></div>
+  </div>
+  <p class="strip">Diagnóstico tardio = mais doença e mais transmissão sem saber. Daí a importância do teste.</p>
+  
+</section>
+
+<section class="slide" data-sec="VIH e sida" data-title="Tratamento e I=I">
+  <span class="tag">Tratamento antirretroviral</span>
+  <h2>Indetetável = Intransmissível</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Tratamento antirretroviral</h3><p>Medicamentos tomados diariamente que impedem o vírus de se multiplicar. Não curam, mas permitem uma vida longa e saudável. Gratuitos no SNS.</p></div>
+    <div class="poster"><h3>I = I</h3><p>Uma pessoa com VIH em tratamento eficaz, com <b>carga viral indetetável</b> de forma sustentada, <b>não transmite</b> o VIH por via sexual.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="VIH e sida" data-title="PrEP e PEP">
+  <span class="tag">Prevenção com medicamentos</span>
+  <h2>PrEP e PEP</h2>
+  <div class="grid g2">
+    <div class="card"><h3>PrEP — profilaxia pré-exposição</h3><p>Medicamento tomado <b>antes</b> de possíveis exposições, por pessoas com risco acrescido de VIH. Disponível gratuitamente no SNS (consulta hospitalar), com acompanhamento.</p></div>
+    <div class="card r"><h3>PEP — profilaxia pós-exposição</h3><p>Tratamento de <b>urgência</b> depois de uma exposição de risco (ex.: rutura do preservativo, violência sexual). Deve começar o mais cedo possível, <b>até 72 horas</b>. Ir à urgência hospitalar.</p></div>
+  </div>
+  <p class="ans">A PrEP e a PEP protegem do VIH, mas não das outras IST nem da gravidez: o preservativo continua essencial.</p>
+  
+</section>
+
+<section class="slide" data-sec="VIH e sida" data-title="Fazer o teste">
+  <span class="tag">Gratuito e confidencial</span>
+  <h2>Fazer o teste: onde e porquê</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Porquê</h3><p>Saber cedo permite tratar, viver bem e não transmitir. Muitas pessoas não sabem que estão infetadas.</p></div>
+    <div class="card"><h3>Onde</h3><ul class="l"><li>Centro de saúde (pedir ao médico de família)</li><li>Centros de aconselhamento e deteção</li><li>Organizações comunitárias e algumas farmácias (testes rápidos)</li></ul></div>
+    <div class="card"><h3>Quando</h3><ul class="l"><li>Pelo menos uma vez na vida</li><li>Depois de uma situação de risco</li><li>Antes de deixar o preservativo numa relação</li><li>Na gravidez (faz parte da vigilância)</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="VIH e sida" data-title="Viver com VIH">
+  <span class="tag">Direitos e qualidade de vida</span>
+  <h2>Viver com VIH hoje</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Saúde</h3><p>Com tratamento diário e consultas regulares, a esperança de vida aproxima-se da da população geral.</p></div>
+    <div class="card"><h3>Trabalho</h3><p>Ninguém é obrigado a revelar o seu estado serológico ao empregador; a discriminação é proibida.</p></div>
+    <div class="card"><h3>Vida pessoal</h3><p>Relações, família e filhos são possíveis, sem transmissão (I=I e tratamento na gravidez).</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="VIH e sida" data-title="Hepatites virais">
+  <span class="tag">Hepatites B e C</span>
+  <h2>Hepatites virais: silenciosas</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Hepatite B</h3><p>Transmite-se por sangue, relações sexuais e de mãe para filho. Pode tornar-se crónica. <b>Há vacina</b> (Programa Nacional de Vacinação).</p></div>
+    <div class="card"><h3>Hepatite C</h3><p>Transmite-se sobretudo pelo sangue (seringas, material de tatuagem não esterilizado). Não há vacina, mas <b>cura-se</b> com antivirais na grande maioria dos casos.</p></div>
+  </div>
+  <p class="ans">Sem diagnóstico, podem evoluir em silêncio durante anos para cirrose e cancro do fígado.</p>
+  
+</section>
+
+<section class="slide" data-sec="VIH e sida" data-title="Mitos e estigma">
+  <span class="tag">Mitos e factos · toca no cartão</span>
+  <h2>Mitos que alimentam o estigma</h2>
+  <div class="grid g2">
+    <button class="flip"><b>«O VIH só afeta alguns grupos.»</b><span class="back">Mito. Qualquer pessoa pode ser infetada; em Portugal a maioria dos novos casos é por transmissão heterossexual.</span></button>
+    <button class="flip"><b>«Percebe-se pela cara se alguém tem uma IST.»</b><span class="back">Mito. A maioria das IST não dá sinais visíveis. Só o teste diz.</span></button>
+    <button class="flip"><b>«Uma pessoa com VIH não pode ter filhos.»</b><span class="back">Mito. Com tratamento, pode ter filhos sem os infetar.</span></button>
+    <button class="flip"><b>«Se tive uma IST e curei, fico imune.»</b><span class="back">Mito. É possível voltar a ser infetado.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Intervalo" data-title="Intervalo">
+  <span class="tag">Pausa · 15 minutos</span>
+  <h1>Intervalo</h1>
+  <p class="lead">No regresso: as doenças que mais matam em Portugal.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Doenças crónicas" data-title="Separador: doenças crónicas">
+  <span class="tag">Parte 3</span>
+  <h1>As outras doenças do nosso tempo</h1>
+  <p class="lead">Doenças crónicas não transmissíveis: as que mais matam e incapacitam.</p>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="Doenças crónicas não transmissíveis">
+  <span class="tag">Organização Mundial da Saúde</span>
+  <h2>Doenças crónicas não transmissíveis</h2>
+  <div class="grid g2">
+    <div class="card"><div class="kpi">≈ 74%</div><p>das mortes no mundo devem-se a doenças crónicas não transmissíveis (OMS).</p></div>
+    <div class="card"><h3>As quatro principais</h3><ul class="l"><li>Doenças cardiovasculares (enfarte, AVC)</li><li>Cancro</li><li>Doenças respiratórias crónicas (DPOC, asma)</li><li>Diabetes</li></ul></div>
+  </div>
+  <p class="strip">Fatores de risco comuns: tabaco, álcool, alimentação inadequada e inatividade física — as sessões 2 a 5.</p>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="Doenças cardiovasculares">
+  <span class="tag">Principal causa de morte em Portugal</span>
+  <h2>Doenças cardiovasculares</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Causas e fatores de risco</h3><ul class="l"><li>Hipertensão arterial, colesterol elevado, diabetes</li><li>Tabaco, sedentarismo, excesso de sal, obesidade</li><li>Idade e história familiar</li></ul></div>
+    <div class="card"><h3>Prevenção</h3><ul class="l"><li>Medir a tensão arterial regularmente</li><li>Menos sal; mais atividade física; não fumar</li><li>Cumprir a medicação prescrita</li></ul></div>
+  </div>
+  <p class="ans">A hipertensão é um «assassino silencioso»: muitas vezes não dá sintomas. Em adultos, valores iguais ou superiores a 140/90 mmHg, confirmados, indicam hipertensão.</p>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="Medir a tensão arterial">
+  <span class="tag">Valores de tensão arterial em adultos (mmHg)</span>
+  <h2>Conhecer os meus números</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Categoria</th><th>Sistólica (máxima)</th><th></th><th>Diastólica (mínima)</th></tr>
+    <tr><td>Ótima</td><td>&lt; 120</td><td>e</td><td>&lt; 80</td></tr>
+    <tr><td>Normal</td><td>120–129</td><td>e/ou</td><td>80–84</td></tr>
+    <tr><td>Normal alta</td><td>130–139</td><td>e/ou</td><td>85–89</td></tr>
+    <tr><td><b>Hipertensão</b></td><td><b>≥ 140</b></td><td>e/ou</td><td><b>≥ 90</b></td></tr>
+  </table></div>
+  <p class="ans">Medir sentado, em repouso, sem ter fumado ou tomado café antes. Um valor isolado não chega para o diagnóstico: é o médico que confirma.</p>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="AVC: os 3 F">
+  <span class="tag">Reconhecer um AVC · cada minuto conta</span>
+  <h2>AVC: lembra-te dos 3 F</h2>
+  <div class="fff">
+    <div><b>F</b>Face<br><span class="small">boca ao lado, um lado da cara descaído</span></div>
+    <div><b>F</b>Força<br><span class="small">falta de força num braço ou numa perna</span></div>
+    <div><b>F</b>Fala<br><span class="small">dificuldade em falar ou em perceber</span></div>
+    <div style="border-color:var(--cobalt)"><b style="color:var(--cobalt)">112</b>Ligar imediatamente<br><span class="small">e anotar a hora em que começou</span></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="Enfarte: sinais">
+  <span class="tag">Via Verde Coronária</span>
+  <h2>Reconhecer um enfarte</h2>
+  <div class="grid g2">
+    <div class="card r"><h3>Sinais</h3><ul class="l"><li>Dor, aperto ou peso no peito, que dura mais de alguns minutos</li><li>A dor pode ir para o braço, o pescoço, a mandíbula ou as costas</li><li>Suores frios, falta de ar, náuseas, tonturas</li><li>Nas mulheres e nos diabéticos os sinais podem ser menos típicos</li></ul></div>
+    <div class="card"><h3>O que fazer</h3><ul class="l"><li><b>Ligar 112</b> — não ir de carro próprio</li><li>Sentar a pessoa e mantê-la calma</li><li>Seguir as instruções do 112</li><li>Se perder a consciência e não respirar: suporte básico de vida</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="Diabetes">
+  <span class="tag">Mais de 1 em cada 10 adultos em Portugal</span>
+  <h2>Diabetes</h2>
+  <div class="grid g3">
+    <div class="card"><h3>O que é</h3><p>Açúcar (glicose) elevado no sangue. <b>Tipo 1</b>: o pâncreas não produz insulina. <b>Tipo 2</b> (a mais comum): a insulina não atua bem; muito ligada ao estilo de vida.</p></div>
+    <div class="card r"><h3>Sinais</h3><ul class="l"><li>Muita sede e urinar muitas vezes</li><li>Cansaço, perda de peso sem razão</li><li>Visão turva; feridas que demoram a sarar</li></ul></div>
+    <div class="card"><h3>Prevenção e tratamento</h3><p>Alimentação equilibrada, atividade física, peso saudável; medicação e vigilância (olhos, rins, pés).</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="Cancro">
+  <span class="tag">Segunda causa de morte em Portugal</span>
+  <h2>Cancro: prevenir e detetar cedo</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Prevenção</h3><ul class="l"><li>Não fumar; evitar o álcool</li><li>Alimentação rica em hortícolas e fruta; atividade física</li><li>Proteção solar</li><li>Vacinas (HPV e hepatite B)</li></ul></div>
+    <div class="card"><h3>Deteção precoce</h3><ul class="l"><li>Rastreios organizados do SNS: mama, colo do útero, cólon e reto</li><li>Atenção a sinais persistentes: nódulos, sinais na pele que mudam, sangue nas fezes ou na urina, tosse prolongada, perda de peso sem razão</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="Doenças respiratórias e outras">
+  <span class="tag">Outras patologias contemporâneas</span>
+  <h2>Outras doenças do nosso tempo</h2>
+  <div class="grid g3">
+    <button class="flip"><b>DPOC e asma</b><span class="back">Doenças respiratórias crónicas. DPOC: sobretudo pelo tabaco. Asma: controla-se com medicação e evitando desencadeantes.</span></button>
+    <button class="flip"><b>Obesidade</b><span class="back">Doença crónica e fator de risco para diabetes, doenças cardiovasculares e cancro (sessão 2).</span></button>
+    <button class="flip"><b>Demências</b><span class="back">Ex.: doença de Alzheimer. Mais frequentes com o envelhecimento; atividade física, mental e social e o controlo da tensão ajudam a reduzir o risco.</span></button>
+    <button class="flip"><b>Resistência aos antibióticos</b><span class="back">Bactérias que deixam de responder aos antibióticos. Usar antibióticos só com receita e cumprir o tratamento.</span></button>
+    <button class="flip"><b>Novas epidemias</b><span class="back">Ex.: COVID-19. Vacinação, higiene das mãos e etiqueta respiratória protegem.</span></button>
+    <button class="flip"><b>Doenças ligadas ao calor</b><span class="back">As ondas de calor mais frequentes aumentam o risco para idosos e doentes crónicos: hidratação e ambientes frescos.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="Saúde mental">
+  <span class="tag">Não há saúde sem saúde mental</span>
+  <h2>Depressão e ansiedade</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Sinais que duram semanas</h3><ul class="l"><li>Tristeza ou vazio quase todos os dias</li><li>Perda de interesse e de prazer</li><li>Alterações do sono e do apetite</li><li>Preocupação excessiva, tensão, ataques de pânico</li></ul></div>
+    <div class="card"><h3>O que ajuda</h3><ul class="l"><li>Falar com alguém de confiança</li><li>Médico de família; psicólogo</li><li>Linha SNS 24 — 808 24 24 24 (inclui aconselhamento psicológico)</li><li>Em perigo imediato: 112</li></ul></div>
+  </div>
+  <p class="ans">As perturbações mentais são doenças comuns e tratáveis. Sono, atividade física e convívio protegem (sessão 3).</p>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="Viver com uma doença crónica">
+  <span class="tag">Prevenção terciária</span>
+  <h2>Viver bem com uma doença crónica</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Conhecer a doença</h3><p>Saber o que é, que sinais vigiar e quando procurar ajuda.</p></div>
+    <div class="card"><h3>Cumprir o tratamento</h3><p>Medicação, consultas e análises, mesmo sem sintomas.</p></div>
+    <div class="card"><h3>Hábitos e apoio</h3><p>Alimentação, movimento, sono; associações de doentes; apoio da família.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="Ligar as sessões">
+  <span class="tag">Síntese da UC até aqui</span>
+  <h2>Os hábitos que previnem estas doenças</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Comportamento</th><th>Sessão</th><th>Doenças que ajuda a prevenir</th></tr>
+    <tr><td>Alimentação equilibrada, pouco sal e açúcar</td><td>2</td><td>Hipertensão, diabetes, obesidade, alguns cancros</td></tr>
+    <tr><td>Atividade física e sono</td><td>3</td><td>Cardiovasculares, diabetes, depressão, quedas</td></tr>
+    <tr><td>Não fumar e evitar o álcool</td><td>4</td><td>Cancro, DPOC, enfarte, AVC, cirrose</td></tr>
+    <tr><td>Não consumir drogas; não partilhar material</td><td>5</td><td>VIH, hepatites, overdose</td></tr>
+    <tr><td>Preservativo, vacinas e testes</td><td>6 e 7</td><td>IST, VIH, cancro do colo do útero</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="Doenças crónicas" data-title="Verdade ou mito?">
+  <span class="tag">Mitos e factos · toca no cartão</span>
+  <h2>Doenças crónicas: verdade ou mito?</h2>
+  <div class="grid g2">
+    <button class="flip"><b>«Se me sinto bem, a minha tensão está boa.»</b><span class="back">Mito. A hipertensão raramente dá sintomas. Só medindo se sabe.</span></button>
+    <button class="flip"><b>«A diabetes é de quem come muitos doces.»</b><span class="back">Mito (simplificado). Resulta de vários fatores: genética, peso, sedentarismo, alimentação em geral.</span></button>
+    <button class="flip"><b>«O AVC só acontece a idosos.»</b><span class="back">Mito. É mais frequente com a idade, mas pode acontecer a adultos jovens.</span></button>
+    <button class="flip"><b>«Antibiótico cura a gripe.»</b><span class="back">Mito. A gripe é causada por um vírus; os antibióticos só atuam sobre bactérias.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Partilha das pesquisas">
+  <span class="tag">Trabalho de grupo · 15 minutos</span>
+  <h2>Ficha-resumo de uma doença</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Em grupos de 3 a 4</h3><p>Escolham uma doença (das vossas pesquisas ou desta sessão) e preencham a ficha-resumo do referencial.</p></div>
+    <div class="card"><h3>A ficha-resumo</h3><ol class="order done"><li><span>Causas e fatores de risco</span></li><li><span>Sintomas</span></li><li><span>Formas de transmissão (se houver)</span></li><li><span>Formas de prevenção</span></li><li><span>Tratamento</span></li><li><span>Fonte fiável consultada</span></li></ol></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Ficha online">
+  <span class="tag">Avaliação formativa · 20 minutos</span>
+  <h2>Ficha de trabalho online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como funciona</h3><ul class="l"><li>Abre a ligação dada pelo formador</li><li>Responde a todos os grupos de questões</li><li>Não saias da página: as saídas ficam registadas</li><li>No fim, submete</li></ul></div>
+    <div class="poster"><h3>O que sai</h3><p>I. Infeções sexualmente transmissíveis<br>II. VIH e sida<br>III. Doenças crónicas e saúde mental</p></div>
+  </div>
+  <p class="ans">Ligação da ficha: <a href="https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S07" target="_blank" rel="noopener"><b>abrir a ficha UC6670-S07</b></a><br><span class="small muted" style="word-break:break-all">https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S07</span></p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Síntese final">
+  <span class="tag">Três ideias para levar</span>
+  <h2>O que levamos hoje</h2>
+  <div class="grid g3">
+    <div class="card"><div class="kpi">IST</div><h3>muitas sem sintomas</h3><p>Preservativo, vacinas e testes. Todas se previnem; muitas curam-se.</p></div>
+    <div class="card"><div class="kpi">I=I</div><h3>VIH controla-se</h3><p>Diagnóstico precoce, tratamento, PrEP e PEP. Sem estigma.</p></div>
+    <div class="card"><div class="kpi">3 F</div><h3>doenças crónicas</h3><p>Prevenir com hábitos; reconhecer o AVC e ligar 112.</p></div>
+  </div>
+  <p class="strip">Próxima sessão (4h): organizações da sociedade civil e síntese final da UC.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Tarefa para a sessão 8">
+  <span class="tag">Para a próxima sessão</span>
+  <h2>Tarefa: uma organização que ajuda</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Pesquisa</h3><p>Escolhe uma organização da sociedade civil que apoie pessoas com uma doença ou dependência (nacional ou do teu concelho). Descobre: o que faz, a quem se dirige, como se contacta.</p></div>
+    <div class="card"><h3>Exemplos</h3><p class="muted">Liga Portuguesa Contra o Cancro, Abraço, GAT, APDP, Fundação Portuguesa de Cardiologia, Cruz Vermelha Portuguesa, Alcoólicos Anónimos, APF, associações locais…</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Sumário">
+  <span class="tag">Sumário · sessão 7</span>
+  <h2>Sumário</h2>
+  <p class="quote">Infeções sexualmente transmissíveis: agentes, sinais e sintomas, transmissão, prevenção e tratamento. VIH e sida: diferença, transmissão, situação em Portugal, tratamento antirretroviral e I=I, PrEP e PEP, testes; hepatites virais; estigma. Doenças crónicas não transmissíveis: doenças cardiovasculares e AVC (3 F), diabetes, cancro, doenças respiratórias e outras patologias contemporâneas; saúde mental. Ficha-resumo de uma doença em grupo. Resolução da ficha de trabalho n.º 7.</p>
+  
+</section>
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — tudo assinalado.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

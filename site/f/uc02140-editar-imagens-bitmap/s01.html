@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Do Pixel ao Documento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Conceito: mesa de edição — tintas CMYK (magenta, ciano, amarelo) sobre cinzento-fotografia; títulos em grotesca larga (Bricolage), código e valores em mono */
+:root{
+  --paper:#EEF0F4; --card:#FFFFFF; --ink:#12141C; --muted:#545A6B; --line:#CDD2DE;
+  --cobalt:#C8206A; --cy:#0B8FA6; --sun:#F6C400; --rose:#C0392B; --ok:#1E8E5A; --cobalt-soft:#FBE3EE; --sun-soft:#FFF4C7; --blk:#1A1C29;
+  --f-display:"Bricolage Grotesque","Arial Black",system-ui,sans-serif;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0F1118; --card:#181B26; --ink:#ECEEF5; --muted:#A0A7BA; --line:#2B3042;
+  --cobalt:#FF5C9E; --cy:#4FD0E6; --sun:#FFD43B; --rose:#FF8A7A; --ok:#59D89A; --cobalt-soft:#341626; --sun-soft:#3A3210; --blk:#0A0B10; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0F1118; --card:#181B26; --ink:#ECEEF5; --muted:#A0A7BA; --line:#2B3042;
+  --cobalt:#FF5C9E; --cy:#4FD0E6; --sun:#FFD43B; --rose:#FF8A7A; --ok:#59D89A; --cobalt-soft:#341626; --sun-soft:#3A3210; --blk:#0A0B10; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.25vw + .45vh,21px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);font-weight:600}
+h1,h2{font-family:var(--f-display);font-weight:400;line-height:1.02;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7.2vw,6.4rem)}
+h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+h3{font-size:1.08em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.18em;max-width:60ch}
+.muted{color:var(--muted)}
+mark{background:var(--sun);color:#121833;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--cobalt)}
+.small{font-size:.86em}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:1em 1.1em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.2em;line-height:1;color:var(--cobalt)}
+.poster{background:var(--blk);color:#fff;padding:1.1em 1.3em}
+.poster h3,.poster p{color:#fff}
+.quote{border-left:6px solid var(--sun);padding:.4em 0 .4em 1em;font-size:1.15em;max-width:62ch}
+.strip{background:var(--sun);color:#121833;padding:.6em 1em;font-weight:600}
+.strip *{color:#121833}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.6em .8em;vertical-align:top}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-size:clamp(3rem,10vw,9rem);line-height:.92;text-transform:uppercase}
+.cover .big span{color:var(--cobalt)}
+.sep{justify-content:center;background:var(--blk);color:#fff}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#fff}
+.sep p{color:#E4E9FF}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:5px solid var(--sun);padding:.7em 1em}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.45em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 14%,var(--card))}
+.fb{font-weight:600;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--cobalt);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--cobalt);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.6em .8em}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--cobalt)}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl div{padding:.7em .7em 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-11px;left:0;width:14px;height:14px;background:var(--sun);border:3px solid var(--ink)}
+.tl b{font-family:var(--f-display);font-weight:400;font-size:1.6em;display:block;color:var(--cobalt);margin-top:.2em}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);color:var(--cobalt);font-size:1.3em;width:1.3em}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--cobalt);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--cobalt);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+/* ajustes desta sessão */
+h1,h2{text-transform:none;font-weight:800;letter-spacing:-.01em;line-height:1.05}
+h1{font-size:clamp(2.3rem,5.6vw,4.8rem)}
+h2{font-size:clamp(1.6rem,3vw,2.7rem)}
+.cover .big{font-family:var(--f-display);font-weight:800;text-transform:none;font-size:clamp(2.8rem,8vw,7rem);line-height:.98;letter-spacing:-.02em}
+.cover .big span{color:var(--cobalt)}
+.card .n,.tl b{font-family:var(--f-display);font-size:1.7em;font-weight:800}
+.card{border-radius:10px}
+.quote{font-family:var(--f-display);font-weight:600;font-size:1.3em;line-height:1.3}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--card));padding:.7em 1em}
+.tl{row-gap:26px}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.cmyk{display:flex;height:8px;gap:0;flex:none}
+.cmyk i{flex:1;display:block}
+.cmyk i:nth-child(1){background:#00AEEF}.cmyk i:nth-child(2){background:#EC008C}.cmyk i:nth-child(3){background:#FFD800}.cmyk i:nth-child(4){background:#231F20}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72em;letter-spacing:.06em;text-transform:uppercase;padding:.15em .6em;border-radius:99px;background:var(--cobalt-soft);color:var(--cobalt);font-weight:600}
+.pill.cy{background:color-mix(in srgb,var(--cy) 16%,var(--card));color:var(--cy)}
+.mono{font-family:var(--f-mono)}
+canvas.px{display:block;width:100%;max-width:240px;aspect-ratio:1;background:#fff;border:2px solid var(--ink)}
+canvas.px.nearest{image-rendering:pixelated}
+svg.vec{display:block;width:100%;max-width:240px;aspect-ratio:1;background:#fff;border:2px solid var(--ink)}
+.demo{display:grid;gap:.5em;justify-items:start}
+.demo figcaption{font-size:.85em;color:var(--muted)}
+.calc{display:grid;gap:.6em;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.calc label{display:grid;gap:.2em;font-size:.85em;color:var(--muted)}
+.calc input{font:inherit;font-family:var(--f-mono);font-size:1.1em;padding:.4em .5em;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;width:100%;min-width:0}
+.calc input:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
+.out{background:var(--sun-soft);border-left:6px solid var(--sun);padding:.7em 1em;font-family:var(--f-mono);font-size:1.05em}
+.swatch{display:flex;gap:6px;flex-wrap:wrap}
+.swatch i{display:block;width:3.2em;height:2.2em;border:1px solid var(--line);border-radius:4px}
+.ui{display:grid;grid-template-columns:3.2em minmax(0,1fr) 9em;grid-template-rows:auto auto minmax(8em,1fr);gap:6px;background:var(--ink);padding:6px;border-radius:10px;font-family:var(--f-mono);font-size:.74em;color:var(--paper)}
+.ui>div{background:color-mix(in srgb,var(--ink) 72%,#fff);padding:.5em .6em;border-radius:4px;display:flex;align-items:center;justify-content:center;text-align:center}
+.ui .menu{grid-column:1/4;background:#3a3f55}
+.ui .opt{grid-column:1/4;background:#4a3050}
+.ui .tools{grid-row:3;background:#2d4a52}
+.ui .doc{grid-row:3;background:#fff;color:var(--ink);border:2px dashed var(--cobalt)}
+.ui .pan{grid-row:3;background:#4d4320;flex-direction:column;gap:.4em}
+</style>
+
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<script>
+// Imagem de demonstração 16x16 (gerada por código, sem ficheiros externos)
+const ART=(()=>{const c=document.createElement('canvas');c.width=c.height=16;const x=c.getContext('2d');
+ for(let j=0;j<16;j++)for(let i=0;i<16;i++){
+  let r=90+j*7,g=170+j*4,b=238-j*2;                              // céu
+  const ds=Math.hypot(i-11.5,j-3.5); if(ds<2.7){r=255;g=214-ds*10|0;b=0}   // sol
+  const m=j>=6&&Math.abs(i-5)<=(j-6)+1&&j<13; if(m){const t=(i<5)?1:0;r=t?70:40;g=t?150:112;b=t?95:70}   // montanha
+  if(j>=13){r=60+(i%3)*6;g=150-j*2;b=70}                          // terreno
+  x.fillStyle='rgb('+r+','+g+','+b+')';x.fillRect(i,j,1,1)}
+ return c})();
+function showArt(id,mode){const cv=document.getElementById(id);if(!cv)return;const x=cv.getContext('2d');
+ x.imageSmoothingEnabled=(mode==='smooth');x.drawImage(ART,0,0,cv.width,cv.height);
+ if(mode==='grid'){x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=1;const s=cv.width/16;for(let k=1;k<16;k++){x.beginPath();x.moveTo(k*s,0);x.lineTo(k*s,cv.height);x.stroke();x.beginPath();x.moveTo(0,k*s);x.lineTo(cv.width,k*s);x.stroke()}}}
+addEventListener('DOMContentLoaded',()=>{
+ showArt('cvOrig','nearest');showArt('cvGrid','grid');showArt('cvNear','nearest');showArt('cvSmooth','smooth');showArt('cvNear2','nearest');
+ const g=document.getElementById('cvGrid'),o=document.getElementById('pxOut');
+ if(g&&o){const rd=(i,j)=>{const d=ART.getContext('2d').getImageData(i,j,1,1).data;const h='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('').toUpperCase();o.textContent='Píxel ('+(i+1)+', '+(j+1)+')  ·  R '+d[0]+'  G '+d[1]+'  B '+d[2]+'  ·  '+h};
+  g.addEventListener('click',e=>{const r=g.getBoundingClientRect();rd(Math.min(15,Math.max(0,Math.floor((e.clientX-r.left)/r.width*16))),Math.min(15,Math.max(0,Math.floor((e.clientY-r.top)/r.height*16))))});rd(11,3)}
+ // calculadora de resolução
+ const W=document.getElementById('cW'),H=document.getElementById('cH'),P=document.getElementById('cP'),R=document.getElementById('cOut');
+ if(W&&H&&P&&R){const f=n=>n.toLocaleString('pt-PT',{maximumFractionDigits:1});const calc=()=>{const w=+W.value,h=+H.value,p=+P.value;if(!(w>0&&h>0&&p>0)){R.textContent='Preenche os três valores.';return}
+   const cw=w/p*2.54,ch=h/p*2.54,by=w*h*3;R.innerHTML='Tamanho impresso: <b>'+f(cw)+' × '+f(ch)+' cm</b><br>Sem compressão (RGB, 8 bits): <b>'+f(by/1048576)+' MB</b> ('+by.toLocaleString('pt-PT')+' bytes)'};
+  [W,H,P].forEach(e=>e.addEventListener('input',calc));calc()}
+});
+</script>
+
+<!-- 1 -->
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <div class="cmyk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <span class="tag">UC02140 · Editar imagens bitmap · Sessão 1 de 7 · 4h</span>
+  <div class="big">Do pixel <span>ao documento</span></div>
+  <p class="lead">Imagem digital, formatos de ficheiro e área de trabalho do editor de imagem.</p>
+  <p class="muted small">Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 240 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 120 min</h3><ul class="l">
+      <li>Abertura e diagnóstico — 15′</li>
+      <li>Imagem digital: pixel, resolução, bitmap e vetor — 50′</li>
+      <li>Formatos de ficheiro — 35′</li>
+      <li>Prática 1: ler propriedades de imagens — 20′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 105 min</h3><ul class="l">
+      <li>Área de trabalho do editor — 25′</li>
+      <li>Criar e preparar documentos (prática 2) — 30′</li>
+      <li>Ficheiros, direitos de autor e SST — 25′</li>
+      <li>Ficha online — 15′ · Síntese e sumário — 10′</li></ul></div>
+  </div>
+  <p class="muted small">Entre os dois blocos há um intervalo de 15 minutos, incluído nas 4 horas.</p>
+  
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="Abertura" data-title="Mapa da UC">
+  <span class="tag">UC02140 · 25 horas · 7 sessões</span>
+  <h2>O percurso da UC</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Sessão</th><th>Duração</th><th>Tema</th></tr>
+    <tr><td><b>1 · hoje</b></td><td><b>4h</b></td><td><b>Imagem digital, formatos e área de trabalho</b></td></tr>
+    <tr><td>2</td><td>4h</td><td class="muted">Seleções e manipulação da imagem</td></tr>
+    <tr><td>3</td><td>4h</td><td class="muted">Camadas (layers)</td></tr>
+    <tr><td>4</td><td>4h</td><td class="muted">Cor: sistemas, ajustes e canais de difusão</td></tr>
+    <tr><td>5</td><td>3h</td><td class="muted">Retoque, pintura e filtros</td></tr>
+    <tr><td>6</td><td>3h</td><td class="muted">Composição de imagens e texto</td></tr>
+    <tr><td>7</td><td>3h</td><td class="muted">Exportação, impressão e projeto final</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="Abertura" data-title="O que diz o referencial">
+  <span class="tag">Catálogo Nacional de Qualificações · UC02140 · 2,25 pontos de crédito</span>
+  <h2>O que se espera de nós</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Realizações</h3><ul class="l"><li>Executar edição de imagens</li><li>Executar a composição de imagens</li></ul></div>
+    <div class="card"><h3>Critérios de desempenho</h3><ul class="l"><li>Formatar a página de trabalho para a finalidade e os canais de difusão</li><li>Escolher as ferramentas certas</li><li>Usar camadas para gerir a edição</li><li>Aplicar a cor tendo em conta os canais de difusão</li><li>Exportar no formato adequado à impressão</li></ul></div>
+  </div>
+  <p class="strip">Hoje trabalhamos o primeiro critério: formatar a página para a finalidade e os canais de difusão.</p>
+  
+</section>
+
+<!-- 5 -->
+<section class="slide" data-sec="Abertura" data-title="Ferramentas e materiais">
+  <span class="tag">Preparação · o que vamos usar</span>
+  <h2>Ferramentas e materiais</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Software</h3><p>Editor de imagem estática. Nesta UC usamos o <b>Adobe Photoshop</b> como referência; as ideias aplicam-se a outros editores (por exemplo GIMP ou Photopea), embora os menus mudem.</p></div>
+    <div class="card"><h3>Imagens</h3><p>O formador fornece uma pasta com imagens para edição (fotografias, logótipos, capturas de ecrã). Para trabalhos próprios, usa imagens livres de direitos ou criadas por ti.</p></div>
+    <div class="card"><h3>Pasta de trabalho</h3><p>Cria no início uma pasta «UC02140» com subpastas por sessão. Vamos organizá-la melhor ainda hoje.</p></div>
+  </div>
+  <p class="muted small">Os nomes dos menus podem variar com a versão e o idioma da aplicação; indicamos também a designação em inglês quando ajuda.</p>
+  
+</section>
+
+<!-- 6 -->
+<section class="slide" data-sec="Abertura" data-title="Barómetro de opiniões">
+  <span class="tag">Diagnóstico · barómetro de opiniões · 8 minutos</span>
+  <h2>Concordo, discordo, não sei</h2>
+  <p class="lead">Cada pessoa coloca-se num lado da sala (ou levanta um cartão). Depois, quem quiser explica porquê.</p>
+  <ol class="order done">
+    <li>«Mais píxeis é sempre melhor qualidade.»</li>
+    <li>«Uma foto do telemóvel pode ser impressa em qualquer tamanho sem perder qualidade.»</li>
+    <li>«Se a imagem está na internet, posso usá-la no meu trabalho.»</li>
+    <li>«JPEG é o melhor formato para guardar o meu trabalho enquanto o edito.»</li>
+    <li>«Photoshop e Illustrator fazem o mesmo.»</li>
+  </ol>
+  
+</section>
+
+<!-- 7 -->
+<section class="slide sep" data-sec="Imagem digital" data-title="Separador: imagem digital">
+  <span class="tag">Parte 1</span>
+  <h1>O que é uma imagem digital?</h1>
+  <p class="lead">Antes de editar uma imagem, convém saber de que é feita.</p>
+  
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="Imagem digital" data-title="Uma grelha de píxeis">
+  <span class="tag">Experimenta · toca num quadrado</span>
+  <h2>Uma imagem é uma grelha de píxeis</h2>
+  <div class="grid g2">
+    <figure class="demo"><canvas id="cvOrig" class="px nearest" width="240" height="240" aria-label="Imagem de 16 por 16 píxeis: sol, montanha e terreno"></canvas><figcaption>A mesma imagem: 16 × 16 = 256 píxeis.</figcaption></figure>
+    <figure class="demo"><canvas id="cvGrid" class="px" width="240" height="240" aria-label="A mesma imagem com a grelha de píxeis visível"></canvas><figcaption>Com a grelha visível. Toca num quadrado para ver o seu valor.</figcaption></figure>
+  </div>
+  <p id="pxOut" class="out" aria-live="polite"></p>
+  
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="Imagem digital" data-title="O que é um pixel">
+  <span class="tag">Pixel = picture element</span>
+  <h2>Um pixel é um ponto com uma cor</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Posição</h3><p>Cada pixel ocupa uma posição na grelha: coluna e linha (por exemplo, o pixel 120 da linha 80).</p></div>
+    <div class="card"><h3>Cor</h3><p>Em modo RGB, a cor resulta da mistura de vermelho (R), verde (G) e azul (B), cada um com um valor de 0 a 255.</p></div>
+    <div class="card"><h3>Sem tamanho próprio</h3><p>O pixel não tem tamanho físico fixo: depende do ecrã ou da impressão onde a imagem for mostrada.</p></div>
+  </div>
+  <div class="swatch" aria-label="Exemplos de cores RGB"><i style="background:rgb(255,0,0)" title="255, 0, 0"></i><i style="background:rgb(0,255,0)" title="0, 255, 0"></i><i style="background:rgb(0,0,255)" title="0, 0, 255"></i><i style="background:rgb(255,255,255)" title="255, 255, 255"></i><i style="background:rgb(0,0,0)" title="0, 0, 0"></i><i style="background:rgb(255,51,102)" title="255, 51, 102"></i></div>
+  <p class="muted small mono">255,0,0 · 0,255,0 · 0,0,255 · 255,255,255 · 0,0,0 · 255,51,102</p>
+  
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="Imagem digital" data-title="Profundidade de cor">
+  <span class="tag">Quantas cores cabem num pixel?</span>
+  <h2>Bits por pixel</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Modo</th><th>Bits</th><th>Valores possíveis</th></tr>
+    <tr><td>Preto e branco (1 bit)</td><td class="mono">1</td><td>2 valores</td></tr>
+    <tr><td>Escala de cinzentos (8 bits)</td><td class="mono">8</td><td>256 tons</td></tr>
+    <tr><td>RGB, 8 bits por canal</td><td class="mono">24</td><td>256 × 256 × 256 = 16 777 216 cores</td></tr>
+    <tr><td>RGB, 16 bits por canal</td><td class="mono">48</td><td>65 536 níveis em cada canal</td></tr>
+  </table></div>
+  <p class="strip">Mais bits dão transições de cor mais suaves, mas ficheiros maiores.</p>
+  
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="Imagem digital" data-title="Resolução">
+  <span class="tag">Dois números que se confundem</span>
+  <h2>Dimensões em píxeis e resolução</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Dimensões</h3><p>Número de píxeis na largura e na altura. Ex.: <b>3000 × 2000 px</b> = 6 milhões de píxeis (6 megapíxeis). É a «quantidade de informação» da imagem.</p></div>
+    <div class="card"><h3>Resolução (ppi)</h3><p>Píxeis por polegada (pixels per inch): quantos píxeis cabem em 2,54 cm quando a imagem é impressa. Define o <b>tamanho físico</b> da impressão.</p></div>
+  </div>
+  <p class="quote">tamanho impresso (cm) = píxeis ÷ ppi × 2,54</p>
+  
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="Imagem digital" data-title="Calculadora de resolução">
+  <span class="tag">Experimenta · altera os valores</span>
+  <h2>Calculadora de resolução</h2>
+  <div class="calc">
+    <label for="cW">Largura (px)<input id="cW" type="number" inputmode="numeric" min="1" value="3000"></label>
+    <label for="cH">Altura (px)<input id="cH" type="number" inputmode="numeric" min="1" value="2000"></label>
+    <label for="cP">Resolução (ppi)<input id="cP" type="number" inputmode="numeric" min="1" value="300"></label>
+  </div>
+  <p id="cOut" class="out" aria-live="polite"></p>
+  <p class="muted small">Teste: altera o ppi para 150 e depois para 72. O que acontece ao tamanho impresso? E ao tamanho do ficheiro?</p>
+  
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="Imagem digital" data-title="Exemplos de formatos de papel">
+  <span class="tag">Quantos píxeis para imprimir?</span>
+  <h2>Píxeis necessários para imprimir</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Tamanho de impressão</th><th>A 150 ppi</th><th>A 300 ppi</th></tr>
+    <tr><td>Fotografia 10 × 15 cm</td><td class="mono">591 × 886 px</td><td class="mono">1181 × 1772 px</td></tr>
+    <tr><td>A4 · 21 × 29,7 cm</td><td class="mono">1240 × 1754 px</td><td class="mono">2480 × 3508 px</td></tr>
+    <tr><td>A3 · 29,7 × 42 cm</td><td class="mono">1754 × 2480 px</td><td class="mono">3508 × 4961 px</td></tr>
+  </table></div>
+  <p class="muted small">Valores arredondados. Fórmula: px = cm ÷ 2,54 × ppi.</p>
+  
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="Imagem digital" data-title="Ecrã versus impressão">
+  <span class="tag">Regra prática</span>
+  <h2>Ecrã e impressão pensam de forma diferente</h2>
+  <div class="grid g2">
+    <div class="card"><span class="pill cy">Ecrã</span><h3>Contam os píxeis</h3><p>No ecrã, o que importa é o número de píxeis da imagem: um banner de 1920 × 1080 px ocupa um ecrã Full HD, independentemente do valor de ppi guardado no ficheiro.</p></div>
+    <div class="card"><span class="pill">Impressão</span><h3>Contam píxeis e ppi</h3><p>Na impressão, os píxeis são espalhados por um tamanho físico. Como referência corrente usa-se 300 ppi; para cartazes vistos de longe pode-se usar menos, consoante a distância e o pedido da gráfica.</p></div>
+  </div>
+  <p class="alerta">Antes de começar, pergunta sempre: <b>onde vai ser usada esta imagem?</b> Ecrã, impressão ou ambos? A resposta define as dimensões do documento.</p>
+  
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="Imagem digital" data-title="Ampliar píxeis">
+  <span class="tag">Reamostragem · comparar</span>
+  <h2>Ampliar não cria detalhe</h2>
+  <div class="grid g2">
+    <figure class="demo"><canvas id="cvNear" class="px nearest" width="240" height="240" aria-label="Imagem ampliada com píxeis visíveis"></canvas><figcaption>Ampliada sem suavização: vêem-se os quadrados.</figcaption></figure>
+    <figure class="demo"><canvas id="cvSmooth" class="px" width="240" height="240" aria-label="Imagem ampliada com suavização"></canvas><figcaption>Ampliada com interpolação: píxeis novos calculados a partir dos vizinhos (fica desfocada).</figcaption></figure>
+  </div>
+  <p class="strip">Reduzir uma imagem é geralmente seguro; ampliá-la acima do tamanho original degrada a qualidade.</p>
+  
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="Imagem digital" data-title="Bitmap versus vetor">
+  <span class="tag">Diferenciar pixel e vetor</span>
+  <h2>Bitmap e vetor ampliados</h2>
+  <div class="grid g2">
+    <figure class="demo"><canvas id="cvNear2" class="px nearest" width="240" height="240" aria-label="Versão bitmap ampliada"></canvas><figcaption><b>Bitmap:</b> grelha de píxeis. Ao ampliar, perde nitidez.</figcaption></figure>
+    <figure class="demo"><svg class="vec" viewBox="0 0 16 16" role="img" aria-label="Versão vetorial da mesma cena, com contornos nítidos"><rect width="16" height="16" fill="#7DB8F2"/><rect y="13" width="16" height="3" fill="#4E9A4B"/><polygon points="5,5.5 9.8,13 0.2,13" fill="#2E7046"/><circle cx="11.5" cy="3.5" r="2.4" fill="#FFD600"/></svg><figcaption><b>Vetor:</b> formas definidas por fórmulas. Ao ampliar, continua nítido.</figcaption></figure>
+  </div>
+  
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="Imagem digital" data-title="Comparar bitmap e vetor">
+  <span class="tag">Quando usar cada um</span>
+  <h2>Bitmap ou vetor?</h2>
+  <div class="tw"><table class="t">
+    <tr><th></th><th>Bitmap</th><th>Vetor</th></tr>
+    <tr><td><b>Como é feito</b></td><td>Grelha de píxeis, cada um com a sua cor</td><td>Formas definidas por fórmulas (pontos, linhas, curvas)</td></tr>
+    <tr><td><b>Ao ampliar</b></td><td>Perde nitidez</td><td>Mantém a nitidez</td></tr>
+    <tr><td><b>Ideal para</b></td><td>Fotografias, imagens com tons contínuos, capturas de ecrã</td><td>Logótipos, ícones, ilustrações, tipografia</td></tr>
+    <tr><td><b>Tamanho do ficheiro</b></td><td>Cresce com as dimensões em píxeis</td><td>Cresce com a complexidade do desenho</td></tr>
+    <tr><td><b>Formatos habituais</b></td><td>JPEG, PNG, TIFF, PSD</td><td>SVG, AI, EPS (o PDF pode conter ambos)</td></tr>
+    <tr><td><b>Aplicações</b></td><td>Photoshop, GIMP</td><td>Illustrator, Inkscape</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="Imagem digital" data-title="Classificar: bitmap ou vetor?">
+  <span class="tag">Atividade · toca no cartão · 5 minutos</span>
+  <h2>Bitmap ou vetor?</h2>
+  <div class="grid g3">
+    <button class="flip">Fotografia de um produto.<span class="back">Bitmap.</span></button>
+    <button class="flip">Logótipo da empresa para usar em cartões, camiões e fachadas.<span class="back">Vetor (precisa de ampliar sem perder nitidez).</span></button>
+    <button class="flip">Captura de ecrã de um programa.<span class="back">Bitmap.</span></button>
+    <button class="flip">Ícone para um site que tem de ficar nítido em qualquer ecrã.<span class="back">Vetor (por exemplo, SVG).</span></button>
+    <button class="flip">Digitalização de um desenho feito à mão.<span class="back">Bitmap (resulta de um scanner).</span></button>
+    <button class="flip">Foto de capa, com um logótipo e texto por cima.<span class="back">Mistura: fotografia em bitmap; logótipo e texto em vetor.</span></button>
+  </div>
+  
+</section>
+
+<!-- 19 -->
+<section class="slide" data-sec="Imagem digital" data-title="Quiz: resolução">
+  <span class="tag">Mini-quiz · escolhe a resposta</span>
+  <h2>Que tamanho tem a impressão?</h2>
+  <p class="lead">Uma imagem tem 2000 × 1000 px e vai ser impressa a 200 ppi. Qual é a largura impressa?</p>
+  <div class="quiz" data-ok="Certo: 2000 ÷ 200 = 10 polegadas = 25,4 cm." data-ko="Ainda não. Usa: píxeis ÷ ppi × 2,54.">
+    <div class="opts">
+      <button class="opt">10 cm</button>
+      <button class="opt" data-ok>25,4 cm</button>
+      <button class="opt">50,8 cm</button>
+      <button class="opt">200 cm</button>
+    </div>
+    <p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="Imagem digital" data-title="Síntese da parte 1">
+  <span class="tag">Síntese</span>
+  <h2>O que retemos</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Grelha de píxeis</h3><p>Uma imagem bitmap é uma grelha onde cada pixel tem uma cor (valores R, G, B).</p></div>
+    <div class="card"><h3>Dimensões e ppi</h3><p>Os píxeis definem a informação; o ppi define o tamanho físico da impressão.</p></div>
+    <div class="card"><h3>Bitmap ou vetor</h3><p>Bitmap perde nitidez ao ampliar; vetor não. Escolhe consoante o conteúdo.</p></div>
+  </div>
+  <p class="strip">Pergunta-chave antes de qualquer trabalho: onde vai ser usada a imagem?</p>
+  
+</section>
+
+<!-- 21 -->
+<section class="slide sep" data-sec="Formatos de ficheiro" data-title="Separador: formatos de ficheiro">
+  <span class="tag">Parte 2</span>
+  <h1>Em que formato guardo?</h1>
+  <p class="lead">PSD, JPEG, PNG, TIFF e PDF: o que cada um faz bem e quando usar.</p>
+  
+</section>
+
+<!-- 22 -->
+<section class="slide" data-sec="Formatos de ficheiro" data-title="Compressão">
+  <span class="tag">Guardar ocupando menos espaço</span>
+  <h2>Compressão com e sem perdas</h2>
+  <div class="grid g2">
+    <div class="card"><span class="pill cy">Sem perdas</span><h3>Lossless</h3><p>Reduz o tamanho sem perder informação: ao abrir, a imagem é igual à original. Exemplos: PNG, TIFF (com compressão sem perdas), PSD.</p></div>
+    <div class="card"><span class="pill">Com perdas</span><h3>Lossy</h3><p>Descarta informação que o olho nota menos, para ficar muito mais pequeno. A qualidade desce e não se recupera. Exemplo: JPEG.</p></div>
+  </div>
+  <p class="alerta">Guardar um JPEG, editá-lo e voltar a guardar em JPEG várias vezes vai acumulando perdas. Para continuar a editar, guarda no formato de trabalho (PSD).</p>
+  
+</section>
+
+<!-- 23 -->
+<section class="slide" data-sec="Formatos de ficheiro" data-title="JPEG">
+  <span class="tag">.jpg · .jpeg</span>
+  <h2>JPEG</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Pontos fortes</h3><ul class="l"><li>Ficheiros muito pequenos</li><li>Excelente para fotografias</li><li>Aceite em qualquer dispositivo e site</li><li>Qualidade regulável</li></ul></div>
+    <div class="card"><h3>Limites</h3><ul class="l"><li>Compressão com perdas</li><li>Não suporta transparência</li><li>Não guarda camadas</li><li>Mau para texto, logótipos e contornos nítidos</li></ul></div>
+  </div>
+  <p class="strip">Usa JPEG para entregar ou partilhar fotografias; não para trabalhar.</p>
+  
+</section>
+
+<!-- 24 -->
+<section class="slide" data-sec="Formatos de ficheiro" data-title="PNG">
+  <span class="tag">.png</span>
+  <h2>PNG</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Pontos fortes</h3><ul class="l"><li>Compressão sem perdas</li><li>Suporta transparência (canal alfa)</li><li>Ótimo para logótipos, ícones, capturas de ecrã e gráficos</li><li>Muito usado na web</li></ul></div>
+    <div class="card"><h3>Limites</h3><ul class="l"><li>Fotografias ficam mais pesadas do que em JPEG</li><li>Não guarda camadas</li><li>Não é o formato indicado para impressão profissional</li></ul></div>
+  </div>
+  <p class="strip">Usa PNG quando precisas de transparência ou de contornos limpos.</p>
+  
+</section>
+
+<!-- 25 -->
+<section class="slide" data-sec="Formatos de ficheiro" data-title="TIFF">
+  <span class="tag">.tif · .tiff</span>
+  <h2>TIFF</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Pontos fortes</h3><ul class="l"><li>Alta qualidade, sem perdas</li><li>Muito usado em impressão e em arquivo profissional</li><li>Pode guardar 16 bits por canal e canais alfa</li><li>A variante do Photoshop pode guardar camadas</li></ul></div>
+    <div class="card"><h3>Limites</h3><ul class="l"><li>Ficheiros muito grandes</li><li>Não é adequado para a web</li><li>Nem todas as aplicações abrem a variante com camadas</li></ul></div>
+  </div>
+  <p class="strip">Usa TIFF quando a prioridade é qualidade e compatibilidade com a gráfica.</p>
+  
+</section>
+
+<!-- 26 -->
+<section class="slide" data-sec="Formatos de ficheiro" data-title="PSD">
+  <span class="tag">.psd</span>
+  <h2>PSD</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Pontos fortes</h3><ul class="l"><li>Formato nativo do Photoshop</li><li>Guarda camadas, máscaras, camadas de ajuste, texto editável e estilos</li><li>Permite voltar atrás e continuar a editar</li></ul></div>
+    <div class="card"><h3>Limites</h3><ul class="l"><li>Ficheiros pesados</li><li>Pouco compatível fora das aplicações Adobe e de alguns editores</li><li>Não é para entregar ao cliente final</li></ul></div>
+  </div>
+  <p class="strip">O PSD é o ficheiro de trabalho: guarda sempre um, e exporta cópias para entrega.</p>
+  
+</section>
+
+<!-- 27 -->
+<section class="slide" data-sec="Formatos de ficheiro" data-title="PDF">
+  <span class="tag">.pdf · Portable Document Format</span>
+  <h2>PDF</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Pontos fortes</h3><ul class="l"><li>Combina imagens, vetores e texto no mesmo documento</li><li>Aparece igual em qualquer dispositivo</li><li>Muito usado para entregar à gráfica (por exemplo, perfis PDF/X)</li><li>O Photoshop pode manter camadas num PDF, se a opção estiver ativa</li></ul></div>
+    <div class="card"><h3>Limites</h3><ul class="l"><li>Menos prático para editar imagens individuais</li><li>Definições de exportação mais complexas</li><li>O tamanho depende das opções escolhidas</li></ul></div>
+  </div>
+  <p class="strip">Usa PDF para entregar um documento final, sobretudo para impressão.</p>
+  
+</section>
+
+<!-- 28 -->
+<section class="slide" data-sec="Formatos de ficheiro" data-title="Comparação dos formatos">
+  <span class="tag">Quadro-resumo</span>
+  <h2>Os cinco formatos lado a lado</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Formato</th><th>Compressão</th><th>Transparência</th><th>Camadas</th><th>Uso típico</th></tr>
+    <tr><td><b>JPEG</b></td><td>Com perdas</td><td>Não</td><td>Não</td><td>Fotografias na web e partilha</td></tr>
+    <tr><td><b>PNG</b></td><td>Sem perdas</td><td>Sim</td><td>Não</td><td>Logótipos, ícones, capturas de ecrã</td></tr>
+    <tr><td><b>TIFF</b></td><td>Sem perdas (opcional)</td><td>Sim</td><td>Variante Adobe</td><td>Impressão e arquivo</td></tr>
+    <tr><td><b>PSD</b></td><td>Sem perdas</td><td>Sim</td><td>Sim</td><td>Ficheiro de trabalho</td></tr>
+    <tr><td><b>PDF</b></td><td>Conforme as opções</td><td>Sim</td><td>Opcional</td><td>Entrega e impressão</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 29 -->
+<section class="slide" data-sec="Formatos de ficheiro" data-title="Escolher o formato">
+  <span class="tag">Atividade · toca no cartão · 6 minutos</span>
+  <h2>Que formato escolhes?</h2>
+  <div class="grid g3">
+    <button class="flip">Enviar por email uma fotografia leve.<span class="back">JPEG.</span></button>
+    <button class="flip">Logótipo com fundo transparente num site.<span class="back">PNG (ou SVG, se for vetorial).</span></button>
+    <button class="flip">Guardar o trabalho para continuar a editar amanhã.<span class="back">PSD.</span></button>
+    <button class="flip">Entregar um cartaz à gráfica.<span class="back">PDF (ou TIFF), conforme o pedido da gráfica.</span></button>
+    <button class="flip">Arquivar uma fotografia com a máxima qualidade.<span class="back">TIFF (ou o original da câmara).</span></button>
+    <button class="flip">Captura de ecrã para um manual.<span class="back">PNG.</span></button>
+  </div>
+  
+</section>
+
+<!-- 30 -->
+<section class="slide" data-sec="Formatos de ficheiro" data-title="Tamanho de ficheiro">
+  <span class="tag">Quanto pesa uma imagem?</span>
+  <h2>Do tamanho teórico ao ficheiro real</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Sem compressão</h3><p class="mono">largura × altura × 3 bytes</p><p>Uma imagem RGB de 3000 × 2000 px tem 18 000 000 bytes (cerca de 17 MB) antes de comprimida.</p></div>
+    <div class="card"><h3>Depois de guardada</h3><p>Em JPEG pode ficar abaixo de 1 a 5 MB, consoante a qualidade e o conteúdo; em PNG ou TIFF sem perdas, mais perto do tamanho teórico.</p></div>
+  </div>
+  <p class="strip">Limites de upload, email e web são razões práticas para comprimir.</p>
+  
+</section>
+
+<!-- 31 -->
+<section class="slide" data-sec="Formatos de ficheiro" data-title="Síntese da parte 2">
+  <span class="tag">Síntese</span>
+  <h2>O que retemos</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Trabalha em PSD</h3><p>Camadas e edição futura ficam preservadas.</p></div>
+    <div class="card"><h3>Entrega no formato certo</h3><p>JPEG para fotografias, PNG para transparência, PDF ou TIFF para impressão.</p></div>
+    <div class="card"><h3>Pergunta ao destino</h3><p>Web, impressão ou arquivo? A gráfica diz o que precisa.</p></div>
+  </div>
+  <p class="strip">Um formato é uma decisão de projeto, não um detalhe do fim.</p>
+  
+</section>
+
+<!-- 32 -->
+<section class="slide" data-sec="Formatos de ficheiro" data-title="Prática 1: propriedades de imagens">
+  <span class="tag">Prática 1 · 20 minutos · no computador</span>
+  <h2>Ler as propriedades de imagens</h2>
+  <ol class="order done">
+    <li>Abre a pasta de imagens fornecida e escolhe quatro (uma fotografia, um logótipo, uma captura de ecrã e uma imagem à tua escolha).</li>
+    <li>Para cada uma, regista dimensões (px), resolução (ppi), modo de cor, formato e tamanho do ficheiro (Imagem › Tamanho da imagem; Ficheiro › Informações do ficheiro).</li>
+    <li>Calcula o tamanho de impressão a 300 ppi.</li>
+    <li>Guarda a fotografia em JPEG com qualidade máxima, média e baixa. Compara os tamanhos e a aparência.</li>
+    <li>Guarda o logótipo em JPEG e em PNG. O que reparas nos contornos e no fundo?</li>
+  </ol>
+  
+</section>
+
+<!-- 33 -->
+<section class="slide sep" data-sec="Intervalo" data-title="Intervalo">
+  <span class="tag">Intervalo · 15 minutos</span>
+  <h1>Pausa</h1>
+  <p class="lead">Levanta-te, descansa os olhos do ecrã e bebe água.</p>
+  
+</section>
+
+<!-- 34 -->
+<section class="slide sep" data-sec="Área de trabalho" data-title="Separador: área de trabalho">
+  <span class="tag">Parte 3 · Bloco 2</span>
+  <h1>A área de trabalho do editor</h1>
+  <p class="lead">Conhecer a aplicação, abrir e criar documentos e preparar a página para a finalidade.</p>
+  
+</section>
+
+<!-- 35 -->
+<section class="slide" data-sec="Área de trabalho" data-title="Arquitetura da aplicação">
+  <span class="tag">Mapa da interface · Photoshop</span>
+  <h2>Onde está cada coisa</h2>
+  <div class="ui" role="img" aria-label="Esquema da interface: barra de menus, barra de opções, ferramentas à esquerda, documento ao centro e painéis à direita">
+    <div class="menu">Barra de menus: Ficheiro · Editar · Imagem · Camada · Texto · Seleção · Filtro · Ver · Janela</div>
+    <div class="opt">Barra de opções (muda com a ferramenta ativa)</div>
+    <div class="tools">Ferra-<br>mentas</div>
+    <div class="doc">Área do documento (separadores)</div>
+    <div class="pan"><span>Camadas</span><span>Propriedades</span><span>Histórico</span></div>
+  </div>
+  <p class="muted small">Esquema simplificado: a disposição real depende do espaço de trabalho escolhido.</p>
+  
+</section>
+
+<!-- 36 -->
+<section class="slide" data-sec="Área de trabalho" data-title="Menus e barra de opções">
+  <span class="tag">O que faz cada menu</span>
+  <h2>Menus e barra de opções</h2>
+  <div class="grid">
+    <div class="card"><h3>Ficheiro</h3><p>Novo, abrir, guardar, exportar, colocar, imprimir.</p></div>
+    <div class="card"><h3>Editar</h3><p>Desfazer, copiar, colar, transformar, preferências.</p></div>
+    <div class="card"><h3>Imagem</h3><p>Modo de cor, tamanho da imagem, tamanho da tela, ajustes, rodar.</p></div>
+    <div class="card"><h3>Camada</h3><p>Criar, duplicar, agrupar, máscaras, estilos.</p></div>
+    <div class="card"><h3>Seleção · Filtro</h3><p>Criar e refinar seleções; aplicar efeitos.</p></div>
+    <div class="card"><h3>Ver · Janela</h3><p>Zoom, réguas, guias, grelha; mostrar ou ocultar painéis.</p></div>
+  </div>
+  
+</section>
+
+<!-- 37 -->
+<section class="slide" data-sec="Área de trabalho" data-title="Painel de ferramentas">
+  <span class="tag">Ferramentas · agrupadas por função</span>
+  <h2>As ferramentas que vamos usar</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Grupo</th><th>Ferramentas (atalho)</th><th>Sessão</th></tr>
+    <tr><td><b>Mover e selecionar</b></td><td>Mover (V) · Seleção retangular (M) · Laço (L) · Varinha mágica e seleção de objetos (W)</td><td>2</td></tr>
+    <tr><td><b>Enquadrar</b></td><td>Recortar (C)</td><td>2</td></tr>
+    <tr><td><b>Retocar e pintar</b></td><td>Pincel corretor (J) · Pincel (B) · Carimbo (S) · Borracha (E) · Gradiente e balde (G)</td><td>5</td></tr>
+    <tr><td><b>Texto e formas</b></td><td>Texto (T) · Formas (U)</td><td>6</td></tr>
+    <tr><td><b>Navegar</b></td><td>Mão (H) · Zoom (Z) · Conta-gotas (I)</td><td>hoje</td></tr>
+  </table></div>
+  <p class="muted small">Atalhos de teclado do Photoshop; em alguns grupos há várias ferramentas debaixo da mesma tecla (Shift + tecla alterna).</p>
+  
+</section>
+
+<!-- 38 -->
+<section class="slide" data-sec="Área de trabalho" data-title="Painéis">
+  <span class="tag">Janelas de trabalho · menu Janela</span>
+  <h2>Os painéis essenciais</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Camadas</h3><p>A «pilha» de elementos da imagem. É o painel mais importante do programa; sessão 3.</p></div>
+    <div class="card"><h3>Propriedades</h3><p>Opções da camada ou ajuste selecionado.</p></div>
+    <div class="card"><h3>Histórico</h3><p>Lista de passos dados; permite voltar atrás.</p></div>
+    <div class="card"><h3>Cor e Amostras</h3><p>Escolher e guardar cores; sessão 4.</p></div>
+  </div>
+  <p class="muted small">Se um painel desaparecer, abre-o no menu Janela.</p>
+  
+</section>
+
+<!-- 39 -->
+<section class="slide" data-sec="Área de trabalho" data-title="Espaços de trabalho">
+  <span class="tag">Preparar a área de trabalho</span>
+  <h2>Espaços de trabalho</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Predefinidos</h3><p>A aplicação oferece conjuntos de painéis para tarefas diferentes (por exemplo, Essenciais, Fotografia, Pintura, Gráficos e web).</p></div>
+    <div class="card"><h3>Personalizados</h3><p>Podes arrumar os painéis à tua maneira e guardar o espaço de trabalho com um nome.</p></div>
+    <div class="card"><h3>Repor</h3><p>Quando tudo se desarruma, a opção de repor o espaço de trabalho resolve.</p></div>
+  </div>
+  <p class="strip">Aptidão do referencial: preparar a área de trabalho para a edição de imagens.</p>
+  
+</section>
+
+<!-- 40 -->
+<section class="slide" data-sec="Área de trabalho" data-title="Navegar na imagem">
+  <span class="tag">Atalhos essenciais · Windows / Mac</span>
+  <h2>Navegar sem perder tempo</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Ação</th><th>Atalho</th></tr>
+    <tr><td>Novo documento / Abrir</td><td class="mono">Ctrl/Cmd + N · Ctrl/Cmd + O</td></tr>
+    <tr><td>Guardar / Guardar como</td><td class="mono">Ctrl/Cmd + S · Shift + Ctrl/Cmd + S</td></tr>
+    <tr><td>Desfazer</td><td class="mono">Ctrl/Cmd + Z</td></tr>
+    <tr><td>Ajustar à janela / 100%</td><td class="mono">Ctrl/Cmd + 0 · Ctrl/Cmd + 1</td></tr>
+    <tr><td>Aproximar / afastar</td><td class="mono">Ctrl/Cmd + + · Ctrl/Cmd + −</td></tr>
+    <tr><td>Mover a imagem (mão)</td><td class="mono">Espaço + arrastar</td></tr>
+    <tr><td>Mostrar ou ocultar painéis</td><td class="mono">Tab</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 41 -->
+<section class="slide" data-sec="Área de trabalho" data-title="Abrir e criar documentos">
+  <span class="tag">Ficheiro › Novo (Ctrl/Cmd + N)</span>
+  <h2>Os parâmetros de um novo documento</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Dimensões</h3><ul class="l"><li>Largura e altura, na unidade certa (px, mm, cm)</li><li>Orientação: vertical ou horizontal</li></ul></div>
+    <div class="card"><h3>Resolução</h3><ul class="l"><li>ppi (píxeis por polegada)</li><li>Impressão: referência de 300 ppi</li></ul></div>
+    <div class="card"><h3>Modo e profundidade de cor</h3><ul class="l"><li>RGB (ecrã), CMYK (impressão), escala de cinzentos</li><li>8 bits por canal na maior parte dos trabalhos</li></ul></div>
+    <div class="card"><h3>Fundo</h3><ul class="l"><li>Branco, cor ou transparente</li></ul></div>
+  </div>
+  <p class="muted small">Regra prática: trabalhar em RGB e converter para CMYK só se a gráfica o pedir (sessão 4).</p>
+  
+</section>
+
+<!-- 42 -->
+<section class="slide" data-sec="Área de trabalho" data-title="Dimensões por destino">
+  <span class="tag">Formatar a página para a finalidade</span>
+  <h2>Cada destino, as suas dimensões</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Destino</th><th>Dimensões</th><th>Resolução</th><th>Modo</th></tr>
+    <tr><td>Cartaz A4 para imprimir</td><td class="mono">210 × 297 mm (2480 × 3508 px)</td><td>300 ppi</td><td>RGB 8 bits*</td></tr>
+    <tr><td>Fotografia 10 × 15 cm</td><td class="mono">100 × 150 mm (1181 × 1772 px)</td><td>300 ppi</td><td>RGB 8 bits*</td></tr>
+    <tr><td>Publicação quadrada para redes sociais</td><td class="mono">1080 × 1080 px</td><td>72 ppi (irrelevante)</td><td>RGB 8 bits</td></tr>
+    <tr><td>Banner Full HD</td><td class="mono">1920 × 1080 px</td><td>72 ppi (irrelevante)</td><td>RGB 8 bits</td></tr>
+  </table></div>
+  <p class="muted small">* Converter para CMYK se a gráfica pedir. Os formatos das redes sociais mudam com o tempo: confirma na plataforma. Para impressão, a gráfica pode pedir sangria (tipicamente 3 mm; confirma o valor com ela).</p>
+  
+</section>
+
+<!-- 43 -->
+<section class="slide" data-sec="Área de trabalho" data-title="Réguas e guias">
+  <span class="tag">Réguas e guias auxiliares · Ctrl/Cmd + R</span>
+  <h2>Réguas, guias e grelha</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Réguas</h3><p>Mostram a posição na unidade escolhida. Ativam-se em Ver › Réguas (Ctrl/Cmd + R).</p></div>
+    <div class="card"><h3>Guias</h3><p>Linhas não impressas que se arrastam das réguas. Servem para margens de segurança, centros e alinhamentos.</p></div>
+    <div class="card"><h3>Grelha</h3><p>Quadrícula opcional de apoio. Com «ajustar às guias», os elementos «colam» às linhas.</p></div>
+  </div>
+  <p class="strip">Exemplo: num A4, guias a 10 mm do bordo marcam a margem de segurança para texto e logótipos.</p>
+  
+</section>
+
+<!-- 44 -->
+<section class="slide" data-sec="Área de trabalho" data-title="Prática 2: criar três documentos">
+  <span class="tag">Prática 2 · 30 minutos · no computador</span>
+  <h2>Três documentos, três finalidades</h2>
+  <ol class="order done">
+    <li>Cria um documento <b>A4 vertical</b>, 300 ppi, RGB 8 bits, fundo branco. Ativa as réguas e coloca guias a 10 mm de cada bordo.</li>
+    <li>Cria um documento de <b>1080 × 1080 px</b> para uma publicação quadrada. Coloca guias no centro (horizontal e vertical).</li>
+    <li>Cria um documento de <b>1920 × 1080 px</b> para um banner. Guarda o espaço de trabalho personalizado.</li>
+    <li>Em cada um, coloca uma imagem da pasta (Ficheiro › Colocar incorporado) e ajusta o tamanho.</li>
+    <li>Guarda cada trabalho em PSD com o nome seguindo a nomenclatura combinada (diapositivo 48) e exporta uma cópia em JPEG.</li>
+  </ol>
+  
+</section>
+
+<!-- 45 -->
+<section class="slide" data-sec="Área de trabalho" data-title="Histórico e desfazer">
+  <span class="tag">Rede de segurança</span>
+  <h2>Voltar atrás sem medo</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Desfazer</h3><p>Ctrl/Cmd + Z desfaz o último passo. Alt/Option + Ctrl/Cmd + Z recua vários passos.</p></div>
+    <div class="card"><h3>Painel Histórico</h3><p>Lista os últimos passos (por defeito, 50). Clica num passo para voltar a esse momento.</p></div>
+    <div class="card"><h3>Instantâneos</h3><p>Guardam um estado da imagem para voltar mais tarde, enquanto o ficheiro estiver aberto.</p></div>
+  </div>
+  <p class="alerta">O histórico desaparece ao fechar o ficheiro. Guarda versões ao longo do trabalho (v01, v02…).</p>
+  
+</section>
+
+<!-- 46 -->
+<section class="slide sep" data-sec="Ficheiros e boas práticas" data-title="Separador: ficheiros e boas práticas">
+  <span class="tag">Parte 4</span>
+  <h1>Organizar, respeitar, cuidar</h1>
+  <p class="lead">Gestão de ficheiros, direitos de autor, segurança e saúde no trabalho e proteção ambiental.</p>
+  
+</section>
+
+<!-- 47 -->
+<section class="slide" data-sec="Ficheiros e boas práticas" data-title="Arquitetura de pastas">
+  <span class="tag">Gestão de ficheiros digitais e arquivo</span>
+  <h2>Uma pasta por projeto</h2>
+  <div class="grid g2">
+    <div class="card"><pre class="mono small" style="margin:0;white-space:pre-wrap">Projeto_Cartaz_Festival/
+├─ 01_Originais/
+├─ 02_Trabalho/
+├─ 03_Exportacoes/
+├─ 04_Entrega/
+└─ 99_Arquivo/</pre></div>
+    <div class="card"><ul class="l"><li><b>01_Originais:</b> imagens tal como chegaram; nunca se editam.</li><li><b>02_Trabalho:</b> os PSD em edição.</li><li><b>03_Exportacoes:</b> JPEG, PNG, PDF gerados.</li><li><b>04_Entrega:</b> o que vai ao cliente.</li><li><b>99_Arquivo:</b> versões antigas.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 48 -->
+<section class="slide" data-sec="Ficheiros e boas práticas" data-title="Nomenclatura de ficheiros">
+  <span class="tag">Nomes que se explicam sozinhos</span>
+  <h2>Nomenclatura</h2>
+  <div class="grid g2">
+    <div class="card"><span class="pill">Evitar</span><p class="mono">cartaz final FINAL (2) novo.psd<br>imagem1.jpg<br>Foto ação!!.png</p></div>
+    <div class="card"><span class="pill cy">Preferir</span><p class="mono">2026-10-18_cartaz-festival_v02.psd<br>logo-empresa_fundo-transparente.png</p></div>
+  </div>
+  <ul class="l"><li>Sem espaços, acentos nem carateres especiais (usar hífen ou sublinhado).</li><li>Data no formato AAAA-MM-DD, para ordenar por nome.</li><li>Versão numerada (v01, v02…), não «final», «final2».</li></ul>
+  
+</section>
+
+<!-- 49 -->
+<section class="slide" data-sec="Ficheiros e boas práticas" data-title="Direitos de autor">
+  <span class="tag">Legislação sobre direitos de autor</span>
+  <h2>Posso usar esta imagem?</h2>
+  <div class="grid g2">
+    <div class="card"><h3>As imagens têm autor</h3><p>Em Portugal, o Código do Direito de Autor e dos Direitos Conexos (Decreto-Lei n.º 63/85) protege as obras, incluindo fotografias e ilustrações. Os direitos patrimoniais duram, em regra, toda a vida do autor e 70 anos após a sua morte.</p></div>
+    <div class="card"><h3>Como usar legalmente</h3><ul class="l"><li>Imagens próprias ou com autorização</li><li>Licenças abertas (por exemplo, Creative Commons): respeitar as condições, como indicar o autor</li><li>Bancos de imagens com licença adequada ao uso</li><li>Imagens de pessoas: atenção ao direito à imagem</li></ul></div>
+  </div>
+  <p class="alerta">Aparecer numa pesquisa de imagens não significa estar livre de direitos.</p>
+  
+</section>
+
+<!-- 50 -->
+<section class="slide" data-sec="Ficheiros e boas práticas" data-title="Segurança, saúde e ambiente">
+  <span class="tag">Normas de SST e de proteção ambiental</span>
+  <h2>Trabalhar bem à frente do ecrã</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Segurança e saúde no trabalho</h3><ul class="l"><li>Topo do ecrã ao nível dos olhos, a uma distância de cerca de 50 a 70 cm</li><li>Costas apoiadas, pés no chão, antebraços relaxados</li><li>Iluminação sem reflexos no ecrã</li><li>Pausas regulares; a cada 20 minutos, olhar para longe durante 20 segundos</li></ul></div>
+    <div class="card"><h3>Proteção ambiental</h3><ul class="l"><li>Desligar ou suspender equipamentos que não estão a ser usados</li><li>Imprimir só o necessário (usar prova no ecrã)</li><li>Reciclar papel, tinteiros e toners</li><li>Entregar equipamentos antigos em pontos de recolha de resíduos de equipamentos elétricos e eletrónicos (REEE)</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 51 -->
+<section class="slide" data-sec="Fecho" data-title="Ficha online">
+  <span class="tag">Avaliação formativa · 15 minutos</span>
+  <h2>Ficha de trabalho online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como funciona</h3><ul class="l"><li>Abre a ligação dada pelo formador</li><li>Responde aos três grupos de questões</li><li>Não saias da página: as saídas ficam registadas</li><li>No fim, submete</li></ul></div>
+    <div class="poster"><h3>O que sai</h3><p>I. Imagem digital<br>II. Formatos de ficheiro<br>III. Área de trabalho e boas práticas</p></div>
+  </div>
+  <p class="ans">Ligação da ficha: <a href="https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC02140-S01" target="_blank" rel="noopener"><b>abrir a ficha UC02140-S01</b></a><br><span class="small muted" style="word-break:break-all">https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC02140-S01</span></p>
+  
+</section>
+
+<!-- 52 -->
+<section class="slide" data-sec="Fecho" data-title="Regresso ao barómetro">
+  <span class="tag">Regresso ao início · 5 minutos</span>
+  <h2>Mudou alguma resposta?</h2>
+  <ol class="order done">
+    <li>«Mais píxeis é sempre melhor qualidade.»</li>
+    <li>«Uma foto do telemóvel pode ser impressa em qualquer tamanho sem perder qualidade.»</li>
+    <li>«Se a imagem está na internet, posso usá-la no meu trabalho.»</li>
+    <li>«JPEG é o melhor formato para guardar o meu trabalho enquanto o edito.»</li>
+    <li>«Photoshop e Illustrator fazem o mesmo.»</li>
+  </ol>
+  
+</section>
+
+<!-- 53 -->
+<section class="slide" data-sec="Fecho" data-title="Síntese final e tarefa">
+  <span class="tag">Três ideias para levar · tarefa</span>
+  <h2>O que levamos hoje</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>Píxeis e resolução</h3><p>Dimensões em píxeis e ppi definem a qualidade e o tamanho de impressão.</p></div>
+    <div class="card"><div class="n">2</div><h3>O formato certo</h3><p>PSD para trabalhar; JPEG, PNG, TIFF ou PDF para entregar.</p></div>
+    <div class="card"><div class="n">3</div><h3>Preparar bem a página</h3><p>Destino, dimensões, modo de cor, guias e ficheiros organizados.</p></div>
+  </div>
+  <div class="poster"><h3>Tarefa para a sessão 2</h3><p>Escolhe duas fotografias tuas (ou livres de direitos) com um objeto bem definido (uma pessoa, um produto, um edifício). Guarda-as na pasta 01_Originais do teu projeto. Vamos fazer seleções e enquadramentos.</p></div>
+  
+</section>
+
+<!-- 54 -->
+<section class="slide" data-sec="Fecho" data-title="Sumário">
+  <span class="tag">Sumário · sessão 1</span>
+  <h2>Sumário</h2>
+  <p class="quote">Imagem digital: pixel, resolução e dimensões; bitmap e vetor. Formatos de ficheiro (PSD, JPEG, PNG, TIFF e PDF): compressão e escolha consoante a finalidade. Área de trabalho do editor de imagem: interface, ferramentas, painéis, abrir e criar documentos, réguas e guias. Gestão de ficheiros, direitos de autor, normas de segurança e saúde no trabalho e de proteção ambiental. Resolução da ficha de trabalho n.º 1.</p>
+  
+</section>
+
+
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — posto de trabalho em ordem.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

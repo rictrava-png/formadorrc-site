@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dependências sem tabus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@500&display=swap">
+<style>
+:root{--paper:#F5F3FA;--card:#FFFFFF;--ink:#1D1631;--muted:#5E5778;--line:#DDD7EC;--cobalt:#5B3FD1;--sun:#2EC4B6;--rose:#D6336C;--ok:#1B9E77;--cobalt-soft:#E8E2FB;--sun-soft:#D7F4F1;--blk:#231942;--f-display:"Sora","Segoe UI",sans-serif;--f-body:"Nunito Sans","Segoe UI",system-ui,sans-serif;--f-mono:"DM Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#120E1F;--card:#1C1630;--ink:#ECE8F7;--muted:#A79FC4;--line:#2F2750;--cobalt:#A08BFF;--sun:#4FD8CB;--rose:#FF6B9A;--ok:#4CD4A8;--cobalt-soft:#2A2152;--sun-soft:#123A37;--blk:#0D0920;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#120E1F;--card:#1C1630;--ink:#ECE8F7;--muted:#A79FC4;--line:#2F2750;--cobalt:#A08BFF;--sun:#4FD8CB;--rose:#FF6B9A;--ok:#4CD4A8;--cobalt-soft:#2A2152;--sun-soft:#123A37;--blk:#0D0920;color-scheme:dark}
+
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.25vw + .45vh,21px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);font-weight:600}
+h1,h2{font-family:var(--f-display);font-weight:400;line-height:1.02;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7.2vw,6.4rem)}
+h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+h3{font-size:1.08em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.18em;max-width:60ch}
+.muted{color:var(--muted)}
+mark{background:var(--sun);color:#121833;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--cobalt)}
+.small{font-size:.86em}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:1em 1.1em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.2em;line-height:1;color:var(--cobalt)}
+.poster{background:var(--blk);color:#fff;padding:1.1em 1.3em}
+.poster h3,.poster p{color:#fff}
+.quote{border-left:6px solid var(--sun);padding:.4em 0 .4em 1em;font-size:1.15em;max-width:62ch}
+.strip{background:var(--sun);color:#121833;padding:.6em 1em;font-weight:600}
+.strip *{color:#121833}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.6em .8em;vertical-align:top}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-size:clamp(3rem,10vw,9rem);line-height:.92;text-transform:uppercase}
+.cover .big span{color:var(--cobalt)}
+.sep{justify-content:center;background:var(--blk);color:#fff}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#fff}
+.sep p{color:#E4E9FF}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:5px solid var(--sun);padding:.7em 1em}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.45em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 14%,var(--card))}
+.fb{font-weight:600;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--cobalt);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--cobalt);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.6em .8em}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--cobalt)}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl div{padding:.7em .7em 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-11px;left:0;width:14px;height:14px;background:var(--sun);border:3px solid var(--ink)}
+.tl b{font-family:var(--f-display);font-weight:400;font-size:1.6em;display:block;color:var(--cobalt);margin-top:.2em}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);color:var(--cobalt);font-size:1.3em;width:1.3em}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--cobalt);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--cobalt);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+
+/* componentes comuns */
+.card .n,.tl b{font-family:var(--f-display);font-size:1.7em}
+.card{border-radius:16px}
+.quote{font-family:var(--f-display);font-size:1.35em;line-height:1.3}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--card));padding:.7em 1em}
+.tl{row-gap:26px}
+.cont{display:grid;gap:.5em}
+.cont .bar{height:22px;border-radius:11px;background:linear-gradient(90deg,var(--rose),var(--sun),var(--cobalt))}
+.cont .ends{display:flex;justify-content:space-between;gap:1em;font-family:var(--f-mono);font-size:.74em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cam{border:2px solid var(--cobalt);border-radius:18px;padding:.6em .8em .8em;background:color-mix(in srgb,var(--cobalt) var(--m,6%),var(--card));font-size:.95em}
+.cam>b{display:block;margin-bottom:.45em;font-size:.95em}
+.cam.core{background:var(--cobalt);color:#fff;border-color:var(--cobalt);text-align:center;padding:.8em}
+.cam.core b{color:#fff;margin:0}
+.rk{display:grid;gap:.5em}
+.rk div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:.8em;align-items:center}
+.rk i{display:block;height:1.1em;background:var(--rose);border-radius:6px;width:var(--w)}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72em;letter-spacing:.06em;text-transform:uppercase;padding:.15em .6em;border-radius:99px;background:var(--cobalt-soft);color:var(--cobalt);font-weight:600}
+.pill.r{background:color-mix(in srgb,var(--rose) 14%,var(--card));color:var(--rose)}
+
+/* tema desta sessão */
+
+h1,h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;line-height:1.05;text-transform:none}
+h1{font-size:clamp(2.2rem,5.4vw,4.6rem)} h2{font-size:clamp(1.6rem,3vw,2.7rem)}
+.cover{background:radial-gradient(circle at 85% 20%,var(--cobalt-soft),transparent 45%),var(--paper)}
+.cover .big{font-family:var(--f-display);font-weight:700;font-size:clamp(2.8rem,8vw,7rem);line-height:.95;letter-spacing:-.03em}
+.cover .big span{color:var(--cobalt)}
+.card{border-radius:18px;border:1px solid var(--line)}
+.poster{border-radius:18px}
+.sep{background:radial-gradient(circle at 80% 30%,#3b2a73,var(--blk) 60%)}
+.sep .tag{color:var(--sun)}
+mark{background:var(--sun);color:#0d2b28}
+.tri{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.tri>div{border-radius:18px;padding:1em 1.1em;color:#fff}
+.tri h3{color:#fff;font-family:var(--f-display);font-size:1.3em}
+.tri p,.tri li{color:#f3f0ff}
+.dep{background:#3D5A80}.est{background:#C0392B}.per{background:#7B2CBF}
+
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <span class="tag">UC 6670 · Promoção da saúde · Sessão 5 de 8 · 3h</span>
+  <div class="big">Dependências <span>sem tabus</span></div>
+  <p class="lead">Drogas, toxicodependências e dependências sem substância: o que são, porque acontecem e como se tratam.</p>
+  <p class="muted small">Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 180 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 80 min</h3><ul class="l">
+      <li>Revisão e caixa de perguntas — 10′</li>
+      <li>Classificar as drogas pelos efeitos — 30′</li>
+      <li>As principais substâncias e os seus riscos — 40′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 85 min</h3><ul class="l">
+      <li>Toxicodependência e dependências sem substância — 20′</li>
+      <li>O modelo português — 10′</li>
+      <li>Tratamento, redução de riscos e ajuda — 15′</li>
+      <li>Casos e perguntas — 15′ · Ficha — 20′ · Síntese — 5′</li></ul></div>
+  </div>
+  <p class="muted small">Intervalo de 15 minutos entre os blocos (total: 180 minutos).</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Revisão da sessão 4">
+  <span class="tag">Revisão · toca no cartão</span>
+  <h2>Lembras-te da sessão 4?</h2>
+  <div class="grid g3">
+    <button class="flip"><b>Substância psicoativa</b><span class="back">Substância que altera o funcionamento do cérebro: perceção, humor, consciência ou comportamento.</span></button>
+    <button class="flip"><b>Tolerância</b><span class="back">Precisar de mais quantidade para obter o mesmo efeito.</span></button>
+    <button class="flip"><b>Síndrome de abstinência</b><span class="back">Sintomas físicos e psicológicos ao reduzir ou parar o consumo.</span></button>
+  </div>
+  <p class="strip">Hoje: as mesmas ideias aplicadas às drogas ilegais, aos medicamentos e aos comportamentos.</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Caixa de perguntas">
+  <span class="tag">Perguntas anónimas · tarefa da sessão 4</span>
+  <h2>As vossas perguntas</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como vamos fazer</h3><ul class="l"><li>O formador lê as perguntas em voz alta (sem identificar ninguém)</li><li>Respondemos quando o tema aparecer na sessão</li><li>As que sobrarem ficam para o fim</li></ul></div>
+    <div class="poster"><h3>Regras</h3><p>Respeito, sem julgamentos, sem histórias pessoais identificáveis. Não há perguntas parvas.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Classificar as drogas" data-title="Separador: classificar as drogas">
+  <span class="tag">Parte 1</span>
+  <h1>Acelerar, travar ou distorcer</h1>
+  <p class="lead">Como se classificam as drogas pelos efeitos no sistema nervoso central.</p>
+  
+</section>
+
+<section class="slide" data-sec="Classificar as drogas" data-title="Três grandes grupos">
+  <span class="tag">Classificação pelos efeitos no sistema nervoso central</span>
+  <h2>Depressoras, estimulantes e perturbadoras</h2>
+  <div class="tri">
+    <div class="dep"><h3>Depressoras</h3><p>«Travam» o sistema nervoso: relaxam, dão sonolência, diminuem os reflexos e a respiração.</p><p><b>Ex.:</b> álcool, heroína e outros opioides, calmantes e comprimidos para dormir (benzodiazepinas).</p></div>
+    <div class="est"><h3>Estimulantes</h3><p>«Aceleram»: mais energia e alerta, coração mais rápido, menos sono e apetite.</p><p><b>Ex.:</b> cocaína e crack, anfetaminas, ecstasy (MDMA), nicotina, cafeína.</p></div>
+    <div class="per"><h3>Perturbadoras</h3><p>«Distorcem» a perceção da realidade: sons, cores, tempo, espaço.</p><p><b>Ex.:</b> LSD, cogumelos alucinogénios, canábis (perturbadora ligeira).</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Classificar as drogas" data-title="Quiz de classificação">
+  <span class="tag">Mini-quiz · em que grupo?</span>
+  <h2>Depressora, estimulante ou perturbadora?</h2>
+  <div class="grid g3">
+    <div class="quiz" data-ok="Certo: a cocaína é estimulante." data-ko="Pensa: dá energia e acelera o coração."><p><b>1.</b> Cocaína</p><div class="opts"><button class="opt">Depressora</button><button class="opt" data-ok>Estimulante</button><button class="opt">Perturbadora</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: a heroína é um opioide depressor." data-ko="Pensa: provoca sonolência e trava a respiração."><p><b>2.</b> Heroína</p><div class="opts"><button class="opt" data-ok>Depressora</button><button class="opt">Estimulante</button><button class="opt">Perturbadora</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: o LSD é alucinogénio." data-ko="Pensa: altera a perceção da realidade."><p><b>3.</b> LSD</p><div class="opts"><button class="opt">Depressora</button><button class="opt">Estimulante</button><button class="opt" data-ok>Perturbadora</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: o álcool é depressor." data-ko="Desinibe ao início, mas é um depressor."><p><b>4.</b> Álcool</p><div class="opts"><button class="opt" data-ok>Depressora</button><button class="opt">Estimulante</button><button class="opt">Perturbadora</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: as benzodiazepinas são depressoras." data-ko="São calmantes."><p><b>5.</b> Comprimidos para dormir (benzodiazepinas)</p><div class="opts"><button class="opt" data-ok>Depressora</button><button class="opt">Estimulante</button><button class="opt">Perturbadora</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: a nicotina é estimulante." data-ko="Acelera o coração."><p><b>6.</b> Nicotina</p><div class="opts"><button class="opt">Depressora</button><button class="opt" data-ok>Estimulante</button><button class="opt">Perturbadora</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Classificar as drogas" data-title="Misturar substâncias">
+  <span class="tag">Policonsumo</span>
+  <h2>Misturar aumenta o perigo</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Depressora + depressora</h3><p>Ex.: álcool + calmantes, ou álcool + heroína. Os efeitos somam-se: sonolência profunda, <b>paragem respiratória</b>.</p></div>
+    <div class="card"><h3>Estimulante + depressora</h3><p>Ex.: cocaína + álcool. Um disfarça o outro: a pessoa bebe mais e sobrecarrega o coração.</p></div>
+  </div>
+  <div class="alerta"><b>A maioria das mortes por overdose envolve mais do que uma substância.</b> Medicamentos, álcool e drogas não se misturam.</div>
+  
+</section>
+
+<section class="slide" data-sec="Classificar as drogas" data-title="Vias de consumo">
+  <span class="tag">Como se consome muda o risco</span>
+  <h2>Vias de consumo</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Fumada ou inalada</h3><p>Chega ao cérebro em segundos: efeito rápido, dependência mais rápida (ex.: crack, heroína fumada).</p></div>
+    <div class="card"><h3>Injetada</h3><p>Efeito imediato e maior risco de overdose; partilha de material transmite <b>VIH e hepatites B e C</b>.</p></div>
+    <div class="card"><h3>Snifada (nasal)</h3><p>Lesões nas fossas nasais; partilha de palhinhas pode transmitir hepatite C.</p></div>
+    <div class="card"><h3>Oral</h3><p>Efeito mais lento: risco de tomar mais «porque ainda não fez efeito» (ex.: comprimidos, bolos de canábis).</p></div>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Substâncias e riscos" data-title="Separador: substâncias e riscos">
+  <span class="tag">Parte 2</span>
+  <h1>As principais substâncias</h1>
+  <p class="lead">Efeitos procurados, riscos reais e sinais de alerta.</p>
+  
+</section>
+
+<section class="slide" data-sec="Substâncias e riscos" data-title="Canábis">
+  <span class="tag">A droga ilegal mais consumida em Portugal e na Europa</span>
+  <h2>Canábis (haxixe, erva)</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O que é</h3><p>Planta cuja principal substância ativa é o <b>THC</b>. Fuma-se (muitas vezes misturada com tabaco) ou ingere-se. A potência dos produtos atuais é muito maior do que há décadas.</p></div>
+    <div class="card"><h3>Riscos</h3><ul class="l"><li>Pior memória, atenção e motivação</li><li>Ansiedade, ataques de pânico; <b>psicose</b> em pessoas vulneráveis</li><li>Dependência (sobretudo com início na adolescência)</li><li>Condução: reflexos mais lentos</li></ul></div>
+  </div>
+  <p class="ans">«É natural» não quer dizer «é inofensivo». O consumo regular durante a adolescência é o de maior risco.</p>
+  
+</section>
+
+<section class="slide" data-sec="Substâncias e riscos" data-title="Cocaína e crack">
+  <span class="tag">Estimulantes</span>
+  <h2>Cocaína e crack</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Efeitos procurados</h3><p>Euforia, energia, sensação de confiança, menos sono e fome. O efeito é curto e é seguido de «descida» (cansaço, irritabilidade, tristeza).</p></div>
+    <div class="card"><h3>Riscos</h3><ul class="l"><li><b>Enfarte, arritmias e AVC</b>, mesmo em jovens</li><li>Ansiedade, paranoia, agressividade</li><li>Lesões nasais (snifada)</li><li>Crack (fumado): dependência muito rápida e grande degradação física e social</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Substâncias e riscos" data-title="Heroína e opioides">
+  <span class="tag">Depressores</span>
+  <h2>Heroína e outros opioides</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O que são</h3><p>Derivados do ópio ou sintéticos: heroína, morfina, metadona, fentanil e analgésicos opioides. A heroína é fumada, snifada ou injetada.</p></div>
+    <div class="card"><h3>Riscos</h3><ul class="l"><li>Dependência física intensa e abstinência muito dolorosa</li><li><b>Overdose</b>: a respiração abranda até parar</li><li>VIH e hepatites (partilha de material)</li><li>Opioides sintéticos muito potentes (ex.: fentanil): risco de overdose com doses mínimas</li></ul></div>
+  </div>
+  <div class="alerta"><b>Sinais de overdose de opioides:</b> não responde, respiração muito lenta ou ausente, lábios azulados, pupilas muito pequenas → <b>112</b>. A <b>naloxona</b> reverte a overdose.</div>
+  
+</section>
+
+<section class="slide" data-sec="Substâncias e riscos" data-title="Ecstasy e drogas de festa">
+  <span class="tag">Contextos de festa</span>
+  <h2>Ecstasy (MDMA) e outras drogas de festa</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Efeitos e riscos</h3><ul class="l"><li>Euforia, sensação de proximidade, energia</li><li><b>Golpe de calor</b> (hipertermia) e desidratação; beber água em excesso também é perigoso</li><li>Comprimidos adulterados ou com doses muito altas</li><li>Tristeza e cansaço nos dias seguintes</li></ul></div>
+    <div class="card"><h3>Outras</h3><ul class="l"><li><b>Cetamina</b>: anestésico; desorientação, lesões na bexiga</li><li><b>GHB</b>: depressor; muito perigoso com álcool; associado a abuso sexual facilitado por drogas</li><li><b>Anfetaminas</b>: estimulantes</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Substâncias e riscos" data-title="Novas substâncias psicoativas">
+  <span class="tag">«Drogas sintéticas» e «legal highs»</span>
+  <h2>Novas substâncias psicoativas</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O que são</h3><p>Substâncias sintéticas que imitam os efeitos de outras drogas (canabinoides sintéticos, catinonas…), vendidas com nomes enganadores («sais de banho», «incenso»).</p></div>
+    <div class="card"><h3>Porque são tão arriscadas</h3><p>Composição e dose desconhecidas; mudam constantemente; efeitos imprevisíveis (agitação extrema, psicose, convulsões).</p></div>
+  </div>
+  <p class="ans">Em Portugal, as «smartshops» que as vendiam foram encerradas em 2013, quando estas substâncias passaram a ser proibidas.</p>
+  
+</section>
+
+<section class="slide" data-sec="Substâncias e riscos" data-title="Drogas e condução">
+  <span class="tag">Código da Estrada e Código Penal</span>
+  <h2>Drogas, medicamentos e condução</h2>
+  <div class="grid g2">
+    <div class="card"><h3>A lei</h3><p>É proibido conduzir sob a influência de substâncias psicotrópicas; a condução nessas condições é <b>crime</b> (art.º 292.º do Código Penal). A fiscalização pode incluir testes de rastreio.</p></div>
+    <div class="card"><h3>Os efeitos</h3><ul class="l"><li>Canábis: reflexos lentos, má perceção das distâncias</li><li>Cocaína: excesso de confiança, condução agressiva</li><li>Calmantes e alguns antialérgicos: sonolência</li><li>Mistura com álcool: efeitos multiplicados</li></ul></div>
+  </div>
+  <p class="ans">Medicamentos com o pictograma de condução na embalagem: ler o folheto e perguntar ao médico ou farmacêutico se pode conduzir.</p>
+  
+</section>
+
+<section class="slide" data-sec="Substâncias e riscos" data-title="Medicamentos">
+  <span class="tag">Legais, mas com risco de dependência</span>
+  <h2>Medicamentos usados de forma errada</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Calmantes e comprimidos para dormir</h3><p>Benzodiazepinas: dependência, quedas nos idosos, perigosos com álcool.</p></div>
+    <div class="card"><h3>Analgésicos opioides</h3><p>Para dores fortes: úteis, mas com risco de dependência e overdose.</p></div>
+    <div class="card"><h3>Estimulantes</h3><p>Medicamentos para a hiperatividade usados sem receita «para estudar»: riscos cardíacos.</p></div>
+  </div>
+  <p class="ans">Regras: só com receita; na dose e pelo tempo indicados; não partilhar; não misturar com álcool; dúvidas → médico ou farmacêutico.</p>
+  
+</section>
+
+<section class="slide" data-sec="Substâncias e riscos" data-title="Overdose: o que fazer">
+  <span class="tag">Primeiros passos</span>
+  <h2>Suspeita de overdose: o que fazer</h2>
+  <ol class="order done">
+    <li><span>Garantir a própria segurança (ex.: seringas)</span></li>
+    <li><span>Chamar a pessoa e tocar-lhe; se não responde, <b>ligar 112</b></span></li>
+    <li><span>Ver se respira; se respira, <b>posição lateral de segurança</b></span></li>
+    <li><span>Se não respira: seguir as indicações do 112 (suporte básico de vida)</span></li>
+    <li><span>Não deixar a pessoa sozinha; dizer ao 112 o que foi consumido, se souber</span></li>
+  </ol>
+  <p class="muted small">Não dar café, água ou leite; não provocar o vómito; não dar duches frios.</p>
+  
+</section>
+
+<section class="slide" data-sec="Substâncias e riscos" data-title="Mitos sobre drogas">
+  <span class="tag">Mitos e factos · toca no cartão</span>
+  <h2>O que se diz por aí</h2>
+  <div class="grid g2">
+    <button class="flip"><b>«A canábis é natural, logo não faz mal.»</b><span class="back">Mito. Natural não é sinónimo de seguro; pode causar dependência e psicose em pessoas vulneráveis.</span></button>
+    <button class="flip"><b>«Experimentar uma vez não tem perigo.»</b><span class="back">Mito. Uma única vez pode causar overdose, acidente ou reação grave (sobretudo com produtos adulterados).</span></button>
+    <button class="flip"><b>«Quem é dependente é porque quer.»</b><span class="back">Mito. A dependência é uma doença que altera o cérebro; ninguém escolhe ficar dependente.</span></button>
+    <button class="flip"><b>«Em Portugal as drogas são legais.»</b><span class="back">Mito. O consumo foi descriminalizado (deixou de ser crime), mas continua proibido; o tráfico é crime.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Intervalo" data-title="Intervalo">
+  <span class="tag">Pausa · 15 minutos</span>
+  <h1>Intervalo</h1>
+  <p class="lead">No regresso: porque é que algumas pessoas ficam dependentes e outras não?</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Toxicodependência" data-title="Separador: toxicodependência">
+  <span class="tag">Parte 3</span>
+  <h1>Porque é que alguém fica dependente?</h1>
+  <p class="lead">Fatores de risco e de proteção, sinais e dependências sem substância.</p>
+  
+</section>
+
+<section class="slide" data-sec="Toxicodependência" data-title="Pessoa, substância e contexto">
+  <span class="tag">Ninguém fica dependente só por uma razão</span>
+  <h2>Fatores de risco e de proteção</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Nível</th><th>Fatores de risco</th><th>Fatores de proteção</th></tr>
+    <tr><td><b>Pessoa</b></td><td>Início precoce do consumo, impulsividade, sofrimento psicológico, predisposição genética</td><td>Autoestima, capacidade de lidar com emoções e de dizer não, projetos de vida</td></tr>
+    <tr><td><b>Família</b></td><td>Conflitos, falta de supervisão, consumos na família</td><td>Laços afetivos fortes, regras claras, diálogo</td></tr>
+    <tr><td><b>Escola e trabalho</b></td><td>Abandono escolar, desemprego, trabalho precário ou muito stressante</td><td>Sucesso escolar, emprego, sentir-se integrado</td></tr>
+    <tr><td><b>Comunidade</b></td><td>Fácil acesso às substâncias, pobreza, exclusão</td><td>Ocupação dos tempos livres, redes de apoio, serviços acessíveis</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="Toxicodependência" data-title="Como se instala a dependência">
+  <span class="tag">O cérebro aprende</span>
+  <h2>Como se instala a dependência</h2>
+  <div class="tl">
+    <div>Experimentação<b>1</b>curiosidade, pressão do grupo</div>
+    <div>Uso ocasional<b>2</b>em certas situações</div>
+    <div>Uso regular<b>3</b>o consumo ganha espaço</div>
+    <div>Uso nocivo<b>4</b>aparecem os danos</div>
+    <div>Dependência<b>5</b>perda de controlo</div>
+  </div>
+  <p class="ans">As substâncias ativam o sistema de recompensa do cérebro (dopamina). Com o tempo, o cérebro adapta-se: surgem a tolerância, a abstinência e o desejo intenso («craving»).</p>
+  
+</section>
+
+<section class="slide" data-sec="Toxicodependência" data-title="Sinais de alerta">
+  <span class="tag">Mudanças que merecem atenção</span>
+  <h2>Sinais de alerta</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Comportamento</h3><ul class="l"><li>Isolamento, novos amigos e hábitos</li><li>Mentiras, segredos</li><li>Abandono de atividades de que gostava</li></ul></div>
+    <div class="card"><h3>Escola e trabalho</h3><ul class="l"><li>Faltas e atrasos</li><li>Quebra de rendimento</li><li>Conflitos</li></ul></div>
+    <div class="card"><h3>Físicos e outros</h3><ul class="l"><li>Alterações do sono e do apetite</li><li>Olhos vermelhos, pupilas alteradas</li><li>Falta de dinheiro, desaparecimento de objetos</li></ul></div>
+  </div>
+  <p class="muted small">Um sinal isolado não prova nada: pode ter outras causas (stress, depressão, doença).</p>
+  
+</section>
+
+<section class="slide" data-sec="Toxicodependência" data-title="Dependências sem substância">
+  <span class="tag">Comportamentos aditivos</span>
+  <h2>Dependências sem substância</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Jogo a dinheiro</h3><p>Apostas desportivas, casino online, raspadinhas. Perda de controlo, dívidas, mentiras para esconder.</p><p class="small muted">É possível pedir a <b>autoexclusão</b> do jogo online junto do SRIJ.</p></div>
+    <div class="card"><h3>Videojogos</h3><p>A OMS reconhece a «perturbação do jogo» (CID-11) quando o jogo prejudica seriamente a vida durante pelo menos 12 meses.</p></div>
+    <div class="card"><h3>Ecrãs e redes sociais</h3><p>Uso problemático: perder horas de sono, ansiedade sem o telemóvel, conflitos, quebra no trabalho ou na escola.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Toxicodependência" data-title="Jogo: sinais de alerta">
+  <span class="tag">Jogo a dinheiro · apostas e casino online</span>
+  <h2>Quando o jogo deixa de ser jogo</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Sinais</h3><ul class="l"><li>Apostar cada vez mais para sentir a mesma emoção</li><li>Tentar recuperar as perdas («desta vez é que é»)</li><li>Mentir sobre o tempo e o dinheiro gastos</li><li>Pedir dinheiro emprestado, vender objetos</li></ul></div>
+    <div class="card"><h3>Porque é traiçoeiro</h3><ul class="l"><li>Disponível 24 horas no telemóvel</li><li>Publicidade e bónus constantes</li><li>Ganhos ocasionais reforçam o comportamento</li><li>Esconde-se facilmente da família</li></ul></div>
+  </div>
+  <p class="ans">Ajuda: autoexclusão no SRIJ, ICAD, médico de família, Jogadores Anónimos. Família: não pagar dívidas de jogo sem um plano de tratamento.</p>
+  
+</section>
+
+<section class="slide" data-sec="Toxicodependência" data-title="O meu tempo de ecrã">
+  <span class="tag">Tarefa da sessão 4 · reflexão individual</span>
+  <h2>E o meu telemóvel?</h2>
+  <div data-check="chk5" class="grid g2">
+    <label class="chk"><input type="checkbox"><span>Uso o telemóvel mais tempo do que tinha planeado.</span></label>
+    <label class="chk"><input type="checkbox"><span>Fico ansioso(a) ou irritado(a) quando não o tenho.</span></label>
+    <label class="chk"><input type="checkbox"><span>Já perdi horas de sono por causa dele.</span></label>
+    <label class="chk"><input type="checkbox"><span>Pego nele sem razão, quase automaticamente.</span></label>
+    <label class="chk"><input type="checkbox"><span>Já discuti com alguém por causa do tempo que passo nele.</span></label>
+    <label class="chk"><input type="checkbox"><span>Tentei reduzir e não consegui.</span></label>
+  </div>
+  <p id="chk5" class="ans"></p>
+  
+</section>
+
+<section class="slide sep" data-sec="Modelo português e tratamento" data-title="Separador: modelo português">
+  <span class="tag">Parte 4</span>
+  <h1>Tratar em vez de punir</h1>
+  <p class="lead">O modelo português, o tratamento e a redução de riscos.</p>
+  
+</section>
+
+<section class="slide" data-sec="Modelo português e tratamento" data-title="Descriminalização">
+  <span class="tag">Lei n.º 30/2000 · em vigor desde julho de 2001</span>
+  <h2>Descriminalizar não é legalizar</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O que mudou</h3><p>A aquisição e a posse de drogas <b>para consumo próprio</b> (até à quantidade necessária para 10 dias) deixaram de ser crime e passaram a <b>contraordenação</b>.</p></div>
+    <div class="card"><h3>O que não mudou</h3><p>O consumo continua <b>proibido</b>. O <b>tráfico</b> continua a ser crime, punido com prisão.</p></div>
+  </div>
+  <div class="poster"><h3>Comissões para a Dissuasão da Toxicodependência (CDT)</h3><p>A pessoa encontrada com drogas é encaminhada para uma CDT, que avalia a situação e pode aplicar sanções ou encaminhar para tratamento.</p></div>
+  
+</section>
+
+<section class="slide" data-sec="Modelo português e tratamento" data-title="Respostas integradas">
+  <span class="tag">Intervenção integrada em Portugal</span>
+  <h2>Cinco respostas que se completam</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>Prevenção</h3><p>Em escolas, famílias, trabalho e comunidade.</p></div>
+    <div class="card"><div class="n">2</div><h3>Dissuasão</h3><p>CDT: encaminhar em vez de punir.</p></div>
+    <div class="card"><div class="n">3</div><h3>Redução de riscos</h3><p>Diminuir os danos de quem ainda consome.</p></div>
+    <div class="card"><div class="n">4</div><h3>Tratamento</h3><p>Consultas, desabituação, substituição, comunidades terapêuticas.</p></div>
+    <div class="card"><div class="n">5</div><h3>Reinserção</h3><p>Emprego, formação, habitação, laços sociais.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Modelo português e tratamento" data-title="Prevenção que funciona">
+  <span class="tag">Prevenção</span>
+  <h2>O que funciona (e o que não funciona) na prevenção</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Funciona melhor</h3><ul class="l"><li>Desenvolver competências: lidar com emoções, decidir, dizer não</li><li>Envolver a família e a escola</li><li>Informação rigorosa e adequada à idade</li><li>Alternativas de ocupação e de pertença</li></ul></div>
+    <div class="card"><h3>Funciona pior</h3><ul class="l"><li>Campanhas só baseadas no medo</li><li>Exageros que os jovens reconhecem como falsos</li><li>Sessões isoladas, sem continuidade</li><li>Estigmatizar quem consome</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Modelo português e tratamento" data-title="Tratamento">
+  <span class="tag">A dependência trata-se</span>
+  <h2>Como se trata uma toxicodependência</h2>
+  <div class="grid g2">
+    <button class="flip"><b>Consulta e acompanhamento</b><span class="back">Avaliação por equipa (médico, psicólogo, enfermeiro, assistente social) e plano individual. Gratuito no SNS.</span></button>
+    <button class="flip"><b>Desabituação</b><span class="back">Parar o consumo com apoio médico, para controlar a síndrome de abstinência.</span></button>
+    <button class="flip"><b>Tratamento de substituição</b><span class="back">Na dependência de opioides: metadona ou buprenorfina, com prescrição e acompanhamento. Permite estabilizar a vida.</span></button>
+    <button class="flip"><b>Comunidade terapêutica</b><span class="back">Internamento prolongado num ambiente estruturado, com programa terapêutico e de reinserção.</span></button>
+  </div>
+  <p class="ans">Recaídas são frequentes e fazem parte do processo de recuperação, como noutras doenças crónicas.</p>
+  
+</section>
+
+<section class="slide" data-sec="Modelo português e tratamento" data-title="Redução de riscos">
+  <span class="tag">Encontrar as pessoas onde elas estão</span>
+  <h2>Redução de riscos e minimização de danos</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Material esterilizado</h3><p>Programas de troca de seringas (ex.: nas farmácias): menos VIH e hepatites.</p></div>
+    <div class="card"><h3>Equipas de rua</h3><p>Contacto, cuidados básicos, rastreios e encaminhamento para tratamento.</p></div>
+    <div class="card"><h3>Naloxona e consumo vigiado</h3><p>Antídoto para overdoses de opioides; programas de consumo vigiado em Lisboa e no Porto.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Modelo português e tratamento" data-title="Onde pedir ajuda">
+  <span class="tag">Recursos</span>
+  <h2>Onde pedir ajuda</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Serviços públicos</h3><ul class="l"><li>Médico de família / centro de saúde</li><li><b>ICAD</b> — consultas de comportamentos aditivos e dependências</li><li>Linha Vida (ICAD) — atendimento telefónico anónimo</li><li>Linha SNS 24 — 808 24 24 24 · Emergência — 112</li></ul></div>
+    <div class="card"><h3>Sociedade civil</h3><ul class="l"><li>Narcóticos Anónimos, Jogadores Anónimos (ajuda mútua)</li><li>Organizações com equipas de rua e comunidades terapêuticas</li><li>Jogo: autoexclusão no SRIJ</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Casos: instruções">
+  <span class="tag">Trabalho de grupo · 10 minutos</span>
+  <h2>Três casos para pensar</h2>
+  <div class="grid g3">
+    <div class="poster"><h3>Caso 1 — Tiago, 17 anos</h3><p>Fuma canábis todos os dias antes das aulas do curso profissional; as notas baixaram e diz que «só assim consegue relaxar».</p></div>
+    <div class="poster"><h3>Caso 2 — Paula, 38 anos</h3><p>Aposta online todas as noites; já pediu dinheiro emprestado a colegas e esconde as perdas do marido.</p></div>
+    <div class="poster"><h3>Caso 3 — Festa</h3><p>Num festival, um amigo tomou um comprimido, está a ferver, confuso e já não bebe água.</p></div>
+  </div>
+  <ul class="l"><li>Que riscos e sinais identificam?</li><li>O que fariam ou diriam?</li><li>A que recurso recorrer?</li></ul>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Respostas às perguntas">
+  <span class="tag">Caixa de perguntas · 5 minutos</span>
+  <h2>As perguntas que faltam</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Substâncias e efeitos</h3><p class="muted">Responder com base nas partes 1 e 2.</p></div>
+    <div class="card"><h3>Lei e consequências</h3><p class="muted">Descriminalização, condução, CDT.</p></div>
+    <div class="card"><h3>Ajuda e tratamento</h3><p class="muted">Onde ir, como ajudar alguém.</p></div>
+  </div>
+  <p class="muted small">Perguntas que exijam resposta individual ou médica: indicar o recurso adequado.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Ficha online">
+  <span class="tag">Avaliação formativa · 20 minutos</span>
+  <h2>Ficha de trabalho online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como funciona</h3><ul class="l"><li>Abre a ligação dada pelo formador</li><li>Responde a todos os grupos de questões</li><li>Não saias da página: as saídas ficam registadas</li><li>No fim, submete</li></ul></div>
+    <div class="poster"><h3>O que sai</h3><p>I. Classificação e substâncias<br>II. Toxicodependência e dependências sem substância<br>III. Modelo português, tratamento e ajuda</p></div>
+  </div>
+  <p class="ans">Ligação da ficha: <a href="https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S05" target="_blank" rel="noopener"><b>abrir a ficha UC6670-S05</b></a><br><span class="small muted" style="word-break:break-all">https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S05</span></p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Síntese final">
+  <span class="tag">Três ideias para levar</span>
+  <h2>O que levamos hoje</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">3</div><h3>grupos de drogas</h3><p>Depressoras, estimulantes e perturbadoras — e misturar é sempre mais perigoso.</p></div>
+    <div class="card"><div class="n">P+S+C</div><h3>pessoa, substância, contexto</h3><p>A dependência é uma doença com muitas causas, não uma falha moral.</p></div>
+    <div class="card"><div class="n">2001</div><h3>tratar em vez de punir</h3><p>Descriminalizar não é legalizar; há tratamento e há ajuda.</p></div>
+  </div>
+  <p class="strip">Próxima sessão: sexualidade e planeamento familiar.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Tarefa para a sessão 6">
+  <span class="tag">Para a próxima sessão</span>
+  <h2>Tarefa</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Nova caixa de perguntas</h3><p>Escreve, sem nome, uma pergunta sobre sexualidade, relações, contraceção ou planeamento familiar.</p></div>
+    <div class="card"><h3>Pesquisa rápida</h3><ul class="l"><li>No portal do SNS 24, procura «planeamento familiar»</li><li>Anota uma coisa que não sabias</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prática e fecho" data-title="Sumário">
+  <span class="tag">Sumário · sessão 5</span>
+  <h2>Sumário</h2>
+  <p class="quote">Classificação das drogas: depressoras, estimulantes e perturbadoras; policonsumo e vias de consumo. Canábis, cocaína e crack, heroína e opioides, drogas de festa, novas substâncias psicoativas e medicamentos: efeitos e riscos; overdose. Toxicodependência: fatores de risco e de proteção, instalação e sinais de alerta; dependências sem substância. O modelo português: descriminalização, CDT, prevenção, redução de riscos, tratamento e reinserção; onde pedir ajuda. Análise de casos. Resolução da ficha de trabalho n.º 5.</p>
+  
+</section>
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — tudo assinalado.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,653 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fumo e copos: a conta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root{--paper:#F3F1EE;--card:#FFFFFF;--ink:#1E1B18;--muted:#5E5750;--line:#DDD6CE;--cobalt:#B4531B;--sun:#F0B429;--rose:#C0392B;--ok:#2E7D32;--cobalt-soft:#F6E3D6;--sun-soft:#FCEFCB;--blk:#2B2622;--f-display:"Space Grotesk","Segoe UI",sans-serif;--f-body:"IBM Plex Sans","Segoe UI",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#151311;--card:#201C19;--ink:#F1ECE6;--muted:#B3A99F;--line:#3A332D;--cobalt:#F08A4B;--sun:#F5C451;--rose:#FF7B6B;--ok:#7BC47F;--cobalt-soft:#3A2516;--sun-soft:#3B2E10;--blk:#0E0C0A;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#151311;--card:#201C19;--ink:#F1ECE6;--muted:#B3A99F;--line:#3A332D;--cobalt:#F08A4B;--sun:#F5C451;--rose:#FF7B6B;--ok:#7BC47F;--cobalt-soft:#3A2516;--sun-soft:#3B2E10;--blk:#0E0C0A;color-scheme:dark}
+
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.25vw + .45vh,21px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);font-weight:600}
+h1,h2{font-family:var(--f-display);font-weight:400;line-height:1.02;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7.2vw,6.4rem)}
+h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+h3{font-size:1.08em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.18em;max-width:60ch}
+.muted{color:var(--muted)}
+mark{background:var(--sun);color:#121833;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--cobalt)}
+.small{font-size:.86em}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:1em 1.1em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.2em;line-height:1;color:var(--cobalt)}
+.poster{background:var(--blk);color:#fff;padding:1.1em 1.3em}
+.poster h3,.poster p{color:#fff}
+.quote{border-left:6px solid var(--sun);padding:.4em 0 .4em 1em;font-size:1.15em;max-width:62ch}
+.strip{background:var(--sun);color:#121833;padding:.6em 1em;font-weight:600}
+.strip *{color:#121833}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.6em .8em;vertical-align:top}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-size:clamp(3rem,10vw,9rem);line-height:.92;text-transform:uppercase}
+.cover .big span{color:var(--cobalt)}
+.sep{justify-content:center;background:var(--blk);color:#fff}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#fff}
+.sep p{color:#E4E9FF}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:5px solid var(--sun);padding:.7em 1em}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.45em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 14%,var(--card))}
+.fb{font-weight:600;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--cobalt);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--cobalt);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.6em .8em}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--cobalt)}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl div{padding:.7em .7em 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-11px;left:0;width:14px;height:14px;background:var(--sun);border:3px solid var(--ink)}
+.tl b{font-family:var(--f-display);font-weight:400;font-size:1.6em;display:block;color:var(--cobalt);margin-top:.2em}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);color:var(--cobalt);font-size:1.3em;width:1.3em}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--cobalt);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--cobalt);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+
+/* componentes comuns */
+.card .n,.tl b{font-family:var(--f-display);font-size:1.7em}
+.card{border-radius:16px}
+.quote{font-family:var(--f-display);font-size:1.35em;line-height:1.3}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--card));padding:.7em 1em}
+.tl{row-gap:26px}
+.cont{display:grid;gap:.5em}
+.cont .bar{height:22px;border-radius:11px;background:linear-gradient(90deg,var(--rose),var(--sun),var(--cobalt))}
+.cont .ends{display:flex;justify-content:space-between;gap:1em;font-family:var(--f-mono);font-size:.74em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cam{border:2px solid var(--cobalt);border-radius:18px;padding:.6em .8em .8em;background:color-mix(in srgb,var(--cobalt) var(--m,6%),var(--card));font-size:.95em}
+.cam>b{display:block;margin-bottom:.45em;font-size:.95em}
+.cam.core{background:var(--cobalt);color:#fff;border-color:var(--cobalt);text-align:center;padding:.8em}
+.cam.core b{color:#fff;margin:0}
+.rk{display:grid;gap:.5em}
+.rk div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:.8em;align-items:center}
+.rk i{display:block;height:1.1em;background:var(--rose);border-radius:6px;width:var(--w)}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72em;letter-spacing:.06em;text-transform:uppercase;padding:.15em .6em;border-radius:99px;background:var(--cobalt-soft);color:var(--cobalt);font-weight:600}
+.pill.r{background:color-mix(in srgb,var(--rose) 14%,var(--card));color:var(--rose)}
+
+/* tema desta sessão */
+
+h1,h2{font-family:var(--f-display);font-weight:700;letter-spacing:-.02em;line-height:1.02;text-transform:none}
+h1{font-size:clamp(2.3rem,5.8vw,5rem)} h2{font-size:clamp(1.7rem,3.3vw,2.9rem)}
+.cover{background:var(--blk);color:#F1ECE6}
+.cover .tag{color:var(--sun)} .cover .muted{color:#B3A99F} .cover .lead{color:#E9E2DA}
+.cover .big{font-family:var(--f-display);font-weight:700;font-size:clamp(3rem,9vw,8rem);line-height:.92;letter-spacing:-.03em}
+.cover .big span{color:var(--sun)}
+.card{border-radius:10px;border:1px solid var(--line);border-bottom:4px solid var(--cobalt)}
+.sep{background:linear-gradient(160deg,var(--blk),#4A3426)}
+.order li{border-radius:8px}
+.order li .d{color:var(--cobalt);font-weight:700;margin-left:auto;text-align:right}
+.kpi{font-family:var(--f-display);font-weight:700;font-size:clamp(2.4rem,6vw,4.6rem);line-height:1;color:var(--cobalt)}
+.glass{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px}
+.glass div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:.8em;text-align:center}
+.glass b{display:block;font-family:var(--f-display);font-size:1.25em}
+
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <span class="tag">UC 6670 · Promoção da saúde · Sessão 4 de 8 · 3h</span>
+  <div class="big">Fumo e copos: <span>a conta</span></div>
+  <p class="lead">Tabaco e álcool: o que fazem ao corpo, o que diz a lei e como se previne e se pede ajuda.</p>
+  <p class="muted small">Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 180 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 80 min</h3><ul class="l">
+      <li>Revisão e «detetive da publicidade» — 10′</li>
+      <li>Conceitos: uso, abuso e dependência — 10′</li>
+      <li>Tabaco, cigarro eletrónico e tabaco aquecido — 45′</li>
+      <li>Deixar de fumar — 15′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 85 min</h3><ul class="l">
+      <li>Álcool: bebida-padrão e alcoolemia — 20′</li>
+      <li>Consequências, lei e condução — 15′</li>
+      <li>Pressão dos outros e onde pedir ajuda — 10′</li>
+      <li>Casos em grupo — 15′ · Ficha online — 20′ · Síntese — 5′</li></ul></div>
+  </div>
+  <p class="muted small">Intervalo de 15 minutos entre os blocos (incluído).</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Revisão da sessão 3">
+  <span class="tag">Revisão · toca no cartão</span>
+  <h2>Lembras-te da sessão 3?</h2>
+  <div class="grid g3">
+    <button class="flip"><b>Atividade física recomendada (adultos)</b><span class="back">150 a 300 minutos por semana de atividade moderada, mais força em 2 ou mais dias.</span></button>
+    <button class="flip"><b>FITT</b><span class="back">Frequência, Intensidade, Tempo e Tipo.</span></button>
+    <button class="flip"><b>O álcool ajuda a dormir?</b><span class="back">Não: pode ajudar a adormecer, mas fragmenta o sono e piora a sua qualidade.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Detetive da publicidade">
+  <span class="tag">Tarefa da sessão 3 · partilha · 7 minutos</span>
+  <h2>O que encontraste?</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Onde?</h3><p>Anúncios, séries, filmes, redes sociais, festivais, desporto…</p></div>
+    <div class="card"><h3>Que mensagem?</h3><p>Diversão, amizade, sucesso, sedução, relaxe, «ser adulto»…</p></div>
+    <div class="card"><h3>Avisos de saúde?</h3><p>Apareciam? Com que destaque?</p></div>
+  </div>
+  <p class="strip">A publicidade raramente mostra o dia seguinte, a dependência ou a doença.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Conceitos" data-title="Separador: conceitos">
+  <span class="tag">Parte 1</span>
+  <h1>Legal não quer dizer inofensivo</h1>
+  <p class="lead">Substâncias psicoativas, uso, abuso e dependência.</p>
+  
+</section>
+
+<section class="slide" data-sec="Conceitos" data-title="Substância psicoativa">
+  <span class="tag">Definição</span>
+  <h2>O que é uma substância psicoativa?</h2>
+  <p class="quote">Substância que, quando consumida, altera o funcionamento do cérebro: a perceção, o humor, a consciência ou o comportamento.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Legais</h3><p>Álcool, tabaco (nicotina), cafeína, medicamentos com receita.</p></div>
+    <div class="card"><h3>Ilegais</h3><p>Canábis (uso não medicinal), cocaína, heroína, ecstasy… (sessão 5).</p></div>
+    <div class="card"><h3>Ponto comum</h3><p>Podem causar dependência. Ser legal não significa ser seguro.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Conceitos" data-title="Uso, abuso e dependência">
+  <span class="tag">Um contínuo de consumos</span>
+  <h2>Uso, uso nocivo e dependência</h2>
+  <div class="grid g3">
+    <div class="card"><span class="pill">Uso</span><h3>Consumo ocasional</h3><p>Ainda assim, com riscos (ex.: acidente após beber).</p></div>
+    <div class="card"><span class="pill r">Uso nocivo</span><h3>Já causa danos</h3><p>À saúde física ou mental, ao trabalho, à família, à segurança.</p></div>
+    <div class="card"><span class="pill r">Dependência</span><h3>Perda de controlo</h3><p>Desejo intenso, dificuldade em parar, continuar apesar dos danos.</p></div>
+  </div>
+  <div class="grid g2">
+    <button class="flip"><b>Tolerância</b><span class="back">Precisar de quantidades cada vez maiores para obter o mesmo efeito.</span></button>
+    <button class="flip"><b>Síndrome de abstinência</b><span class="back">Sintomas físicos e psicológicos quando se reduz ou para o consumo (ex.: irritabilidade, ansiedade, tremores).</span></button>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Tabaco" data-title="Separador: tabaco">
+  <span class="tag">Parte 2</span>
+  <h1>Tabaco: o que há no fumo</h1>
+  <p class="lead">Nicotina, alcatrão, monóxido de carbono — e as novas formas de consumo.</p>
+  
+</section>
+
+<section class="slide" data-sec="Tabaco" data-title="Os números do tabaco">
+  <span class="tag">Organização Mundial da Saúde</span>
+  <h2>Os números do tabaco</h2>
+  <div class="grid g3">
+    <div class="card"><div class="kpi">8 M</div><p>de mortes por ano no mundo, segundo a OMS.</p></div>
+    <div class="card"><div class="kpi">1,3 M</div><p>dessas mortes são de não fumadores expostos ao fumo dos outros.</p></div>
+    <div class="card"><div class="kpi">1 em 2</div><p>fumadores pode morrer de uma doença causada pelo tabaco (até metade).</p></div>
+  </div>
+  <p class="strip">O tabaco é a principal causa evitável de doença e de morte prematura.</p>
+  
+</section>
+
+<section class="slide" data-sec="Tabaco" data-title="O que há no fumo">
+  <span class="tag">Milhares de substâncias químicas · dezenas cancerígenas</span>
+  <h2>O que há no fumo do cigarro?</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Nicotina</h3><p>Responsável pela <b>dependência</b>. Chega ao cérebro em poucos segundos; acelera o coração e contrai os vasos.</p></div>
+    <div class="card"><h3>Alcatrão</h3><p>Mistura de substâncias que se deposita nos pulmões; contém a maioria dos <b>cancerígenos</b>.</p></div>
+    <div class="card"><h3>Monóxido de carbono</h3><p>Gás que ocupa o lugar do oxigénio no sangue: <b>menos oxigénio</b> para o coração e os músculos.</p></div>
+  </div>
+  <p class="muted small">O fumo do tabaco contém milhares de substâncias químicas, das quais dezenas são reconhecidas como cancerígenas (ex.: benzeno, formaldeído, arsénio).</p>
+  
+</section>
+
+<section class="slide" data-sec="Tabaco" data-title="Consequências do tabaco">
+  <span class="tag">Da cabeça aos pés</span>
+  <h2>O que o tabaco faz ao corpo</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Doenças</h3><ul class="l"><li><b>Cancro</b>: pulmão, boca, laringe, esófago, bexiga, pâncreas, colo do útero…</li><li><b>DPOC</b> (doença pulmonar obstrutiva crónica), bronquite crónica, enfisema</li><li><b>Enfarte e AVC</b>; má circulação nas pernas</li></ul></div>
+    <div class="card"><h3>Outros efeitos</h3><ul class="l"><li>Menos fôlego e pior desempenho físico</li><li>Problemas de fertilidade; na gravidez, risco para o bebé</li><li>Envelhecimento da pele, mau hálito, dentes amarelos</li><li>Gastos: um maço por dia são centenas de euros por ano</li></ul></div>
+  </div>
+  <button class="btn" data-reveal="r41">Calcular: um maço por dia a 5,50 € durante um ano</button>
+  <div id="r41" class="ans" hidden>5,50 € × 365 = <b>2 007,50 €</b> por ano (preço do maço indicativo).</div>
+  
+</section>
+
+<section class="slide" data-sec="Tabaco" data-title="Fumo passivo">
+  <span class="tag">Fumo em segunda e terceira mão</span>
+  <h2>Quem não fuma também é afetado</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Fumo passivo (segunda mão)</h3><p>Respirar o fumo de outros. Nos adultos: doenças cardiovasculares e cancro do pulmão. Nas crianças: asma, otites, infeções respiratórias.</p></div>
+    <div class="card"><h3>Terceira mão</h3><p>Resíduos do fumo que ficam no carro, nos sofás, na roupa e nas paredes e que se libertam durante muito tempo.</p></div>
+  </div>
+  <p class="ans">Não existe um nível seguro de exposição ao fumo do tabaco. Abrir a janela não chega: casa e carro sem fumo.</p>
+  
+</section>
+
+<section class="slide" data-sec="Tabaco" data-title="Cigarro eletrónico e tabaco aquecido">
+  <span class="tag">Novos produtos · velhos problemas</span>
+  <h2>Cigarro eletrónico e tabaco aquecido</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Cigarro eletrónico</h3><p>Aquece um líquido (geralmente com <b>nicotina</b>, aromas e outros químicos) e produz um aerossol. Não tem combustão, mas não é inofensivo.</p></div>
+    <div class="card"><h3>Tabaco aquecido</h3><p>Aquece tabaco verdadeiro sem o queimar. Contém nicotina e substâncias tóxicas. Em Portugal está equiparado ao tabaco convencional em várias regras.</p></div>
+  </div>
+  <div class="alerta"><b>Atenção:</b> criam e mantêm a dependência de nicotina; os aromas e o design atraem jovens; os efeitos a longo prazo ainda não são bem conhecidos.</div>
+  
+</section>
+
+<section class="slide" data-sec="Tabaco" data-title="O que diz a lei">
+  <span class="tag">Lei n.º 37/2007, com alterações posteriores</span>
+  <h2>Tabaco: o que diz a lei em Portugal</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Proibido</h3><ul class="l"><li>Fumar em locais fechados de uso público, locais de trabalho, transportes públicos e estabelecimentos de saúde e de ensino</li><li>Vender tabaco a menores de 18 anos</li><li>Publicidade ao tabaco</li><li>Fumar em carros com menores</li></ul></div>
+    <div class="card"><h3>Obrigatório</h3><ul class="l"><li>Advertências de saúde com imagens nas embalagens</li><li>Sinalização de proibição de fumar</li></ul><p class="muted small">As regras aplicam-se, em grande parte, também aos cigarros eletrónicos e ao tabaco aquecido.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Tabaco" data-title="Mitos do tabaco">
+  <span class="tag">Mitos e factos · toca no cartão</span>
+  <h2>O que se diz sobre fumar</h2>
+  <div class="grid g2">
+    <button class="flip"><b>«Fumo poucos cigarros, não faz mal.»</b><span class="back">Mito. Mesmo 1 a 4 cigarros por dia aumentam o risco de doença cardiovascular e de cancro.</span></button>
+    <button class="flip"><b>«Os cigarros light são mais seguros.»</b><span class="back">Mito. O fumador tende a inalar mais fundo; o risco mantém-se. As designações «light» foram proibidas na UE.</span></button>
+    <button class="flip"><b>«Fumar acalma.»</b><span class="back">Mito. O alívio é o fim da ansiedade da abstinência de nicotina. A nicotina aumenta o ritmo cardíaco.</span></button>
+    <button class="flip"><b>«Já fumo há muito tempo, não vale a pena deixar.»</b><span class="back">Mito. Deixar de fumar traz benefícios em qualquer idade, logo nas primeiras horas.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Deixar de fumar" data-title="Benefícios de deixar de fumar">
+  <span class="tag">Linha do tempo · ordena e depois confirma</span>
+  <h2>O que acontece quando se deixa de fumar?</h2>
+  <ol class="order" id="ord41">
+    <li data-o="4"><span>Risco de doença coronária reduz-se para cerca de metade do de um fumador</span><span class="d" hidden>1 ano</span></li>
+    <li data-o="2"><span>O nível de monóxido de carbono no sangue normaliza</span><span class="d" hidden>12 horas</span></li>
+    <li data-o="6"><span>Risco de doença coronária igual ao de quem nunca fumou</span><span class="d" hidden>15 anos</span></li>
+    <li data-o="1"><span>O ritmo cardíaco e a tensão arterial baixam</span><span class="d" hidden>20 minutos</span></li>
+    <li data-o="5"><span>Risco de morrer de cancro do pulmão reduz-se para cerca de metade</span><span class="d" hidden>10 anos</span></li>
+    <li data-o="3"><span>A circulação e a função pulmonar melhoram; menos tosse e falta de ar</span><span class="d" hidden>2 semanas a 9 meses</span></li>
+  </ol>
+  <button class="btn" data-ordenar="ord41">Ordenar e mostrar os tempos</button>
+  
+</section>
+
+<section class="slide" data-sec="Deixar de fumar" data-title="Como deixar de fumar">
+  <span class="tag">Não é falta de força de vontade: é uma dependência</span>
+  <h2>Como deixar de fumar</h2>
+  <div class="grid g3">
+    <div class="card"><h3>1. Preparar</h3><p>Escolher um dia; identificar as situações em que se fuma (café, stress, álcool, depois das refeições); retirar cinzeiros e isqueiros.</p></div>
+    <div class="card"><h3>2. Pedir ajuda</h3><p><b>Consultas de cessação tabágica</b> no SNS (pedir no centro de saúde); farmácia; Linha SNS 24 — 808 24 24 24. A medicação aumenta as hipóteses de sucesso.</p></div>
+    <div class="card"><h3>3. Aguentar a vontade</h3><p>A vontade intensa dura poucos minutos: beber água, mudar de sítio, respirar fundo, mascar pastilha sem açúcar, caminhar.</p></div>
+  </div>
+  <p class="ans">Muitas pessoas precisam de várias tentativas. Uma recaída não é um fracasso: é uma aprendizagem para a próxima tentativa.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Intervalo" data-title="Intervalo">
+  <span class="tag">Pausa · 15 minutos</span>
+  <h1>Intervalo</h1>
+  <p class="lead">No regresso: o álcool.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Álcool" data-title="Separador: álcool">
+  <span class="tag">Parte 3</span>
+  <h1>Álcool: o que conta é o álcool puro</h1>
+  <p class="lead">Bebida-padrão, alcoolemia e efeitos no corpo.</p>
+  
+</section>
+
+<section class="slide" data-sec="Álcool" data-title="Bebida-padrão">
+  <span class="tag">Unidade de bebida-padrão ≈ 10 g de álcool puro</span>
+  <h2>Copos diferentes, o mesmo álcool</h2>
+  <div class="glass">
+    <div><b>Cerveja</b>1 imperial (250 ml, 5%)</div>
+    <div><b>Vinho</b>1 copo (100 ml, 12%)</div>
+    <div><b>Vinho do Porto</b>1 cálice (60 ml, 20%)</div>
+    <div><b>Bebida destilada</b>1 dose (30 ml, 40%)</div>
+  </div>
+  <p class="quote">Gramas de álcool = ml × % vol × 0,8 ÷ 100</p>
+  <button class="btn" data-reveal="r42">Exemplo: uma garrafa de cerveja de 330 ml a 5%</button>
+  <div id="r42" class="ans" hidden>330 × 5 × 0,8 ÷ 100 = <b>13,2 g</b> ≈ 1,3 bebidas-padrão.</div>
+  
+</section>
+
+<section class="slide" data-sec="Álcool" data-title="Calcular bebidas-padrão">
+  <span class="tag">Mini-quiz · aproximadamente quantas bebidas-padrão?</span>
+  <h2>Faz as contas</h2>
+  <div class="grid g2">
+    <div class="quiz" data-ok="Certo: 750 × 13 × 0,8 ÷ 100 = 78 g ≈ 8 bebidas." data-ko="Faz a conta: ml × % × 0,8 ÷ 100 e divide por 10."><p><b>1.</b> Uma garrafa de vinho (750 ml, 13%)</p><div class="opts"><button class="opt">3</button><button class="opt">5</button><button class="opt" data-ok>8</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: 500 × 5 × 0,8 ÷ 100 = 20 g ≈ 2 bebidas." data-ko="Uma caneca de meio litro não é uma imperial."><p><b>2.</b> Uma caneca de cerveja (500 ml, 5%)</p><div class="opts"><button class="opt">1</button><button class="opt" data-ok>2</button><button class="opt">4</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: 60 × 40 × 0,8 ÷ 100 ≈ 19 g ≈ 2 bebidas." data-ko="Uma dose dupla tem o dobro."><p><b>3.</b> Uma dose dupla de whisky (60 ml, 40%)</p><div class="opts"><button class="opt">1</button><button class="opt" data-ok>2</button><button class="opt">6</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: 6 × 13,2 g ≈ 79 g ≈ 8 bebidas." data-ko="Cada garrafa de 330 ml a 5% tem cerca de 1,3 bebidas."><p><b>4.</b> Seis garrafas de cerveja (330 ml, 5%) numa noite</p><div class="opts"><button class="opt">4</button><button class="opt" data-ok>8</button><button class="opt">12</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Álcool" data-title="Alcoolemia e efeitos">
+  <span class="tag">Taxa de álcool no sangue (g/l) · efeitos aproximados</span>
+  <h2>O que o álcool faz ao cérebro</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Taxa (g/l)</th><th>Efeitos frequentes</th></tr>
+    <tr><td>0,2 – 0,5</td><td>Desinibição, falsa sensação de confiança; os reflexos já começam a falhar</td></tr>
+    <tr><td>0,5 – 0,8</td><td>Pior coordenação e visão; avaliação errada das distâncias e do risco</td></tr>
+    <tr><td>0,8 – 1,5</td><td>Fala arrastada, desequilíbrio, reações lentas, comportamento impulsivo</td></tr>
+    <tr><td>1,5 – 3,0</td><td>Embriaguez evidente, confusão, vómitos, perda de memória</td></tr>
+    <tr><td>&gt; 3,0</td><td>Risco de coma alcoólico e de morte (paragem respiratória)</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="Álcool" data-title="Intoxicação alcoólica">
+  <span class="tag">Primeiros passos · em caso de dúvida, 112</span>
+  <h2>Quando alguém bebeu demais</h2>
+  <div class="grid g2">
+    <div class="card"><h3 style="color:var(--rose)">Sinais de perigo</h3><ul class="l"><li>Não acorda ou não responde</li><li>Respiração lenta ou irregular</li><li>Pele fria, pálida ou azulada</li><li>Vómitos estando inconsciente; convulsões</li></ul></div>
+    <div class="card"><h3>O que fazer</h3><ul class="l"><li><b>Ligar 112</b></li><li>Não deixar a pessoa sozinha</li><li>Se inconsciente mas a respirar: posição lateral de segurança</li><li>Não dar café, não dar duche frio, não forçar a vomitar</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Álcool" data-title="Consequências do álcool">
+  <span class="tag">A curto e a longo prazo</span>
+  <h2>Consequências do consumo de álcool</h2>
+  <div class="grid g2">
+    <div class="card"><h3>No corpo</h3><ul class="l"><li><b>Fígado</b>: fígado gordo, hepatite alcoólica, cirrose</li><li><b>Cancro</b>: boca, garganta, esófago, fígado, intestino, mama</li><li>Hipertensão, arritmias, AVC; pancreatite</li><li>Na gravidez: síndrome alcoólica fetal</li></ul></div>
+    <div class="card"><h3>Na vida</h3><ul class="l"><li>Acidentes rodoviários, de trabalho e quedas</li><li>Violência e conflitos familiares</li><li>Faltas e perda de emprego</li><li>Ansiedade, depressão e dependência</li></ul></div>
+  </div>
+  <p class="strip">Segundo a OMS, não existe um nível de consumo de álcool seguro para a saúde.</p>
+  
+</section>
+
+<section class="slide" data-sec="Álcool" data-title="Álcool e condução">
+  <span class="tag">Código da Estrada</span>
+  <h2>Álcool e condução</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Taxa de álcool no sangue</th><th>Situação</th></tr>
+    <tr><td>a partir de 0,5 g/l</td><td>Proibido conduzir (contraordenação grave)</td></tr>
+    <tr><td>a partir de 0,8 g/l</td><td>Contraordenação muito grave</td></tr>
+    <tr><td>a partir de 1,2 g/l</td><td><b>Crime</b> (condução em estado de embriaguez)</td></tr>
+    <tr><td>a partir de 0,2 g/l</td><td>Proibido para condutores em regime probatório (carta há menos de 3 anos) e profissionais (táxis, pesados, transporte de crianças, emergência)</td></tr>
+  </table></div>
+  <p class="ans">A única taxa segura para conduzir é 0,0 g/l. Se beber, não conduza: táxi, transporte público ou condutor designado.</p>
+  
+</section>
+
+<section class="slide" data-sec="Álcool" data-title="Álcool e menores">
+  <span class="tag">Decreto-Lei n.º 106/2015</span>
+  <h2>Álcool e menores de idade</h2>
+  <div class="grid g2">
+    <div class="card"><h3>A lei</h3><p>É proibido vender, disponibilizar ou permitir o consumo de bebidas alcoólicas a menores de 18 anos em locais públicos e abertos ao público.</p></div>
+    <div class="card"><h3>Porquê?</h3><p>O cérebro desenvolve-se até cerca dos 25 anos. Começar a beber cedo aumenta o risco de dependência e de danos na memória e na aprendizagem.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Álcool" data-title="Gravidez, medicamentos e trabalho">
+  <span class="tag">Situações em que a recomendação é zero álcool</span>
+  <h2>Quando não se deve beber</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Gravidez e amamentação</h3><p>O álcool passa para o bebé. Não há quantidade segura: pode causar perturbações do espetro alcoólico fetal.</p></div>
+    <div class="card"><h3>Com medicamentos</h3><p>Calmantes, comprimidos para dormir, analgésicos fortes, antialérgicos, antidiabéticos… Ler o folheto e perguntar ao farmacêutico.</p></div>
+    <div class="card"><h3>A trabalhar e a conduzir</h3><p>Máquinas, alturas, veículos, cuidar de outras pessoas: o álcool aumenta o risco de acidente.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Álcool" data-title="Mitos do álcool">
+  <span class="tag">Mitos e factos · toca no cartão</span>
+  <h2>O que se diz sobre beber</h2>
+  <div class="grid g2">
+    <button class="flip"><b>«O álcool aquece.»</b><span class="back">Mito. Dilata os vasos da pele: dá sensação de calor, mas o corpo perde calor mais depressa (risco de hipotermia).</span></button>
+    <button class="flip"><b>«Um café e passa.»</b><span class="back">Mito. Só o tempo elimina o álcool. O café acorda, mas não baixa a alcoolemia.</span></button>
+    <button class="flip"><b>«Cerveja não é álcool a sério.»</b><span class="back">Mito. Uma imperial tem o mesmo álcool que um copo de vinho ou uma dose de destilada.</span></button>
+    <button class="flip"><b>«Quem aguenta muito não tem problema.»</b><span class="back">Mito. Aguentar muito pode ser sinal de tolerância, que é um passo para a dependência.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Prevenção e ajuda" data-title="Separador: prevenção e ajuda">
+  <span class="tag">Parte 4</span>
+  <h1>Dizer não e pedir ajuda</h1>
+  <p class="lead">Pressão dos outros, sinais de alerta e recursos em Portugal.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prevenção e ajuda" data-title="Dizer não">
+  <span class="tag">Comunicação assertiva</span>
+  <h2>Como recusar sem conflito</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Simples e firme</h3><p>«Não, obrigado. Hoje não me apetece.»</p></div>
+    <div class="card"><h3>Com alternativa</h3><p>«Eu bebo um sumo / uma água com gás.»</p></div>
+    <div class="card"><h3>Com razão própria</h3><p>«Vou conduzir.» · «Amanhã trabalho cedo.» · «Estou a deixar de fumar.»</p></div>
+  </div>
+  <p class="ans">Não é preciso justificar demasiado. Repetir com calma («disco riscado») e, se necessário, mudar de assunto ou de lugar.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prevenção e ajuda" data-title="Role-play">
+  <span class="tag">Role-play em pares · 5 minutos</span>
+  <h2>Experimenta dizer não</h2>
+  <div class="grid g3">
+    <div class="poster"><h3>Situação A</h3><p>Jantar de aniversário. Vais conduzir no regresso. «Só um copinho de vinho, é dia de festa!»</p></div>
+    <div class="poster"><h3>Situação B</h3><p>Estás a deixar de fumar há 10 dias. Um colega, no intervalo: «Toma, um não faz mal.»</p></div>
+    <div class="poster"><h3>Situação C</h3><p>Grupo de amigos num bar: «Vamos todos de shots! Não sejas desmancha-prazeres.»</p></div>
+  </div>
+  <p class="muted small">Um insiste, o outro recusa com uma das três estratégias. Depois trocam de papéis.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prevenção e ajuda" data-title="Sinais de alerta">
+  <span class="tag">Quando o consumo passa a ser um problema</span>
+  <h2>Sinais de alerta</h2>
+  <div data-check="chk4" class="grid g2">
+    <label class="chk"><input type="checkbox"><span>Beber ou fumar mais do que se pretendia.</span></label>
+    <label class="chk"><input type="checkbox"><span>Tentar reduzir e não conseguir.</span></label>
+    <label class="chk"><input type="checkbox"><span>Precisar de beber para relaxar, dormir ou enfrentar situações.</span></label>
+    <label class="chk"><input type="checkbox"><span>Família ou amigos preocupados com o consumo.</span></label>
+    <label class="chk"><input type="checkbox"><span>Faltas ou problemas no trabalho por causa do consumo.</span></label>
+    <label class="chk"><input type="checkbox"><span>Beber logo de manhã para «acertar» o corpo.</span></label>
+  </div>
+  <p id="chk4" class="ans"></p>
+  
+</section>
+
+<section class="slide" data-sec="Prevenção e ajuda" data-title="Ajudar alguém">
+  <span class="tag">Quando a preocupação é com outra pessoa</span>
+  <h2>Como falar com alguém de quem gostamos</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Ajuda</h3><ul class="l"><li>Escolher um momento calmo, sem a pessoa ter bebido</li><li>Falar de factos e de preocupação: «Fiquei preocupado quando…»</li><li>Ouvir sem julgar; oferecer apoio concreto (acompanhar a uma consulta)</li><li>Cuidar também de si (grupos para familiares, ex.: Al-Anon)</li></ul></div>
+    <div class="card"><h3>Não ajuda</h3><ul class="l"><li>Acusar, rotular («és um bêbado»), gritar</li><li>Esconder ou desculpar os problemas</li><li>Ameaças que não se vão cumprir</li><li>Desistir à primeira recaída</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prevenção e ajuda" data-title="Onde pedir ajuda">
+  <span class="tag">Recursos em Portugal</span>
+  <h2>Onde pedir ajuda</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Saúde</h3><ul class="l"><li>Médico de família / centro de saúde (inclui consultas de cessação tabágica)</li><li>Linha SNS 24 — <b>808 24 24 24</b></li><li>Emergência — <b>112</b></li></ul></div>
+    <div class="card"><h3>Comportamentos aditivos</h3><ul class="l"><li><b>ICAD</b> — Instituto para os Comportamentos Aditivos e as Dependências (consultas de alcoologia e de comportamentos aditivos)</li><li>Linha Vida (ICAD) — atendimento telefónico anónimo</li><li>Grupos de ajuda mútua (ex.: Alcoólicos Anónimos)</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prevenção e ajuda" data-title="Casos em grupo: instruções">
+  <span class="tag">Trabalho de grupo · 15 minutos</span>
+  <h2>Três casos para analisar</h2>
+  <div class="grid g3">
+    <div class="poster"><h3>Caso 1 — Marco, 19 anos</h3><p>Começou a usar cigarro eletrónico «porque não faz mal» e agora usa-o o dia inteiro. Diz que consegue parar quando quiser.</p></div>
+    <div class="poster"><h3>Caso 2 — Fernanda, 45 anos</h3><p>Fuma um maço por dia há 25 anos, tem tosse todas as manhãs. Já tentou deixar sozinha duas vezes.</p></div>
+    <div class="poster"><h3>Caso 3 — Equipa de obra</h3><p>Ao almoço, a equipa bebe duas canecas de cerveja cada um e depois volta a trabalhar em andaimes e a conduzir a carrinha.</p></div>
+  </div>
+  <ul class="l"><li>Que riscos identificam?</li><li>Que mensagem dariam à pessoa (ou à equipa)?</li><li>Que recurso de ajuda ou que regra se aplica?</li></ul>
+  
+</section>
+
+<section class="slide" data-sec="Prevenção e ajuda" data-title="Ficha online">
+  <span class="tag">Avaliação formativa · 20 minutos</span>
+  <h2>Ficha de trabalho online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como funciona</h3><ul class="l"><li>Abre a ligação dada pelo formador</li><li>Responde a todos os grupos de questões</li><li>Não saias da página: as saídas ficam registadas</li><li>No fim, submete</li></ul></div>
+    <div class="poster"><h3>O que sai</h3><p>I. Conceitos e tabaco<br>II. Álcool: bebida-padrão, efeitos e lei<br>III. Prevenção e ajuda</p></div>
+  </div>
+  <p class="ans">Ligação da ficha: <a href="https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S04" target="_blank" rel="noopener"><b>abrir a ficha UC6670-S04</b></a><br><span class="small muted" style="word-break:break-all">https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S04</span></p>
+  
+</section>
+
+<section class="slide" data-sec="Prevenção e ajuda" data-title="Síntese final">
+  <span class="tag">Três ideias para levar</span>
+  <h2>O que levamos hoje</h2>
+  <div class="grid g3">
+    <div class="card"><div class="kpi">0</div><h3>nível seguro</h3><p>Não há nível seguro de fumo (ativo ou passivo) nem de álcool para o risco de cancro.</p></div>
+    <div class="card"><div class="kpi">10 g</div><h3>bebida-padrão</h3><p>Imperial, copo de vinho ou dose de destilada: o mesmo álcool.</p></div>
+    <div class="card"><div class="kpi">808</div><h3>pedir ajuda</h3><p>Médico de família, SNS 24, consultas de cessação e ICAD. Nunca é tarde.</p></div>
+  </div>
+  <p class="strip">Próxima sessão: toxicodependências e outras substâncias.</p>
+  
+</section>
+
+<section class="slide" data-sec="Prevenção e ajuda" data-title="Tarefa para a sessão 5">
+  <span class="tag">Para a próxima sessão</span>
+  <h2>Tarefa: caixa de perguntas anónimas</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Escreve uma pergunta</h3><p>Sobre drogas, dependências (incluindo jogo e ecrãs) ou tratamento. Num papel, sem nome. Coloca-a na caixa à saída ou no início da próxima sessão.</p></div>
+    <div class="card"><h3>E repara</h3><ul class="l"><li>Quanto tempo passas por dia no telemóvel (o próprio telemóvel mostra)?</li><li>É só para ti.</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Prevenção e ajuda" data-title="Sumário">
+  <span class="tag">Sumário · sessão 4</span>
+  <h2>Sumário</h2>
+  <p class="quote">Substâncias psicoativas: uso, uso nocivo e dependência; tolerância e abstinência. Tabaco: composição do fumo, consequências, fumo passivo, cigarro eletrónico e tabaco aquecido, legislação e cessação tabágica. Álcool: bebida-padrão, alcoolemia e efeitos, intoxicação, consequências, condução e menores. Comunicação assertiva, sinais de alerta e recursos de ajuda. Análise de casos. Resolução da ficha de trabalho n.º 4.</p>
+  
+</section>
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — tudo assinalado.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

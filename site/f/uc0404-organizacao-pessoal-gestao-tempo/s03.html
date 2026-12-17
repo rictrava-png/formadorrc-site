@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Potencial de melhoria das atividades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Conceito: quadro de horários de estação — papel cinzento-azulado, tinta azul-marinho, sinal laranja e âmbar; títulos condensados em maiúsculas, horas e valores em mono */
+:root{
+  --paper:#E9EEF3; --card:#FFFFFF; --ink:#0D2236; --muted:#4F6275; --line:#C5D0DB;
+  --rail:#1D5FA8; --sig:#D9441F; --amb:#F5B700; --ok:#17794F; --bad:#B3261E;
+  --soft:#DCE8F5; --amb-soft:#FFF1C2; --ok-soft:#D8F0E3; --bad-soft:#F9DEDC; --blk:#0D2236; --on-blk:#FFFFFF;
+  --f-display:"Barlow Condensed","DejaVu Sans Condensed","Arial Narrow",sans-serif;
+  --f-body:"Barlow",Inter,"Segoe UI",system-ui,sans-serif;
+  --f-mono:"DM Mono","DejaVu Sans Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0B1722; --card:#132433; --ink:#E8EEF4; --muted:#9DB0C2; --line:#26394B;
+  --rail:#5BA3F0; --sig:#FF7A5C; --amb:#FFC93A; --ok:#4CCB8D; --bad:#FF8F86;
+  --soft:#16324D; --amb-soft:#3A3010; --ok-soft:#103325; --bad-soft:#3D1A18; --blk:#07101A; --on-blk:#FFFFFF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0B1722; --card:#132433; --ink:#E8EEF4; --muted:#9DB0C2; --line:#26394B;
+  --rail:#5BA3F0; --sig:#FF7A5C; --amb:#FFC93A; --ok:#4CCB8D; --bad:#FF8F86;
+  --soft:#16324D; --amb-soft:#3A3010; --ok-soft:#103325; --bad-soft:#3D1A18; --blk:#07101A; --on-blk:#FFFFFF; color-scheme:dark}
+
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(14.5px,1.05vw + .45vh,20px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;box-sizing:border-box;overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.1vh,22px);
+  padding-block:clamp(38px,6vh,60px) clamp(66px,9vh,88px);
+  padding-left:max(16px,env(safe-area-inset-left,0px),calc((100% - 1180px)/2));
+  padding-right:max(16px,env(safe-area-inset-right,0px),calc((100% - 1180px)/2))}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .3s ease-out}
+@keyframes entra{from{transform:translateY(8px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+.tag{font-family:var(--f-mono);font-size:.7em;letter-spacing:.14em;text-transform:uppercase;color:var(--sig);font-weight:500}
+h1,h2{font-family:var(--f-display);font-weight:700;line-height:.98;letter-spacing:.005em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.8rem,7.6vw,6.6rem)}
+h2{font-size:clamp(2rem,4.2vw,3.5rem)}
+h3{font-size:1.06em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.16em;max-width:60ch}
+.muted{color:var(--muted)}
+.small{font-size:.86em}
+mark{background:var(--amb);color:#0D2236;padding:0 .22em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--sig)}
+b,strong{font-weight:700}
+.mono{font-family:var(--f-mono)}
+
+.grid{display:grid;gap:clamp(10px,1.5vw,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+.g5{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:.9em 1.05em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.3em;line-height:1;color:var(--rail);font-weight:700}
+.card p{font-size:.95em}
+.board{background:var(--blk);color:var(--on-blk);padding:1.1em 1.3em}
+.board h3,.board p{color:var(--on-blk)}
+.board .tag{color:var(--amb)}
+.quote{border-left:6px solid var(--amb);padding:.4em 0 .4em 1em;font-size:1.14em;max-width:62ch}
+.strip{background:var(--amb);color:#0D2236;padding:.6em 1em;font-weight:600}
+.note-box{background:var(--soft);padding:.7em 1em;border-left:6px solid var(--rail)}
+.tw{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.72em;letter-spacing:.08em;text-transform:uppercase;padding:.55em .75em;font-weight:500}
+table.t td{border-bottom:1px solid var(--line);padding:.5em .75em;vertical-align:top}
+table.t td.num,table.t th.num{text-align:right;font-variant-numeric:tabular-nums}
+
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-weight:700;font-size:clamp(3rem,9.6vw,8.6rem);line-height:.9;text-transform:uppercase}
+.cover .big span{color:var(--sig)}
+.sep{justify-content:center;background:var(--blk);color:var(--on-blk)}
+.sep .tag{color:var(--amb)}
+.sep h1,.sep h2{color:var(--on-blk)}
+.sep p{color:#CFE0F0}
+.hourbar{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:14px;max-width:760px}
+.hourbar i{background:var(--rail);opacity:.35}
+.hourbar i.f{opacity:1;background:var(--amb)}
+
+/* quadro de partidas */
+.dep{display:grid;grid-template-columns:auto 1fr auto;gap:0;background:var(--blk);color:var(--on-blk);font-family:var(--f-mono)}
+.dep>div{padding:.42em .9em;border-bottom:1px solid #26394B}
+.dep .tm{color:var(--amb);font-weight:500}
+.dep .du{color:#9DB0C2;text-align:right}
+.dep .hd{color:#9DB0C2;font-size:.72em;letter-spacing:.1em;text-transform:uppercase}
+.dep .brk{color:var(--amb)}
+
+button{font:inherit;cursor:pointer;color:inherit}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.sig{background:var(--sig);color:#fff}
+.btn:focus-visible,.opt:focus-visible,.flip:focus-visible,.ctrl button:focus-visible,.sc button:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.rv{display:none}
+.rv.on,.print-all .rv{display:block}
+.row{display:flex;flex-wrap:wrap;gap:.6em;align-items:center}
+
+.opt{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);padding:.55em .8em;margin-top:.45em}
+.opt:hover{border-color:var(--rail)}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.no{border-color:var(--bad);background:var(--bad-soft)}
+.fb{display:none;margin-top:.6em;padding:.5em .8em;background:var(--amb-soft)}
+.fb.on{display:block}
+.q{background:var(--card);border:1px solid var(--line);padding:.9em 1.05em}
+.q h3{margin:0 0 .2em}
+
+.flip{background:var(--card);border:1px solid var(--line);padding:.9em 1.05em;text-align:left;min-height:7.5em;display:block;width:100%}
+.flip .bk{display:none}
+.flip.on .fr{display:none}
+.flip.on .bk{display:block}
+.flip.on{background:var(--soft);border-color:var(--rail)}
+.flip .hint{display:block;font-family:var(--f-mono);font-size:.68em;color:var(--muted);margin-top:.5em;letter-spacing:.08em;text-transform:uppercase}
+
+.baro .it{background:var(--card);border:1px solid var(--line);padding:.7em .9em;display:grid;gap:.5em}
+.baro .it .row button{border:2px solid var(--line);background:transparent;padding:.2em .8em;font-weight:600}
+.baro .it .row button.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.baro .tl{font-weight:600}
+
+ul.ticks{list-style:none;margin:0;padding:0;display:grid;gap:.4em}
+ul.ticks li button{display:flex;gap:.7em;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);padding:.5em .8em}
+ul.ticks li button::before{content:"";flex:none;width:1.05em;height:1.05em;margin-top:.2em;border:2px solid var(--ink);background:transparent}
+ul.ticks li button.on{border-color:var(--sig);background:var(--amb-soft)}
+ul.ticks li button.on::before{background:var(--sig);border-color:var(--sig)}
+.count{font-family:var(--f-display);font-size:2.4em;font-weight:700;line-height:1;color:var(--sig)}
+
+.timer{display:flex;flex-wrap:wrap;gap:.7em;align-items:center}
+.timer .tv{font-family:var(--f-mono);font-size:2.4em;font-weight:500;min-width:3.4ch;font-variant-numeric:tabular-nums}
+.timer .tv.end{color:var(--sig)}
+
+.sl{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.2em;gap:.7em;align-items:center}
+.sl label{font-weight:600;font-size:.95em}
+.sl output{font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--sig)}
+.stack{display:flex;height:2.2em;background:var(--line);width:100%;overflow:hidden}
+.stack i{display:block;height:100%;min-width:0}
+.legend{display:flex;flex-wrap:wrap;gap:.3em 1em;font-size:.8em}
+.legend span::before{content:"";display:inline-block;width:.8em;height:.8em;margin-right:.35em;background:var(--c,#888);vertical-align:-.05em}
+.big-n{font-family:var(--f-display);font-size:3.2em;font-weight:700;line-height:1;color:var(--sig)}
+.free-n.neg{color:var(--bad)}
+
+.sc{grid-template-columns:1fr!important;gap:6px!important}.sc .qi{background:var(--card);border:1px solid var(--line);padding:.3em .8em;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5em .9em;align-items:center}
+.sc .qi .ch{display:flex;gap:.3em}
+.sc .qi .ch button{border:2px solid var(--line);background:transparent;width:2em;height:2em;font-weight:700;font-family:var(--f-mono)}
+.sc .qi .ch button.sel{background:var(--rail);color:#fff;border-color:var(--rail)}
+.bars{display:grid;gap:.5em}
+.bars .b{display:grid;grid-template-columns:8.5em minmax(0,1fr) 3.2em;gap:.6em;align-items:center}
+.bars .bar{height:1.2em;background:var(--line)}
+.bars .bar i{display:block;height:100%;background:var(--rail)}
+.bars .bar i.low{background:var(--sig)}
+.bars .v{font-family:var(--f-mono);text-align:right}
+
+.cl .it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5em;align-items:center;background:var(--card);border:1px solid var(--line);padding:.4em .8em}
+.cl .it .row button{border:2px solid var(--line);background:transparent;padding:.15em .7em;font-weight:600;font-size:.9em}
+.cl .it .row button.sel{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.cl .it.ok{border-color:var(--ok);background:var(--ok-soft)}
+.cl .it.no{border-color:var(--bad);background:var(--bad-soft)}
+
+.cycle{display:flex;flex-wrap:wrap;gap:.5em;align-items:stretch}
+.cycle .st{flex:1 1 9em;background:var(--card);border:1px solid var(--line);padding:.6em .8em;position:relative}
+.cycle .st.now{background:var(--amb);color:#0D2236;border-color:var(--amb)}
+.cycle .st b{display:block;font-family:var(--f-display);font-size:1.3em;text-transform:uppercase;line-height:1.05}
+.cycle .st span{font-family:var(--f-mono);font-size:.7em;letter-spacing:.08em}
+
+/* controlos */
+.ctrl{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:.5em;padding:.4em max(12px,env(safe-area-inset-right,0px)) calc(.4em + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:var(--paper);border-top:1px solid var(--line);font-family:var(--f-mono);font-size:.8em}
+.ctrl button{background:transparent;border:1px solid var(--line);padding:.25em .7em;min-height:2.2em}
+.ctrl .sp{flex:1}
+.ctrl .ct{min-width:6ch;text-align:center;font-variant-numeric:tabular-nums}
+.prog{position:fixed;top:0;left:0;right:0;height:calc(6px + env(safe-area-inset-top,0px));z-index:31;display:flex;gap:2px;background:var(--paper);padding-top:env(safe-area-inset-top,0px);box-sizing:border-box}
+.prog i{flex:1;background:var(--line);position:relative}
+.prog i b{position:absolute;inset:0;background:var(--sig);transform-origin:left;transform:scaleX(0);display:block}
+.secname{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:29;font-family:var(--f-mono);font-size:.68em;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.notes{display:none}
+body.shownotes .notes{display:block;position:fixed;left:0;right:0;bottom:calc(2.9em + env(safe-area-inset-bottom,0px));max-height:46vh;overflow:auto;z-index:32;background:var(--blk);color:var(--on-blk);padding:.9em max(16px,env(safe-area-inset-right,0px)) .9em max(16px,env(safe-area-inset-left,0px));font-size:.9em;box-shadow:0 -6px 20px rgba(0,0,0,.25)}
+body.shownotes .slide:not(.on) .notes{display:none}
+.notes h4{margin:0 0 .3em;font-family:var(--f-mono);font-size:.78em;letter-spacing:.1em;text-transform:uppercase;color:var(--amb)}
+.notes p{margin:.35em 0;max-width:110ch}
+#idx{position:fixed;inset:0;z-index:40;background:var(--paper);overflow:auto;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+#idx h2{margin-bottom:.6em}
+#idx .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
+#idx button{background:var(--card);border:1px solid var(--line);padding:.5em .7em;text-align:left;display:grid;gap:.15em}
+#idx button.cur{border-color:var(--sig)}
+#idx button span{font-family:var(--f-mono);font-size:.7em;color:var(--muted)}
+[hidden]{display:none!important}
+
+@media (max-width:640px){
+  .sl{grid-template-columns:1fr auto}.sl input{grid-column:1/-1;order:3}
+  .bars .b{grid-template-columns:6.5em minmax(0,1fr) 2.6em}
+  .secname{display:none}
+}
+
+/* impressão / PDF: um diapositivo por página, tudo visível */
+@page{size:297mm 167mm;margin:0}
+@media print{
+  html,body{height:auto;overflow:visible;background:#fff;font-size:14.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #deck{height:auto}
+  .slide,.slide:not(.on){position:relative;visibility:visible;inset:auto;width:297mm;height:167mm;overflow:hidden;break-after:page;page-break-after:always;padding-block:30px 28px;gap:12px;animation:none}
+  .ctrl,.prog,.secname,.notes,#idx,.noprint{display:none!important}
+  .rv{display:block}
+  .fb{display:block}
+  .flip .bk{display:block;margin-top:.4em;padding-top:.4em;border-top:1px solid var(--line)}
+  .flip .hint{display:none}
+}
+
+table.t.dense td{padding:.22em .7em;white-space:nowrap;font-size:.88em}
+table.t.dense td:nth-child(2){white-space:normal}
+
+/* matriz de Eisenhower e quadros de apoio (sessões 2 a 7) */
+.mx{display:grid;grid-template-columns:auto 1fr 1fr;grid-template-rows:auto 1fr 1fr;gap:6px}
+.mx .ax{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;justify-content:center;text-align:center}
+.mx .ay{writing-mode:vertical-rl;transform:rotate(180deg)}
+.mx .qd{padding:.7em .9em;border:2px solid var(--line);background:var(--card);min-height:5.6em}
+.mx .qd b{display:block;font-family:var(--f-display);font-size:1.35em;text-transform:uppercase;line-height:1.05}
+.mx .qd .d{font-family:var(--f-mono);font-size:.72em;letter-spacing:.08em;text-transform:uppercase;color:var(--sig);margin:.15em 0 .3em}
+.mx .q1{background:var(--bad-soft);border-color:var(--bad)}
+.mx .q2{background:var(--ok-soft);border-color:var(--ok)}
+.mx .q3{background:var(--amb-soft);border-color:var(--amb)}
+.mx .q4{background:var(--soft);border-color:var(--rail)}
+.mx .qd p{font-size:.9em}
+.pct{display:grid;gap:.4em}
+.pct .b{display:grid;grid-template-columns:11em minmax(0,1fr) 4em;gap:.6em;align-items:center}
+.pct .bar{height:1.1em;background:var(--line)}.pct .bar i{display:block;height:100%;background:var(--rail)}
+.pct .v{font-family:var(--f-mono);text-align:right}
+.steps{counter-reset:s;display:grid;gap:.5em;padding:0;margin:0;list-style:none}
+.steps li{counter-increment:s;display:grid;grid-template-columns:2.2em 1fr;gap:.7em;align-items:start;background:var(--card);border:1px solid var(--line);padding:.55em .8em}
+.steps li::before{content:counter(s);font-family:var(--f-display);font-weight:700;font-size:1.6em;line-height:1;color:var(--sig)}
+.wk{display:grid;grid-template-columns:5.5em repeat(5,1fr);gap:3px;font-size:.8em}
+.wk>div{background:var(--card);border:1px solid var(--line);padding:.35em .5em;min-height:2.1em}
+.wk .h{background:var(--ink);color:var(--paper);font-family:var(--f-mono);font-size:.78em;letter-spacing:.06em;text-transform:uppercase}
+.wk .t{font-family:var(--f-mono);color:var(--muted)}
+.wk .fx{background:var(--soft);border-color:var(--rail)}
+.wk .fo{background:var(--ok-soft);border-color:var(--ok)}
+.wk .rs{background:var(--amb-soft);border-color:var(--amb)}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cmp>div{padding:.8em 1em;border:1px solid var(--line);background:var(--card)}
+.cmp .bad{border-left:6px solid var(--bad)}.cmp .good{border-left:6px solid var(--ok)}
+.cmp h3{margin:0 0 .3em}
+@media (max-width:640px){.cmp{grid-template-columns:1fr}.pct .b{grid-template-columns:7em minmax(0,1fr) 3em}}
+
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="prog" id="prog" aria-hidden="true"></div><div class="secname" id="secname"></div>
+<main id="deck">
+<section class="slide cover" id="s1" data-sec="Abertura" data-title="Capa" aria-label="Diapositivo 1">
+
+  <div class="tag">UC0404 · Organização pessoal e gestão do tempo · Sessão 3 de 7 · 4 h</div>
+  <div class="big">Onde posso<br><span>ganhar tempo?</span></div>
+  <p class="lead">Desperdiçadores de tempo e estratégias para melhorar cada atividade.</p>
+  <p class="muted">Formador: Ricardo Carvalho</p>
+
+</section>
+
+<section class="slide" id="s2" data-sec="Abertura" data-title="O plano de hoje" aria-label="Diapositivo 2">
+<div class="tag">Hoje · 240 minutos</div><h2>O plano de hoje</h2><div class="dep"><div class="hd">Início</div><div class="hd">Momento</div><div class="hd du">Duração</div><div class="tm">0:00</div><div>Abertura e revisão</div><div class="du">20′</div><div class="tm">0:20</div><div>Potencial de melhoria</div><div class="du">20′</div><div class="tm">0:40</div><div>Desperdiçadores de tempo</div><div class="du">40′</div><div class="tm">1:20</div><div>Prática 1</div><div class="du">25′</div><div class="tm brk">1:45</div><div class="brk">Intervalo</div><div class="du brk">15′</div><div class="tm">2:00</div><div>Estratégias de melhoria</div><div class="du">35′</div><div class="tm">2:35</div><div>Prática 2</div><div class="du">40′</div><div class="tm">3:15</div><div>Estudo de caso</div><div class="du">15′</div><div class="tm">3:30</div><div>Ficha online</div><div class="du">15′</div><div class="tm">3:45</div><div>Síntese e sumário</div><div class="du">15′</div></div>
+
+</section>
+
+<section class="slide" id="s3" data-sec="Abertura" data-title="O que ficou da sessão 2" aria-label="Diapositivo 3">
+<div class="tag">Revisão · 5 minutos</div><h2>O que ficou da sessão 2</h2><div class="grid g2">
+    <div class="q quiz"><h3>Que decisão corresponde ao quadrante «importante, não urgente»?</h3><button class="opt" data-ok="0">Fazer já</button><button class="opt" data-ok="1">Agendar</button><button class="opt" data-ok="0">Delegar</button><button class="opt" data-ok="0">Eliminar</button><div class="fb">Quadrante 2: agendar. Se não for marcado na agenda, não acontece.</div></div>
+    <div class="q quiz"><h3>No método ABC, uma tarefa A é…</h3><button class="opt" data-ok="0">A mais urgente</button><button class="opt" data-ok="0">A mais longa</button><button class="opt" data-ok="1">A de maior impacto nos objetivos</button><button class="opt" data-ok="0">A mais fácil</button><div class="fb">A é a de prioridade máxima, definida pelo impacto nos objetivos.</div></div></div>
+
+</section>
+
+<section class="slide" id="s4" data-sec="Abertura" data-title="O que atrasa as minhas cinco atividades?" aria-label="Diapositivo 4">
+<div class="tag">Partilha · 8 minutos</div><h2>O que atrasa as minhas cinco atividades?</h2><div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>A mais surpreendente</h3><p>Qual foi o desperdiçador que mais te surpreendeu nestes dois dias?</p></div>
+    <div class="card"><div class="n">2</div><h3>A mais frequente</h3><p>O que se repete todos os dias? Interrupções, esperas, mensagens?</p></div>
+    <div class="card"><div class="n">3</div><h3>A mais controlável</h3><p>O que depende só de ti e podias mudar já amanhã?</p></div></div><div class="strip">Hoje vamos transformar este registo num plano de melhoria.</div>
+
+</section>
+
+<section class="slide sep" id="s5" data-sec="Potencial de melhoria" data-title="Parte 1" aria-label="Diapositivo 5">
+<div class="tag">Parte 1</div><h1>Potencial de melhoria</h1><p class="lead">Quanto tempo se pode ganhar, e a que custo?</p>
+
+</section>
+
+<section class="slide" id="s6" data-sec="Potencial de melhoria" data-title="O que é o potencial de melhoria?" aria-label="Diapositivo 6">
+<div class="tag">Conceito</div><h2>O que é o potencial de melhoria?</h2><div class="grid g2"><div class="board"><h3>Definição</h3><p>É a diferença entre o <b>tempo e o esforço que uma atividade exige hoje</b> e o que poderia exigir se fosse feita de forma mais simples, rápida ou inteligente.</p></div><div class="card"><h3>Fórmula do ganho</h3><p><b>Ganho = tempo atual − tempo-alvo</b></p><p class="small">Em horas por semana: ganho por vez × número de vezes por semana.</p></div></div>
+
+</section>
+
+<section class="slide" id="s7" data-sec="Potencial de melhoria" data-title="Quatro perguntas para cada atividade" aria-label="Diapositivo 7">
+<div class="tag">Indicadores</div><h2>Quatro perguntas para cada atividade</h2><div class="grid g2">
+    <div class="card"><div class="n">1</div><h3>Quanto tempo gasto?</h3><p>Tempo atual por semana e tempo-alvo realista.</p></div>
+    <div class="card"><div class="n">2</div><h3>Que valor tem?</h3><p>Contribui para os meus objetivos? É Q1, Q2, Q3 ou Q4?</p></div>
+    <div class="card"><div class="n">3</div><h3>Que esforço pede mudar?</h3><p>Baixo, médio ou alto: tempo, dinheiro, autorização de outros.</p></div>
+    <div class="card"><div class="n">4</div><h3>Quanta frustração causa?</h3><p>Uma atividade que irrita muito costuma esconder um problema a resolver.</p></div></div>
+
+</section>
+
+<section class="slide" id="s8" data-sec="Potencial de melhoria" data-title="Calcular o ganho" aria-label="Diapositivo 8">
+<div class="tag">Exemplo</div><h2>Calcular o ganho</h2><div class="tw"><table class="t "><thead><tr><th>Atividade</th><th class="num">Atual</th><th class="num">Alvo</th><th class="num">Vezes/semana</th><th class="num">Ganho/semana</th></tr></thead><tbody><tr><td>Relatório semanal</td><td class="num">45 min</td><td class="num">30 min</td><td class="num">1</td><td class="num">15 min</td></tr><tr><td>Pesquisar ficheiros</td><td class="num">10 min</td><td class="num">3 min</td><td class="num">10</td><td class="num">70 min</td></tr><tr><td>Marcar reuniões por email</td><td class="num">20 min</td><td class="num">5 min</td><td class="num">4</td><td class="num">60 min</td></tr></tbody></table></div><p class="small muted">Total estimado: 145 min por semana, ou 2 h 25. Dados fictícios.</p>
+
+</section>
+
+<section class="slide" id="s9" data-sec="Potencial de melhoria" data-title="Quanto se ganha?" aria-label="Diapositivo 9">
+<div class="tag">Mini-quiz</div><h2>Quanto se ganha?</h2><div class="grid g2"><div class="q quiz"><h3>Uma tarefa demora 20 minutos e pode passar a 12. Faz-se 5 vezes por semana. Quanto se ganha por semana?</h3><button class="opt" data-ok="0">8 minutos</button><button class="opt" data-ok="0">24 minutos</button><button class="opt" data-ok="1">40 minutos</button><button class="opt" data-ok="0">60 minutos</button><div class="fb">(20 − 12) × 5 = 40 minutos por semana.</div></div><div class="q quiz"><h3>Qual é um «ganho rápido»?</h3><button class="opt" data-ok="0">Muito esforço e pouco ganho</button><button class="opt" data-ok="1">Pouco esforço e bom ganho</button><button class="opt" data-ok="0">Muito esforço e muito ganho</button><button class="opt" data-ok="0">Pouco ganho e muita frustração</button><div class="fb">Ganho rápido: bom ganho com baixo esforço de mudança.</div></div></div>
+
+</section>
+
+<section class="slide" id="s10" data-sec="Potencial de melhoria" data-title="Por onde começar" aria-label="Diapositivo 10">
+<div class="tag">Onde procurar</div><h2>Por onde começar</h2><div class="grid g3"><div class="card"><div class="n">1</div><h3>Pareto</h3><p>As categorias que mais tempo consomem têm mais potencial absoluto.</p></div><div class="card"><div class="n">2</div><h3>Quadrantes 3 e 4</h3><p>O que é pouco importante: reduzir, delegar ou eliminar.</p></div><div class="card"><div class="n">3</div><h3>Repetições</h3><p>O que se repete muitas vezes por semana: pequenas poupanças somam muito.</p></div></div>
+
+</section>
+
+<section class="slide sep" id="s11" data-sec="Desperdiçadores de tempo" data-title="Parte 2" aria-label="Diapositivo 11">
+<div class="tag">Parte 2</div><h1>Desperdiçadores de tempo</h1><p class="lead">O que nos rouba tempo sem darmos por isso.</p>
+
+</section>
+
+<section class="slide" id="s12" data-sec="Desperdiçadores de tempo" data-title="O que é um desperdiçador de tempo?" aria-label="Diapositivo 12">
+<div class="tag">Conceito</div><h2>O que é um desperdiçador de tempo?</h2><div class="grid g2"><div class="board"><h3>Definição</h3><p>Qualquer coisa que consome o nosso tempo sem contribuir para os nossos objetivos: interrompe, atrasa ou obriga a repetir.</p></div><div class="card"><h3>Custo escondido</h3><p>Cada interrupção tem o seu tempo e o <b>tempo para retomar</b> o que estávamos a fazer. Este segundo custo costuma ser ignorado.</p></div></div>
+
+</section>
+
+<section class="slide" id="s13" data-sec="Desperdiçadores de tempo" data-title="Internos e externos" aria-label="Diapositivo 13">
+<div class="tag">Dois tipos</div><h2>Internos e externos</h2><div class="cmp"><div class="bad"><h3>Externos (vêm de fora)</h3><ul class="l"><li>Telefone e mensagens</li><li>Colegas que interrompem</li><li>Reuniões mal preparadas</li><li>Esperas e deslocações</li><li>Pedidos imprevistos</li></ul></div><div class="good"><h3>Internos (vêm de nós)</h3><ul class="l"><li>Procrastinação</li><li>Indecisão</li><li>Perfeccionismo</li><li>Desorganização</li><li>Dizer «sim» a tudo</li></ul></div></div>
+
+</section>
+
+<section class="slide" id="s14" data-sec="Desperdiçadores de tempo" data-title="Os mais frequentes" aria-label="Diapositivo 14">
+<div class="tag">Externos</div><h2>Os mais frequentes</h2><div class="grid g3">
+    <div class="card"><h3>Interrupções</h3><p>Colegas, clientes, chamadas. Cortam o foco e obrigam a retomar.</p></div>
+    <div class="card"><h3>Reuniões</h3><p>Sem objetivo, sem hora de fim, sem ata, com gente a mais.</p></div>
+    <div class="card"><h3>Correio eletrónico</h3><p>Verificar a toda a hora; responder a tudo de imediato.</p></div>
+    <div class="card"><h3>Telefone e mensagens</h3><p>Notificações constantes, grupos de conversa sem fim.</p></div>
+    <div class="card"><h3>Esperas</h3><p>Por informação, por aprovação, por equipamentos lentos.</p></div>
+    <div class="card"><h3>Informação dispersa</h3><p>Procurar documentos, dados ou contactos que deviam estar à mão.</p></div></div>
+
+</section>
+
+<section class="slide" id="s15" data-sec="Desperdiçadores de tempo" data-title="Os que vêm de nós" aria-label="Diapositivo 15">
+<div class="tag">Internos</div><h2>Os que vêm de nós</h2><div class="grid g3">
+    <div class="card"><h3>Procrastinação</h3><p>Adiar o que é importante, fazendo coisas menos importantes.</p></div>
+    <div class="card"><h3>Indecisão</h3><p>Voltar vezes sem conta à mesma decisão sem agir.</p></div>
+    <div class="card"><h3>Perfeccionismo</h3><p>Gastar 2 horas num trabalho que pedia 30 minutos.</p></div>
+    <div class="card"><h3>Desorganização</h3><p>Procurar, repetir e recomeçar por falta de ordem.</p></div>
+    <div class="card"><h3>Dizer «sim» a tudo</h3><p>Aceitar pedidos que não são nossos ou não são prioritários.</p></div>
+    <div class="card"><h3>Sem objetivos claros</h3><p>Sem saber para onde ir, qualquer tarefa parece boa.</p></div></div>
+
+</section>
+
+<section class="slide" id="s16" data-sec="Desperdiçadores de tempo" data-title="Interno ou externo?" aria-label="Diapositivo 16">
+<div class="tag">Exercício</div><h2>Interno ou externo?</h2><div class="cl grid g2" id="cl1"><div class="it" data-ans="e"><span>O colega que bate à porta para uma «pergunta rápida».</span><span class="row"><button data-v="e">Externo</button><button data-v="i">Interno</button></span></div><div class="it" data-ans="i"><span>Adiar o relatório e limpar a secretária.</span><span class="row"><button data-v="e">Externo</button><button data-v="i">Interno</button></span></div><div class="it" data-ans="e"><span>Esperar 40 minutos pela aprovação do chefe.</span><span class="row"><button data-v="e">Externo</button><button data-v="i">Interno</button></span></div><div class="it" data-ans="i"><span>Rever o mesmo email cinco vezes antes de enviar.</span><span class="row"><button data-v="e">Externo</button><button data-v="i">Interno</button></span></div><div class="it" data-ans="e"><span>Notificações do grupo de mensagens.</span><span class="row"><button data-v="e">Externo</button><button data-v="i">Interno</button></span></div><div class="it" data-ans="i"><span>Aceitar um pedido que não é teu, sem pensar.</span><span class="row"><button data-v="e">Externo</button><button data-v="i">Interno</button></span></div></div><div class="row noprint"><button class="btn sig" data-check="cl1" data-res="cl1res">Verificar</button><b id="cl1res"></b></div>
+
+</section>
+
+<section class="slide" id="s17" data-sec="Desperdiçadores de tempo" data-title="O custo semanal de uma interrupção" aria-label="Diapositivo 17">
+<div class="tag">Fazer contas</div><h2>O custo semanal de uma interrupção</h2><div class="tw"><table class="t "><thead><tr><th>Situação</th><th class="num">Cálculo</th><th class="num">Resultado</th></tr></thead><tbody><tr><td>8 interrupções por dia, 5 min cada</td><td class="num">8 × 5 = 40 min/dia</td><td class="num">40 min por dia</td></tr><tr><td>Numa semana de 5 dias</td><td class="num">40 × 5 = 200 min</td><td class="num">3 h 20 por semana</td></tr><tr><td>Num mês de 4 semanas</td><td class="num">200 × 4 = 800 min</td><td class="num">13 h 20 por mês</td></tr></tbody></table></div><p class="small muted">Sem contar o tempo de retomar a tarefa. Exemplo ilustrativo.</p>
+
+</section>
+
+<section class="slide" id="s18" data-sec="Desperdiçadores de tempo" data-title="Quais destes reconheces?" aria-label="Diapositivo 18">
+<div class="tag">Reconhece-te</div><h2>Quais destes reconheces?</h2><div class="grid g2" style="grid-template-columns:2fr 1fr"><ul class="ticks" id="tk1" data-out="tkc"><li><button>Verifico o telemóvel sem motivo</button></li><li><button>Respondo a mensagens logo que chegam</button></li><li><button>Adio tarefas difíceis</button></li><li><button>Procuro documentos com frequência</button></li><li><button>Aceito pedidos sem pensar</button></li><li><button>Faço reuniões sem objetivo</button></li><li><button>Demoro a decidir</button></li><li><button>Repito tarefas por falta de modelo</button></li></ul><div class="board" style="align-self:start"><p class="tag">Reconheci</p><div class="count" id="tkc">0 de 8</div><p class="small">Toca nas frases com que te identificas.</p></div></div>
+
+</section>
+
+<section class="slide" id="s19" data-sec="Desperdiçadores de tempo" data-title="Reuniões: antes, durante e depois" aria-label="Diapositivo 19">
+<div class="tag">Caso frequente</div><h2>Reuniões: antes, durante e depois</h2><div class="grid g3"><div class="card"><h3>Antes</h3><ul class="l"><li>Objetivo claro</li><li>Quem precisa de estar</li><li>Hora de início e de fim</li></ul></div><div class="card"><h3>Durante</h3><ul class="l"><li>Seguir a ordem de trabalhos</li><li>Registar decisões</li><li>Respeitar o tempo</li></ul></div><div class="card"><h3>Depois</h3><ul class="l"><li>Ata curta</li><li>Quem faz o quê até quando</li><li>Seguimento</li></ul></div></div>
+
+</section>
+
+<section class="slide" id="s20" data-sec="Desperdiçadores de tempo" data-title="Mensagens e correio: três regras" aria-label="Diapositivo 20">
+<div class="tag">Caso frequente</div><h2>Mensagens e correio: três regras</h2><div class="cmp"><div class="bad"><h3>Em vez de</h3><ul class="l"><li>Verificar a toda a hora</li><li>Responder a tudo de imediato</li><li>Deixar as notificações ligadas</li></ul></div><div class="good"><h3>Experimenta</h3><ul class="l"><li>Verificar em 3 momentos por dia</li><li>Responder às prioritárias primeiro</li><li>Silenciar as não essenciais</li></ul></div></div>
+
+</section>
+
+<section class="slide" id="s21" data-sec="Desperdiçadores de tempo" data-title="Reconhecer desperdiçadores" aria-label="Diapositivo 21">
+<div class="tag">Mini-quiz</div><h2>Reconhecer desperdiçadores</h2><div class="grid g2"><div class="q quiz"><h3>Qual é o custo escondido de uma interrupção?</h3><button class="opt" data-ok="1">O tempo de retomar a tarefa</button><button class="opt" data-ok="0">O custo da chamada</button><button class="opt" data-ok="0">O tempo do colega</button><button class="opt" data-ok="0">Nenhum</button><div class="fb">Para além do tempo da interrupção, há o tempo de retomar o foco.</div></div><div class="q quiz"><h3>Qual destas é uma boa prática para reuniões?</h3><button class="opt" data-ok="0">Sem hora de fim</button><button class="opt" data-ok="1">Com objetivo e hora de fim</button><button class="opt" data-ok="0">Convidar toda a gente</button><button class="opt" data-ok="0">Não registar decisões</button><div class="fb">Objetivo claro e hora de fim evitam reuniões intermináveis.</div></div></div>
+
+</section>
+
+<section class="slide" id="s22" data-sec="Prática 1" data-title="Os meus desperdiçadores" aria-label="Diapositivo 22">
+<div class="tag">Prática 1 · 25 minutos · individual</div><h2>Os meus desperdiçadores</h2><div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>Marcar · 10′</h3><p>No inventário, assinala as linhas que contêm um desperdiçador (interno ou externo).</p></div>
+    <div class="card"><div class="n">2</div><h3>Estimar · 10′</h3><p>Calcula as horas por semana perdidas em cada desperdiçador (vezes por semana × minutos).</p></div>
+    <div class="card"><div class="n">3</div><h3>Ordenar · 5′</h3><p>Ordena do maior para o menor e escolhe os <b>três</b> mais caros.</p></div></div><div class="timer noprint" data-sec="1500"><span class="tv">00:00</span><button class="btn go">Iniciar</button><button class="btn alt rs">Repor</button></div>
+
+</section>
+
+<section class="slide" id="s23" data-sec="Prática 1" data-title="Registo dos desperdiçadores" aria-label="Diapositivo 23">
+<div class="tag">Modelo de apoio</div><h2>Registo dos desperdiçadores</h2><div class="tw"><table class="t "><thead><tr><th>Desperdiçador</th><th>Tipo</th><th class="num">Vezes/semana</th><th class="num">Min/vez</th><th class="num">Horas/semana</th></tr></thead><tbody><tr><td>…</td><td>Interno / Externo</td><td class="num"></td><td class="num"></td><td class="num"></td></tr><tr><td>…</td><td>Interno / Externo</td><td class="num"></td><td class="num"></td><td class="num"></td></tr><tr><td>…</td><td>Interno / Externo</td><td class="num"></td><td class="num"></td><td class="num"></td></tr><tr><td><b>Total</b></td><td></td><td class="num"></td><td class="num"></td><td class="num"></td></tr></tbody></table></div><p class="small muted">Horas por semana = vezes × minutos ÷ 60.</p>
+
+</section>
+
+<section class="slide" id="s24" data-sec="Prática 1" data-title="O que descobriste?" aria-label="Diapositivo 24">
+<div class="tag">Balanço · 5 minutos</div><h2>O que descobriste?</h2><div class="grid g2"><div class="card"><h3>Em voz alta</h3><ul class="l"><li>Qual é o teu desperdiçador n.º 1?</li><li>Quantas horas por semana custa?</li><li>É interno ou externo?</li></ul></div><div class="board"><h3>Padrões do grupo</h3><p>Registar no quadro os mais repetidos. Estes serão tema das estratégias seguintes.</p></div></div>
+
+</section>
+
+<section class="slide sep" id="s25" data-sec="Prática 1" data-title="Intervalo" aria-label="Diapositivo 25">
+<div class="tag">Intervalo · 15 minutos</div><h1>Intervalo</h1><p class="lead">Volta ao teu lugar à hora indicada. Boa pausa!</p><div class="timer noprint" data-sec="900"><span class="tv">00:00</span><button class="btn go">Iniciar</button><button class="btn alt rs">Repor</button></div>
+
+</section>
+
+<section class="slide sep" id="s26" data-sec="Estratégias de melhoria" data-title="Parte 3" aria-label="Diapositivo 26">
+<div class="tag">Parte 3</div><h1>Estratégias de melhoria</h1><p class="lead">Seis maneiras de ganhar tempo.</p>
+
+</section>
+
+<section class="slide" id="s27" data-sec="Estratégias de melhoria" data-title="Eliminar, simplificar, delegar, automatizar, agrupar, agendar" aria-label="Diapositivo 27">
+<div class="tag">Seis estratégias</div><h2>Eliminar, simplificar, delegar, automatizar, agrupar, agendar</h2><div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>Eliminar</h3><p>Deixar de fazer o que não é necessário.</p></div>
+    <div class="card"><div class="n">2</div><h3>Simplificar</h3><p>Reduzir passos, usar modelos e listas.</p></div>
+    <div class="card"><div class="n">3</div><h3>Delegar</h3><p>Passar para quem está em melhor posição de fazer.</p></div>
+    <div class="card"><div class="n">4</div><h3>Automatizar</h3><p>Usar regras, filtros e ferramentas para tarefas repetidas.</p></div>
+    <div class="card"><div class="n">5</div><h3>Agrupar</h3><p>Fazer tarefas semelhantes de uma só vez.</p></div>
+    <div class="card"><div class="n">6</div><h3>Agendar</h3><p>Marcar hora fixa, para deixar de decidir todos os dias.</p></div></div>
+
+</section>
+
+<section class="slide" id="s28" data-sec="Estratégias de melhoria" data-title="Que estratégia usar?" aria-label="Diapositivo 28">
+<div class="tag">Árvore de decisão</div><h2>Que estratégia usar?</h2><ol class="steps"><li><div><b>Precisa de ser feita?</b> Se não → <b>eliminar</b>.</div></li><li><div><b>Pode ser mais simples?</b> Menos passos, um modelo → <b>simplificar</b>.</div></li><li><div><b>Tem de ser eu?</b> Se não → <b>delegar</b>.</div></li><li><div><b>Repete-se muitas vezes?</b> → <b>automatizar</b>.</div></li><li><div><b>Pode juntar-se com outras?</b> → <b>agrupar</b> e <b>agendar</b>.</div></li></ol>
+
+</section>
+
+<section class="slide" id="s29" data-sec="Estratégias de melhoria" data-title="Eliminar e simplificar" aria-label="Diapositivo 29">
+<div class="tag">Exemplos</div><h2>Eliminar e simplificar</h2><div class="cmp"><div class="bad"><h3>Antes</h3><ul class="l"><li>Reunião diária de 40 minutos sem agenda</li><li>Escrever o mesmo email de raiz todas as vezes</li><li>Procurar ficheiros em 12 pastas</li></ul></div><div class="good"><h3>Depois</h3><ul class="l"><li>Eliminar a reunião: enviar um resumo de 3 linhas</li><li>Simplificar: modelo de resposta com campos a preencher</li><li>Simplificar: pasta única por projeto, com nomes padrão</li></ul></div></div>
+
+</section>
+
+<section class="slide" id="s30" data-sec="Estratégias de melhoria" data-title="Delegar e automatizar" aria-label="Diapositivo 30">
+<div class="tag">Exemplos</div><h2>Delegar e automatizar</h2><div class="cmp"><div class="bad"><h3>Antes</h3><ul class="l"><li>Preencher à mão a folha de presenças todos os meses</li><li>Ligar para lembrar uma consulta de rotina</li><li>Fazer tudo o que os outros pedem</li></ul></div><div class="good"><h3>Depois</h3><ul class="l"><li>Automatizar: folha de cálculo com fórmulas</li><li>Automatizar: lembrete na agenda digital</li><li>Delegar: passar a tarefa a quem está em melhor posição</li></ul></div></div>
+
+</section>
+
+<section class="slide" id="s31" data-sec="Estratégias de melhoria" data-title="Agrupar e agendar" aria-label="Diapositivo 31">
+<div class="tag">Exemplos</div><h2>Agrupar e agendar</h2><div class="cmp"><div class="bad"><h3>Antes</h3><ul class="l"><li>Responder a mensagens ao longo do dia todo</li><li>Deslocações separadas para cada recado</li><li>Decidir de manhã o que fazer</li></ul></div><div class="good"><h3>Depois</h3><ul class="l"><li>Agrupar: três momentos por dia para mensagens</li><li>Agrupar: um só circuito para vários recados</li><li>Agendar: blocos fixos na agenda para tarefas repetidas</li></ul></div></div>
+
+</section>
+
+<section class="slide" id="s32" data-sec="Estratégias de melhoria" data-title="Que estratégia aplicar?" aria-label="Diapositivo 32">
+<div class="tag">Exercício</div><h2>Que estratégia aplicar?</h2><div class="cl grid g2" id="cl2"><div class="it" data-ans="el"><span>Reunião semanal que ninguém sabe para que serve.</span><span class="row"><button data-v="el">Eliminar</button><button data-v="si">Simplificar</button><button data-v="de">Delegar</button><button data-v="au">Automatizar</button></span></div><div class="it" data-ans="au"><span>Preencher manualmente o mesmo mapa todos os meses.</span><span class="row"><button data-v="el">Eliminar</button><button data-v="si">Simplificar</button><button data-v="de">Delegar</button><button data-v="au">Automatizar</button></span></div><div class="it" data-ans="si"><span>Escrever propostas de raiz sem modelo.</span><span class="row"><button data-v="el">Eliminar</button><button data-v="si">Simplificar</button><button data-v="de">Delegar</button><button data-v="au">Automatizar</button></span></div><div class="it" data-ans="de"><span>Tarefa administrativa que um colega faz melhor e mais depressa.</span><span class="row"><button data-v="el">Eliminar</button><button data-v="si">Simplificar</button><button data-v="de">Delegar</button><button data-v="au">Automatizar</button></span></div></div><div class="row noprint"><button class="btn sig" data-check="cl2" data-res="cl2res">Verificar</button><b id="cl2res"></b></div>
+
+</section>
+
+<section class="slide" id="s33" data-sec="Estratégias de melhoria" data-title="Ganho e esforço" aria-label="Diapositivo 33">
+<div class="tag">Escolher</div><h2>Ganho e esforço</h2><div class="tw"><table class="t "><thead><tr><th></th><th>Esforço baixo</th><th>Esforço alto</th></tr></thead><tbody><tr><td><b>Ganho alto</b></td><td><b>Ganho rápido</b>: fazer já</td><td>Projeto: planear e agendar</td></tr><tr><td><b>Ganho baixo</b></td><td>Fazer se houver tempo</td><td>Deixar para depois ou abandonar</td></tr></tbody></table></div><p class="small muted">Começa pelos ganhos rápidos: dão resultados visíveis e motivam.</p>
+
+</section>
+
+<section class="slide" id="s34" data-sec="Estratégias de melhoria" data-title="Escolher a estratégia" aria-label="Diapositivo 34">
+<div class="tag">Mini-quiz</div><h2>Escolher a estratégia</h2><div class="grid g2"><div class="q quiz"><h3>Qual é a primeira pergunta a fazer a uma atividade?</h3><button class="opt" data-ok="0">Como a faço mais depressa?</button><button class="opt" data-ok="1">Precisa mesmo de ser feita?</button><button class="opt" data-ok="0">Quem pode fazer?</button><button class="opt" data-ok="0">Posso automatizar?</button><div class="fb">Antes de melhorar, perguntar se a atividade deve existir.</div></div><div class="q quiz"><h3>Agrupar tarefas semelhantes serve para…</h3><button class="opt" data-ok="1">Poupar o tempo de arranque e de retomar</button><button class="opt" data-ok="0">Fazer mais reuniões</button><button class="opt" data-ok="0">Eliminar a tarefa</button><button class="opt" data-ok="0">Delegar sempre</button><div class="fb">Agrupar reduz mudanças de tarefa e tempo de arranque.</div></div></div>
+
+</section>
+
+<section class="slide" id="s35" data-sec="Prática 2" data-title="O meu quadro de melhorias" aria-label="Diapositivo 35">
+<div class="tag">Prática 2 · 40 minutos · individual</div><h2>O meu quadro de melhorias</h2><div class="grid g2">
+    <div class="card"><div class="n">1</div><h3>Escolher · 5′</h3><p>As <b>cinco atividades</b> da tarefa da sessão 2.</p></div>
+    <div class="card"><div class="n">2</div><h3>Estratégia · 10′</h3><p>Para cada uma, usa a árvore de decisão e escolhe uma estratégia e uma <b>ação concreta</b>.</p></div>
+    <div class="card"><div class="n">3</div><h3>Calcular · 15′</h3><p>Estima o tempo atual, o tempo-alvo e o <b>ganho em horas por semana</b>.</p></div>
+    <div class="card"><div class="n">4</div><h3>Priorizar · 10′</h3><p>Classifica o esforço (baixo, médio, alto) e escolhe os <b>dois ganhos rápidos</b>.</p></div></div><div class="timer noprint" data-sec="2400"><span class="tv">00:00</span><button class="btn go">Iniciar</button><button class="btn alt rs">Repor</button></div>
+
+</section>
+
+<section class="slide" id="s36" data-sec="Prática 2" data-title="Quadro de melhorias" aria-label="Diapositivo 36">
+<div class="tag">Modelo e exemplo</div><h2>Quadro de melhorias</h2><div class="tw"><table class="t "><thead><tr><th>Atividade</th><th>Estratégia</th><th>Ação concreta</th><th>Atual → alvo</th><th class="num">Ganho/semana</th><th class="num">Esforço</th></tr></thead><tbody><tr><td>Relatório semanal</td><td>Simplificar</td><td>Criar modelo com campos fixos</td><td>45 → 30 min × 1</td><td class="num">15 min</td><td class="num">Baixo</td></tr><tr><td>Mensagens</td><td>Agrupar</td><td>3 momentos por dia</td><td>120 → 70 min/dia × 5</td><td class="num">250 min</td><td class="num">Baixo</td></tr><tr><td>Procurar ficheiros</td><td>Simplificar</td><td>Estrutura de pastas e nomes</td><td>10 → 3 min × 10</td><td class="num">70 min</td><td class="num">Médio</td></tr><tr><td>…</td><td></td><td></td><td></td><td class="num"></td><td class="num"></td></tr></tbody></table></div><p class="small muted">Linhas de exemplo fictícias. Os dois «ganhos rápidos» são os de ganho alto e esforço baixo.</p>
+
+</section>
+
+<section class="slide" id="s37" data-sec="Prática 2" data-title="Quanto tempo posso ganhar?" aria-label="Diapositivo 37">
+<div class="tag">Balanço</div><h2>Quanto tempo posso ganhar?</h2><div class="grid g2"><div class="card"><h3>Em voz alta</h3><ul class="l"><li>Quantas horas por semana estimas ganhar?</li><li>Qual é o teu ganho rápido?</li><li>O que vais fazer já amanhã?</li></ul></div><div class="board"><h3>Ordem de grandeza</h3><p>Se ganhares 2 horas por semana, são cerca de 100 horas por ano: mais de duas semanas de trabalho.</p></div></div>
+
+</section>
+
+<section class="slide" id="s38" data-sec="Estudo de caso" data-title="A loja da Dona Fernanda" aria-label="Diapositivo 38">
+<div class="tag">Estudo de caso · 15 minutos · grupos de 3</div><h2>A loja da Dona Fernanda</h2><div class="grid g2"><div class="card"><h3>Situação</h3><p>A Dona Fernanda tem uma loja de artigos para casa em Guimarães. De segunda a sexta: <b>responde a mensagens</b> a toda a hora (2 h/dia); <b>procura faturas</b> em papel (30 min/dia); <b>faz encomendas</b> a três fornecedores em dias diferentes (3 deslocações por semana, 1 h cada); <b>atende telefonemas</b> sem horário (1 h/dia).</p></div><div class="board"><h3>Pedido</h3><ul class="l"><li>Identifica os desperdiçadores.</li><li>Propõe uma estratégia para cada um.</li><li>Estima o ganho semanal total.</li></ul><button class="btn alt noprint" data-rv="casor" data-on="Mostrar resposta" data-off="Esconder">Mostrar resposta</button></div></div><div class="rv note-box" id="casor"><b>Proposta:</b> mensagens → agrupar em 3 momentos (poupa 1 h/dia = 5 h/sem); faturas → simplificar com arquivo por data ou digitalizar (poupa 20 min/dia = 1 h 40/sem); encomendas → agrupar numa só deslocação (poupa 2 h/sem); telefone → agendar horário de atendimento (poupa 30 min/dia = 2 h 30/sem). Ganho estimado: cerca de 11 h por semana. Aceitar outras propostas justificadas.</div><div class="timer noprint" data-sec="900"><span class="tv">00:00</span><button class="btn go">Iniciar</button><button class="btn alt rs">Repor</button></div>
+
+</section>
+
+<section class="slide" id="s39" data-sec="Fecho" data-title="As ferramentas da sessão" aria-label="Diapositivo 39">
+<div class="tag">Em resumo</div><h2>As ferramentas da sessão</h2><div class="tw"><table class="t "><thead><tr><th>Conceito</th><th>Ideia-chave</th></tr></thead><tbody><tr><td>Potencial de melhoria</td><td>Ganho = tempo atual − tempo-alvo</td></tr><tr><td>Desperdiçadores</td><td>Internos e externos; custo de retomar</td></tr><tr><td>Estratégias</td><td>Eliminar, simplificar, delegar, automatizar, agrupar, agendar</td></tr><tr><td>Priorizar melhorias</td><td>Começar pelos ganhos rápidos</td></tr></tbody></table></div>
+
+</section>
+
+<section class="slide" id="s40" data-sec="Fecho" data-title="Ficha online" aria-label="Diapositivo 40">
+<div class="tag">Avaliação formativa · 15 minutos</div><h2>Ficha online</h2>
+  <p class="lead">Ficha <b>UC0404-S03</b> · 100 pontos, convertidos para 0–20 valores.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Estrutura</h3><ul class="l"><li>Grupo I · Potencial e desperdiçadores</li><li>Grupo II · Estratégias de melhoria</li><li>Grupo III · Aplicação</li></ul></div>
+    <div class="card"><h3>Regras</h3><ul class="l"><li>Individual e sem consulta de colegas</li><li>Podes consultar as tuas notas em papel</li><li>As saídas da página ficam registadas</li></ul></div>
+    <div class="board"><h3>Acesso</h3><p>Abre a ligação indicada pelo formador e escreve o teu nome e turma.</p><p class="small">A resolução fica disponível depois de o formador libertar os resultados.</p></div>
+  </div><div class="timer noprint" data-sec="900"><span class="tv">00:00</span><button class="btn go">Iniciar</button><button class="btn alt rs">Repor</button></div>
+
+</section>
+
+<section class="slide" id="s41" data-sec="Fecho" data-title="Três ideias-chave" aria-label="Diapositivo 41">
+<div class="tag">Síntese · 5 minutos</div><h2>Três ideias-chave</h2><div class="grid g3"><div class="card"><div class="n">1</div><h3>Medir o ganho</h3><p>Tempo atual menos tempo-alvo, vezes a frequência. Poupanças pequenas somam muito.</p></div><div class="card"><div class="n">2</div><h3>Conhecer os desperdiçadores</h3><p>Internos e externos. Reconhecer sem culpa e escolher uma estratégia.</p></div><div class="card"><div class="n">3</div><h3>Eliminar antes de otimizar</h3><p>Eliminar, simplificar, delegar, automatizar, agrupar, agendar. Começar pelos ganhos rápidos.</p></div></div><div class="strip">O que é que, de hoje, vais usar já amanhã?</div>
+
+</section>
+
+<section class="slide" id="s42" data-sec="Fecho" data-title="O espaço e as pastas, tal como estão" aria-label="Diapositivo 42">
+<div class="tag">Tarefa para a sessão 4</div><h2>O espaço e as pastas, tal como estão</h2><div class="grid g2"><div class="card"><h3>O que fazer</h3><ul class="l"><li>Fotografa (ou desenha) o <b>espaço de trabalho</b> habitual, sem arrumar antes.</li><li>Faz uma captura de ecrã da <b>pasta de documentos</b> do computador (ou da secretária digital).</li><li>Anota o tempo que gastas por dia a procurar coisas.</li></ul></div><div class="board"><h3>Traz para a sessão 4</h3><ul class="l"><li>As fotografias e capturas de ecrã</li><li>O quadro de melhorias da Prática 2</li><li>A lista dos três desperdiçadores mais caros</li></ul></div></div><p class="small muted">Na sessão 4 vamos organizar o espaço, os documentos físicos e digitais, as listas e as rotinas.</p>
+
+</section>
+
+<section class="slide" id="s43" data-sec="Fecho" data-title="Sumário e fecho" aria-label="Diapositivo 43">
+<div class="tag">Fecho · 5 minutos</div><h2>Sumário e fecho</h2><div class="grid g2"><div class="card"><h3>Sumário da sessão 3</h3><p>Revisão da sessão 2. Potencial de melhoria das atividades: conceito, indicadores e cálculo do ganho. Desperdiçadores de tempo internos e externos. Estratégias de melhoria (eliminar, simplificar, delegar, automatizar, agrupar e agendar). Quadro de melhorias. Estudo de caso. Ficha de trabalho n.º 3.</p></div><div class="board"><h3>Assinaturas</h3><p>Folha de presenças e sumário assinados por todos os formandos presentes.</p></div></div><p class="lead">Obrigado. Até à sessão 4: <b>organização pessoal</b>.</p>
+
+</section></main>
+<nav class="ctrl" aria-label="Controlos"><button id="bp" aria-label="Anterior">◀</button><span class="ct" id="ct"></span><button id="bn" aria-label="Seguinte">▶</button><span class="sp"></span><button id="bnotes" title="Notas do formador (N)">Notas</button><button id="bi" title="Índice (I)">Índice</button><button id="bf" title="Ecrã inteiro (F)">Ecrã inteiro</button></nav>
+<div id="idx" hidden><div class="row"><h2 style="flex:1">Índice</h2><button id="idxclose" class="btn">Fechar</button></div></div>
+<script>
+(function(){
+'use strict';
+var slides=[].slice.call(document.querySelectorAll('.slide'));
+var cur=0, total=slides.length;
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return [].slice.call((r||document).querySelectorAll(s))};
+
+/* ---------- barra de progresso por secção ---------- */
+var secs=[];
+slides.forEach(function(s,i){var n=s.dataset.sec;var l=secs[secs.length-1];if(!l||l.name!==n){secs.push({name:n,from:i,to:i})}else{l.to=i}});
+var prog=$('#prog');
+secs.forEach(function(s){var i=document.createElement('i');i.style.flex=(s.to-s.from+1);i.title=s.name;i.innerHTML='<b></b>';s.el=i;prog.appendChild(i)});
+function paintProg(){secs.forEach(function(s){var f=cur<s.from?0:cur>s.to?1:(cur-s.from+1)/(s.to-s.from+1);s.el.firstChild.style.transform='scaleX('+f+')'})}
+
+/* ---------- navegação ---------- */
+function show(n,noHash){
+  n=Math.max(0,Math.min(total-1,n));cur=n;
+  slides.forEach(function(s,i){s.classList.toggle('on',i===n)});
+  $('#ct').textContent=(n+1)+' / '+total;
+  var sec=slides[n].dataset.sec;$('#secname').textContent=sec;
+  paintProg();
+  slides[n].scrollTop=0;
+  if(!noHash){try{history.replaceState(null,'','#'+(n+1))}catch(e){}}
+  $$('#idx button').forEach(function(b,i){b.classList.toggle('cur',i===n)});
+}
+function next(){show(cur+1)} function prev(){show(cur-1)}
+$('#bp').addEventListener('click',prev);$('#bn').addEventListener('click',next);
+$('#bi').addEventListener('click',toggleIdx);$('#bf').addEventListener('click',fs);$('#bnotes').addEventListener('click',toggleNotes);
+function toggleNotes(){document.body.classList.toggle('shownotes')}
+function toggleIdx(){var x=$('#idx');x.hidden=!x.hidden}
+function fs(){try{if(document.fullscreenElement){document.exitFullscreen()}else{document.documentElement.requestFullscreen().catch(function(){})}}catch(e){}}
+document.addEventListener('keydown',function(e){
+  var t=e.target&&e.target.tagName;if(t==='INPUT'&&e.target.type!=='range'||t==='TEXTAREA')return;
+  var k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'||(k===' '&&t!=='BUTTON')){e.preventDefault();next()}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();prev()}
+  else if(k==='Home'){show(0)}else if(k==='End'){show(total-1)}
+  else if(k==='n'||k==='N'){toggleNotes()}
+  else if(k==='i'||k==='I'){toggleIdx()}
+  else if(k==='f'||k==='F'){fs()}
+  else if(k==='Escape'){$('#idx').hidden=true}
+});
+var tx=null,ty=null;
+document.addEventListener('touchstart',function(e){tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+document.addEventListener('touchend',function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+  if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6&&!e.target.closest('input,.tw')){dx<0?next():prev()}},{passive:true});
+
+/* ---------- índice ---------- */
+var g=document.createElement('div');g.className='grid';
+slides.forEach(function(s,i){var b=document.createElement('button');b.innerHTML='<b>'+(i+1)+' · '+(s.dataset.title||'')+'</b><span>'+s.dataset.sec+'</span>';b.addEventListener('click',function(){show(i);$('#idx').hidden=true});g.appendChild(b)});
+$('#idx').appendChild(g);
+$('#idxclose').addEventListener('click',function(){$('#idx').hidden=true});
+
+/* ---------- componentes ---------- */
+document.addEventListener('click',function(e){
+  var t=e.target;
+  var rv=t.closest('[data-rv]');
+  if(rv){var box=document.getElementById(rv.dataset.rv);if(box){box.classList.toggle('on');rv.textContent=box.classList.contains('on')?(rv.dataset.off||'Esconder'):(rv.dataset.on||rv.textContent)}return}
+  var fl=t.closest('.flip');if(fl){fl.classList.toggle('on');return}
+  var op=t.closest('.quiz .opt');
+  if(op){var q=op.closest('.quiz');if(q.dataset.done)return;q.dataset.done=1;var ok=op.dataset.ok==='1';op.classList.add(ok?'ok':'no');
+    if(!ok){var c=$('.opt[data-ok="1"]',q);if(c)c.classList.add('ok')}
+    var fb=$('.fb',q);if(fb)fb.classList.add('on');return}
+  var tk=t.closest('ul.ticks button');
+  if(tk){tk.classList.toggle('on');var u=tk.closest('ul.ticks');var n=$$('button.on',u).length;var out=document.getElementById(u.dataset.out);if(out){out.textContent=n+' de '+$$('button',u).length}var m=document.getElementById(u.dataset.msg);if(m){m.textContent=n<=2?'Poucos sinais: bom ponto de partida, mas confirma com o registo.':n<=5?'Alguns sinais: há margem para melhorar a forma como usas o teu tempo.':'Muitos sinais: este trabalho vai fazer diferença.'}return}
+  var bb=t.closest('.baro .it .row button');
+  if(bb){$$('button',bb.parentNode).forEach(function(x){x.classList.remove('sel')});bb.classList.add('sel');return}
+  var cb=t.closest('.cl .it .row button');
+  if(cb){$$('button',cb.parentNode).forEach(function(x){x.classList.remove('sel')});cb.classList.add('sel');cb.closest('.it').classList.remove('ok','no');return}
+  var ck=t.closest('[data-check]');
+  if(ck){var w=document.getElementById(ck.dataset.check);var good=0,all=0;$$('.it',w).forEach(function(it){all++;var s=$('button.sel',it);var okk=s&&s.dataset.v===it.dataset.ans;it.classList.remove('ok','no');it.classList.add(okk?'ok':'no');if(okk)good++});
+    var r=document.getElementById(ck.dataset.res);if(r)r.textContent=good+' de '+all+' certas';return}
+  var qs=t.closest('.sc .qi .ch button');
+  if(qs){$$('button',qs.parentNode).forEach(function(x){x.classList.remove('sel')});qs.classList.add('sel');paintQuest();return}
+},false);
+
+/* temporizadores */
+$$('.timer').forEach(function(el){
+  var tot=parseInt(el.dataset.sec,10),left=tot,iv=null,tv=$('.tv',el);
+  function fmt(s){var m=Math.floor(s/60),r=s%60;return (m<10?'0':'')+m+':'+(r<10?'0':'')+r}
+  function paint(){tv.textContent=fmt(left);tv.classList.toggle('end',left===0)}
+  function stop(){if(iv){clearInterval(iv);iv=null}}
+  $('.go',el).addEventListener('click',function(){if(iv){stop();this.textContent='Continuar';return}if(left===0)left=tot;this.textContent='Pausa';iv=setInterval(function(){left--;paint();if(left<=0){left=0;paint();stop();$('.go',el).textContent='Reiniciar'}},1000)});
+  $('.rs',el).addEventListener('click',function(){stop();left=tot;paint();$('.go',el).textContent='Iniciar'});
+  paint();
+});
+
+/* calculadora das 168 horas */
+(function(){
+  var w=document.getElementById('calc');if(!w)return;
+  var items=[
+    {id:'c_sono',label:'Sono (h/dia)',max:12,v:7.5,mult:7,color:'#1D5FA8'},
+    {id:'c_trab',label:'Trabalho ou estudo (h/semana)',max:60,v:40,mult:1,color:'#D9441F'},
+    {id:'c_desl',label:'Deslocações (h/semana)',max:20,v:6,mult:1,color:'#7A8CA0'},
+    {id:'c_ref',label:'Refeições (h/dia)',max:5,v:2,mult:7,color:'#F5B700'},
+    {id:'c_casa',label:'Casa e cuidados (h/semana)',max:30,v:12,mult:1,color:'#17794F'},
+    {id:'c_pess',label:'Higiene e cuidados pessoais (h/dia)',max:4,v:1,mult:7,color:'#8A5FB0'}
+  ];
+  var html='';items.forEach(function(it){html+='<div class="sl"><label for="'+it.id+'">'+it.label+'</label><input id="'+it.id+'" type="range" min="0" max="'+it.max+'" step="0.5" value="'+it.v+'"><output id="o_'+it.id+'"></output></div>'});
+  $('#calcin').innerHTML=html;
+  var lg='';items.forEach(function(it){lg+='<span style="--c:'+it.color+'">'+it.label.replace(/ \(.*\)/,'')+'</span>'});lg+='<span style="--c:#C5D0DB">Por atribuir</span>';$('#calclg').innerHTML=lg;
+  function upd(){
+    var sum=0,bar='';
+    items.forEach(function(it){var v=parseFloat(document.getElementById(it.id).value);var h=v*it.mult;sum+=h;document.getElementById('o_'+it.id).textContent=String(v).replace('.',',')+' h'; bar+='<i style="width:'+(h/168*100)+'%;background:'+it.color+'" title="'+it.label+': '+h+' h"></i>'});
+    $('#calcbar').innerHTML=bar;
+    var free=168-sum;var el=$('#calcfree');el.textContent=(Math.round(free*10)/10).toString().replace('.',',')+' h';el.classList.toggle('neg',free<0);
+    $('#calcmsg').textContent=free<0?'Atenção: a soma ultrapassa as 168 horas da semana. Ajusta os valores.':'Estas são as horas que sobram, por atribuir, para tudo o resto: família, lazer, exercício, formação, imprevistos.';
+  }
+  $$('input',w).forEach(function(i){i.addEventListener('input',upd)});upd();
+})();
+
+/* teste do minuto */
+(function(){
+  var b=document.getElementById('mbtn');if(!b)return;var t0=null,out=document.getElementById('mout');
+  b.addEventListener('click',function(){
+    if(t0===null){t0=Date.now();b.textContent='Já passou 1 minuto: carrega!';out.textContent='A contar em segredo... fecha os olhos.'}
+    else{var s=(Date.now()-t0)/1000;t0=null;b.textContent='Começar o teste';
+      var d=Math.round(s-60);out.textContent='Passaram '+s.toFixed(1).replace('.',',')+' segundos. '+(Math.abs(d)<=5?'Muito perto de 60!':d<0?'Carregaste '+Math.abs(d)+' s antes do minuto: o tempo pareceu-te mais longo.':'Carregaste '+d+' s depois do minuto: o tempo pareceu-te mais curto.')}
+  });
+})();
+
+/* questionário de autodiagnóstico */
+var AREAS=[['Planeamento',[0,1]],['Prioridades',[2,3]],['Interrupções',[4,5]],['Organização',[6,7]],['Cumprimento',[8,9]]];
+function paintQuest(){
+  var vals=$$('#quest .qi').map(function(q){var s=$('button.sel',q);return s?parseInt(s.dataset.v,10):0});
+  var ans=vals.filter(function(v){return v>0}).length;
+  var c=document.getElementById('qcount');if(c)c.textContent=ans+' de 10';
+  var box=document.getElementById('qbars');if(!box)return;
+  var h='',tot=0;
+  AREAS.forEach(function(a){var s=vals[a[1][0]]+vals[a[1][1]];tot+=s;h+='<div class="b"><span>'+a[0]+'</span><div class="bar"><i class="'+(s>0&&s<=4?'low':'')+'" style="width:'+(s/8*100)+'%"></i></div><span class="v">'+s+'/8</span></div>'});
+  box.innerHTML=h;
+  var t=document.getElementById('qtot');if(t)t.textContent=tot+' / 40';
+  var m=document.getElementById('qmsg');
+  if(m){m.textContent=ans<10?'Responde às dez afirmações no diapositivo anterior para ver o perfil completo.':tot>=34?'Perfil muito organizado. O desafio passa a ser manter e afinar.':tot>=24?'Boa base, com áreas a melhorar. As barras mais curtas mostram por onde começar.':'Há bastante margem de melhoria. É exatamente para isto que serve a UC.'}
+}
+paintQuest();
+
+/* exemplo trabalhado: o dia da Marta */
+(function(){
+  var rows=[['00:00','06:45','Sono','Sono'],['06:45','07:30','Higiene e preparação','Pessoal'],['07:30','08:15','Deslocação para o trabalho','Deslocações'],['08:15','10:20','Trabalho','Trabalho'],['10:20','10:35','Redes sociais no telemóvel','Telemóvel'],['10:35','12:30','Trabalho','Trabalho'],['12:30','13:30','Almoço','Refeições'],['13:30','15:00','Trabalho','Trabalho'],['15:00','15:30','Conversas e interrupções','Interrupções'],['15:30','17:30','Trabalho','Trabalho'],['17:30','18:15','Deslocação para casa','Deslocações'],['18:15','19:15','Compras e tarefas domésticas','Casa'],['19:15','20:15','Jantar','Refeições'],['20:15','21:45','Televisão e séries','Lazer passivo'],['21:45','22:30','Redes sociais no telemóvel','Telemóvel'],['22:30','24:00','Sono','Sono']];
+  var colors={'Sono':'#1D5FA8','Pessoal':'#8A5FB0','Deslocações':'#7A8CA0','Trabalho':'#D9441F','Telemóvel':'#F5B700','Refeições':'#17794F','Interrupções':'#B3261E','Casa':'#2E9CA6','Lazer passivo':'#C46FA0'};
+  function mm(s){var p=s.split(':');return parseInt(p[0],10)*60+parseInt(p[1],10)}
+  function hm(m){var h=Math.floor(m/60),r=m%60;return h+'h'+(r<10?'0':'')+r}
+  var body=document.getElementById('martab');if(!body)return;
+  var tot={},tr='';
+  rows.forEach(function(r){var d=mm(r[1])-mm(r[0]);tot[r[3]]=(tot[r[3]]||0)+d;tr+='<tr><td class="mono">'+r[0]+'–'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td class="num mono">'+d+' min</td></tr>'});
+  body.innerHTML=tr;
+  var keys=Object.keys(tot).sort(function(a,b){return tot[b]-tot[a]});
+  var bh='',lg='';keys.forEach(function(k){bh+='<div class="b"><span>'+k+'</span><div class="bar"><i style="width:'+(tot[k]/1440*100)+'%;background:'+colors[k]+'"></i></div><span class="v">'+hm(tot[k])+'</span></div>'});
+  document.getElementById('marbars').innerHTML=bh;
+})();
+
+/* arranque */
+var h=parseInt((location.hash||'').replace('#',''),10);
+$('#idx').hidden=true;
+show(isNaN(h)?0:h-1,true);
+window.addEventListener('beforeprint',function(){document.documentElement.classList.add('print-all')});
+})();
+
+</script>
+</body>
+</html>

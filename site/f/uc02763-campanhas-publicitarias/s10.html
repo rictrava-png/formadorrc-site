@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Era Uma Vez Uma Marca</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;800;900&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+/* Conceito: sala de montagem — claquete na capa, película perfurada nos separadores, guião em Courier como num argumento de cinema, linhas de tempo à escala dos 30 segundos; ameixa-cortina para a história, âmbar-projetor para a ideia, verde-petróleo para o que funciona */
+:root{
+  --bg:#F3F1F7; --card:#FFFFFF; --ink:#1C1730; --muted:#5E5873; --line:#DCD7E6;
+  --plum:#5B2A86; --plum-soft:#ECE3F5; --amber:#E89A1E; --amber-soft:#FCEFD8; --teal:#11766F; --teal-soft:#DDF1EE; --red:#C2364A; --red-soft:#F9E1E5;
+  --deep:#1C1730; --on-deep:#F3F1F7; --on-deep-mut:#B4ADC8;
+  --f-disp:"Big Shoulders Display","Arial Narrow",Impact,sans-serif;
+  --f-body:"Figtree","Segoe UI",system-ui,sans-serif;
+  --f-mono:"Courier Prime","Courier New",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#13101E; --card:#1D1930; --ink:#ECE8F5; --muted:#A39CBA; --line:#302A48;
+  --plum:#C39BEA; --plum-soft:#2C1F42; --amber:#F5B54E; --amber-soft:#3A2A10; --teal:#4FCFC3; --teal-soft:#12302D; --red:#FF8597; --red-soft:#3C1820;
+  --deep:#0A0812; --on-deep:#ECE8F5; --on-deep-mut:#A39CBA; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#13101E; --card:#1D1930; --ink:#ECE8F5; --muted:#A39CBA; --line:#302A48;
+  --plum:#C39BEA; --plum-soft:#2C1F42; --amber:#F5B54E; --amber-soft:#3A2A10; --teal:#4FCFC3; --teal-soft:#12302D; --red:#FF8597; --red-soft:#3C1820;
+  --deep:#0A0812; --on-deep:#ECE8F5; --on-deep-mut:#A39CBA; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.2vw + .45vh,21px);line-height:1.45;overflow:hidden;margin:0}
+[hidden]{display:none!important}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-left:max(16px,env(safe-area-inset-left,0px),calc((100% - 1180px)/2));padding-right:max(16px,env(safe-area-inset-right,0px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,2vh,22px)}
+@media (min-width:700px){.slide{padding-left:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));padding-right:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2))}}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .3s ease-out}
+@keyframes entra{from{opacity:.4;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia: etiquetas como cabeçalhos de cena de um guião */
+.tag{font-family:var(--f-mono);font-size:.7em;letter-spacing:.03em;color:var(--muted);text-transform:uppercase;display:flex;gap:.6em;align-items:baseline;flex-wrap:wrap}
+.tag b{color:var(--plum);font-weight:700}
+h1,h2{font-family:var(--f-disp);font-weight:800;line-height:.98;letter-spacing:.005em;text-transform:uppercase;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.6rem,6.4vw,5.6rem)}
+h2{font-size:clamp(1.8rem,3.6vw,3.1rem)}
+h3{font-weight:700;font-size:1.05em;margin:0 0 .3em;line-height:1.2}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.15em;max-width:60ch}
+.muted{color:var(--muted)}
+.small{font-size:.86em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.32em}
+ul.l li::marker{color:var(--plum)}
+
+.grid{display:grid;gap:clamp(10px,1.5vw,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.95em 1.05em;min-width:0}
+.card .k{font-family:var(--f-mono);font-size:.66em;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.35em}
+.card.ok{background:var(--teal-soft);border-color:var(--teal)}
+.card.no{background:var(--red-soft);border-color:var(--red)}
+.card.pl{background:var(--plum-soft);border-color:var(--plum)}
+.card.am{background:var(--amber-soft);border-color:var(--amber)}
+.def{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--plum);padding:.8em 1.05em;font-size:1.08em;max-width:68ch}
+.def small{display:block;font-size:.72em;color:var(--muted);margin-top:.35em;font-family:var(--f-mono)}
+.spot{background:var(--amber);color:#2A1A00;padding:.6em 1em;font-weight:700;max-width:fit-content;border-radius:2px}
+.spot *{color:#2A1A00}
+.tw{overflow-x:auto;min-width:0}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+table.t th{background:var(--deep);color:var(--on-deep);text-align:left;font-family:var(--f-mono);font-size:.66em;letter-spacing:.04em;text-transform:uppercase;padding:.6em .8em;font-weight:700}
+table.t td{border-bottom:1px solid var(--line);padding:.5em .8em;vertical-align:top}
+table.t td:first-child{font-weight:700}
+
+/* capa: claquete */
+.cover,.sep{overflow-x:hidden}
+.clap{position:absolute;right:max(16px,6vw);top:50%;translate:0 -50%;width:min(36vw,400px);pointer-events:none;display:grid;gap:6px}
+.clap .bar{height:clamp(38px,6vh,56px);border-radius:4px;background:repeating-linear-gradient(-45deg,var(--ink) 0 26px,var(--bg) 26px 52px);border:3px solid var(--ink);transform:rotate(-8deg);transform-origin:left bottom}
+.clap .board{background:var(--ink);color:var(--bg);border-radius:4px;padding:16px 18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;font-family:var(--f-mono)}
+.clap .board div{border-bottom:1px solid color-mix(in srgb,var(--bg) 35%,transparent);padding-bottom:6px}
+.clap .board span{display:block;font-size:.58em;opacity:.7;letter-spacing:.08em}
+.clap .board strong{font-size:1.05em}
+.clap .board .w{grid-column:1/-1}
+.cover>*:not(.clap):not(.film),.sep>*:not(.clap):not(.film){position:relative;max-width:min(100%,700px)}
+.cover .big{font-family:var(--f-disp);font-weight:900;font-size:clamp(3rem,8.4vw,7.6rem);line-height:.9;text-transform:uppercase}
+.cover .big span{color:var(--plum)}
+@media (max-width:820px){.clap{display:none}}
+.sep{background:var(--deep);color:var(--on-deep)}
+.sep .tag{color:var(--on-deep-mut)}
+.sep .tag b{color:var(--amber)}
+.sep h1{color:var(--on-deep)}
+.sep p{color:var(--on-deep-mut)}
+.film{position:absolute;left:0;right:0;height:34px;background:var(--ink);pointer-events:none}
+.sep .film{background:color-mix(in srgb,var(--on-deep) 10%,transparent)}
+.film::before{content:"";position:absolute;inset:9px 0;background:repeating-linear-gradient(90deg,transparent 0 14px,var(--deep) 14px 34px)}
+.sep .film::before{background:repeating-linear-gradient(90deg,transparent 0 14px,var(--amber) 14px 34px);opacity:.55}
+.film.t{top:clamp(44px,7vh,64px)} .film.b{bottom:clamp(64px,10vh,90px)}
+.sep .num{font-family:var(--f-disp);font-weight:900;font-size:clamp(4rem,12vw,10rem);line-height:.8;color:var(--amber)}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:3px;padding:.5em 1em;font-weight:700;align-self:flex-start}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.ans{background:var(--amber-soft);border-left:5px solid var(--amber);padding:.7em 1em}
+.quiz{display:grid;gap:.5em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:3px;padding:.4em .85em;text-align:left}
+.opt.certo{border-color:var(--teal);background:var(--teal-soft)}
+.opt.errado{border-color:var(--red);background:var(--red-soft)}
+.fb{font-weight:700;min-height:1.3em}
+.flip{background:var(--card);border:2px dashed var(--plum);border-radius:4px;color:var(--ink);padding:.8em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.45em;color:var(--plum);font-weight:700;font-family:var(--f-mono);font-size:.8em}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.55em .8em;border-radius:4px}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--plum);flex:none}
+
+/* fluxo */
+.flow{display:flex;flex-wrap:wrap;gap:12px;align-items:stretch}
+.flow>div{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.8em .9em;position:relative;min-width:0}
+.flow>div:not(:last-child)::after{content:"→";position:absolute;right:-.9em;top:50%;translate:0 -50%;font-weight:800;color:var(--plum);z-index:1}
+.flow .n{font-family:var(--f-mono);font-size:.66em;color:var(--plum);font-weight:700;display:block;text-transform:uppercase}
+.flow .hl{background:var(--amber-soft);border-color:var(--amber)}
+
+/* linha de tempo à escala (0–30 s ou atos) */
+.tl{display:flex;width:100%;border-radius:4px;overflow:hidden;border:2px solid var(--ink)}
+.tl>div{flex:var(--d);padding:.7em .8em;min-width:0;border-right:2px solid var(--ink);background:var(--card)}
+.tl>div:last-child{border-right:0}
+.tl .s{font-family:var(--f-mono);font-size:.68em;color:var(--muted);display:block}
+.tl .a1{background:var(--plum-soft)} .tl .a2{background:var(--amber-soft)} .tl .a3{background:var(--teal-soft)}
+.ticks{display:flex;justify-content:space-between;font-family:var(--f-mono);font-size:.62em;color:var(--muted);font-variant-numeric:tabular-nums}
+@media (max-width:640px){.tl{flex-direction:column}.tl>div{border-right:0;border-bottom:2px solid var(--ink)}.tl>div:last-child{border-bottom:0}.ticks{display:none}}
+
+/* arco narrativo */
+.arc{width:100%;max-width:900px;height:auto;display:block}
+.arc path.c{fill:none;stroke:var(--plum);stroke-width:4}
+.arc circle{fill:var(--amber);stroke:var(--ink);stroke-width:2}
+.arc text{fill:var(--ink);font-family:var(--f-body);font-size:15px;font-weight:600}
+.arc text.m{fill:var(--muted);font-family:var(--f-mono);font-size:12px;font-weight:400}
+.arc line{stroke:var(--line);stroke-width:2}
+
+/* guião (screenplay) */
+.script{font-family:var(--f-mono);background:var(--card);border:1px solid var(--line);font-size:.82em;min-width:0}
+.script .row{display:grid;grid-template-columns:6.8em minmax(0,1fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+.script .row>div{padding:.5em .7em;min-width:0}
+.script .row>div:first-child{color:var(--plum);font-weight:700}
+.script .row>div+div{border-left:1px dashed var(--line)}
+.script .hd{background:var(--deep);color:var(--on-deep);font-weight:700;letter-spacing:.06em}
+.script .hd>div:first-child{color:var(--amber)}
+@media (max-width:640px){.script .row{grid-template-columns:1fr}.script .row>div+div{border-left:0;border-top:1px dashed var(--line)}}
+
+/* storyboard */
+.sb{display:grid;gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));max-width:880px}
+@media (max-width:640px){.sb{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sb figure{margin:0;display:grid;gap:6px;min-width:0}
+.sb .fr{aspect-ratio:16/9;max-width:100%;border:2px solid var(--ink);border-radius:3px;background:var(--card);display:grid;place-items:center;position:relative;overflow:hidden}
+.sb .fr svg{width:70%;height:70%}
+.sb .fr svg *{stroke:var(--ink);fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sb .fr svg .f{fill:var(--amber);stroke:var(--ink)}
+.sb .fr i{position:absolute;left:6px;top:4px;font-family:var(--f-mono);font-style:normal;font-size:.6em;color:var(--plum);font-weight:700}
+.sb figcaption{font-size:.74em;line-height:1.35}
+.sb figcaption b{font-family:var(--f-mono);font-size:.9em;color:var(--plum)}
+
+/* planos de câmara: enquadramentos à escala de uma figura */
+.shots{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.shots figure{margin:0;display:grid;gap:6px}
+.shots .fr{aspect-ratio:16/9;max-width:100%;border:2px solid var(--ink);border-radius:3px;background:var(--plum-soft);overflow:hidden;position:relative}
+.shots svg{position:absolute;inset:0;width:100%;height:100%}
+.shots svg .p{fill:var(--plum)} .shots svg .o{fill:var(--amber)}
+.shots figcaption{font-size:.8em}
+.shots figcaption b{display:block}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:14px;background:var(--bg);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden;border-radius:1px}
+.seg i{position:absolute;inset:0;background:var(--plum);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .25s}
+.seclabel{font-family:var(--f-mono);font-size:.64em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw;text-transform:uppercase}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:.35em .75em;font-family:var(--f-mono);font-size:.68em}
+.count{font-family:var(--f-mono);font-size:.72em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--deep);color:var(--on-deep);padding:18px max(16px,env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.7em;letter-spacing:.06em;color:var(--amber);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--bg);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.7em;letter-spacing:.06em;text-transform:uppercase;color:var(--plum);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--plum);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.6em;font-variant-numeric:tabular-nums;font-size:.8em}
+
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;overflow:visible;background:var(--bg)}
+  body{font-size:18px}
+  h1{font-size:4.4rem} h2{font-size:2.7rem} .cover .big{font-size:6.6rem}
+  .top,.ctrl,#notas,#indice,.btn{display:none!important}
+  #deck{height:auto}
+  .slide{position:relative;inset:auto;visibility:visible!important;height:720px;overflow:hidden;break-after:page;animation:none!important;padding-block:40px 32px}
+  .ans[hidden],.flip .back[hidden]{display:block!important}
+  .opt[data-ok]{border-color:var(--teal);background:var(--teal-soft)}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+
+
+<div class="top"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <div class="clap" aria-hidden="true">
+    <div class="bar"></div>
+    <div class="board">
+      <div class="w"><span>PRODUÇÃO</span><strong>A Agência</strong></div>
+      <div><span>CENA</span><strong>UC02763</strong></div>
+      <div><span>TAKE</span><strong>S10</strong></div>
+      <div><span>DURAÇÃO</span><strong>3h20</strong></div>
+      <div><span>REALIZAÇÃO</span><strong>R. Carvalho</strong></div>
+    </div>
+  </div>
+  <span class="tag"><b>Int. Sala de formação — Dia</b> · Sessão 10 de 15</span>
+  <div class="big">Era uma vez<br><span>uma marca</span></div>
+  <p class="lead">Storytelling, insight e conceito criativo: da verdade do público à ideia que une toda a campanha, até ao guião de um spot de 30 segundos.</p>
+  <p class="muted small">UC02763 · Criar, implementar e avaliar campanhas publicitárias · Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag"><b>Alinhamento</b> · 200 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · A história e a ideia · 100 min</h3><ul class="l">
+      <li>Abertura: as vossas histórias — 10′</li>
+      <li>Contar histórias (storytelling) — 35′</li>
+      <li>Atividade 1: desmontar uma história — 20′</li>
+      <li>Do insight ao conceito criativo — 35′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · Criar e guionizar · 100 min</h3><ul class="l">
+      <li>Gerar ideias e declinar o conceito — 25′</li>
+      <li>Do conceito ao spot de 30 segundos — 20′</li>
+      <li>Agência: insight, conceito e guião — 35′</li>
+      <li>Ficha online — 15′ · Síntese — 5′</li></ul></div>
+  </div>
+  <p class="muted small">Conteúdo do referencial: conteúdos e mensagens publicitárias — copywriting e storytelling. Realização: criar conteúdos e elementos publicitários para a empresa.</p>
+  
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="Abertura" data-title="As vossas histórias">
+  <span class="tag"><b>Diagnóstico</b> · tarefa da sessão 9 · 6 minutos</span>
+  <h2>Que histórias trouxeram?</h2>
+  <p class="lead">Cada agência mostra um dos anúncios que trouxe. Respondemos em conjunto:</p>
+  <div class="grid g4">
+    <div class="card"><span class="k">Pergunta 1</span><h3>Do que se lembram?</h3><p>Da história, da personagem, da música… e da marca?</p></div>
+    <div class="card"><span class="k">Pergunta 2</span><h3>Quem é o herói?</h3><p>A pessoa comum ou a própria marca?</p></div>
+    <div class="card"><span class="k">Pergunta 3</span><h3>Qual é o problema?</h3><p>O que impede a personagem de ter o que quer?</p></div>
+    <div class="card"><span class="k">Pergunta 4</span><h3>O que sentiram?</h3><p>Riso, ternura, nostalgia, surpresa? E isso mudou a vossa opinião sobre a marca?</p></div>
+  </div>
+  
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="Abertura" data-title="Onde estamos no projeto">
+  <span class="tag"><b>Projeto</b> · a agência</span>
+  <h2>Já temos público e canais. Falta a ideia.</h2>
+  <div class="flow">
+    <div><span class="n">Feito</span><h3>Cliente e objetivos</h3><p class="small">O que a campanha tem de conseguir.</p></div>
+    <div><span class="n">Feito</span><h3>Persona</h3><p class="small">Para quem falamos (sessão 3).</p></div>
+    <div><span class="n">Feito</span><h3>Canais</h3><p class="small">Email, display, remarketing (sessão 9).</p></div>
+    <div class="hl"><span class="n">Hoje</span><h3>A ideia</h3><p class="small">Insight, conceito, assinatura e a história do spot.</p></div>
+  </div>
+  <p class="spot">Sem uma ideia central, cada peça diz uma coisa diferente e a campanha não é reconhecida.</p>
+  
+</section>
+
+<!-- 5 -->
+<section class="slide sep" data-sec="Contar histórias" data-title="Separador: contar histórias">
+  <div class="film t" aria-hidden="true"></div><div class="film b" aria-hidden="true"></div>
+  <span class="num">Ato I</span>
+  <span class="tag"><b>Bloco 1</b> · 35 minutos</span>
+  <h1>Contar histórias</h1>
+  <p class="lead">O que é o storytelling, porque funciona e como se constrói uma história de marca.</p>
+  
+</section>
+
+<!-- 6 -->
+<section class="slide" data-sec="Contar histórias" data-title="O que é storytelling">
+  <span class="tag"><b>Conceito</b></span>
+  <h2>Storytelling</h2>
+  <p class="def">É a arte de comunicar através de histórias. Em publicidade, a marca transmite a sua mensagem com uma narrativa, com personagem, problema e mudança, em vez de apenas enumerar características, preços e vantagens.</p>
+  <div class="grid g2">
+    <div class="card"><span class="k">Abordagem informativa</span><h3>Diz os argumentos</h3><p>«Bolos artesanais, feitos todos os dias, com ingredientes da região. Encomende online.»</p></div>
+    <div class="card pl"><span class="k">Abordagem narrativa</span><h3>Mostra uma história</h3><p>Um rapaz chega a casa com um «Muito Bom» no teste. A mãe encomenda um bolo e a família festeja uma pequena vitória.</p></div>
+  </div>
+  <p class="muted small">As duas abordagens combinam-se: a história cria ligação; no fim, a informação prática diz como comprar.</p>
+  
+</section>
+
+<!-- 7 -->
+<section class="slide" data-sec="Contar histórias" data-title="Porque funciona">
+  <span class="tag"><b>Porquê</b> · cinco razões</span>
+  <h2>Porque é que as histórias funcionam?</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Atenção</span><p>Uma situação com tensão («o que vai acontecer?») prende mais do que uma lista de vantagens.</p></div>
+    <div class="card"><span class="k">Emoção</span><p>A emoção pesa nas decisões e associa sentimentos à marca.</p></div>
+    <div class="card"><span class="k">Memória</span><p>Lembramo-nos mais facilmente de uma sequência de acontecimentos do que de dados soltos.</p></div>
+    <div class="card"><span class="k">Identificação</span><p>O público revê-se na personagem e no seu problema.</p></div>
+    <div class="card"><span class="k">Partilha</span><p>Contamos e partilhamos histórias; ninguém partilha uma tabela de preços.</p></div>
+    <div class="card am"><span class="k">Atenção</span><p>Uma história só vende se o público se lembrar <b>da marca</b>, e não apenas da história.</p></div>
+  </div>
+  
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="Contar histórias" data-title="Os elementos de uma história">
+  <span class="tag"><b>Estrutura</b> · cinco elementos</span>
+  <h2>Os elementos de uma história</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Elemento</th><th>Pergunta-chave</th><th>Na história da pastelaria</th></tr>
+    <tr><td>Personagem</td><td>Quem vive a história? Com quem se identifica o público?</td><td>A mãe, que trabalha o dia todo (a persona).</td></tr>
+    <tr><td>Objetivo</td><td>O que quer a personagem?</td><td>Dar valor ao esforço do filho.</td></tr>
+    <tr><td>Conflito</td><td>O que a impede? Qual é a tensão?</td><td>Chega cansada, sem tempo e sem «motivo oficial» para festejar.</td></tr>
+    <tr><td>Transformação</td><td>O que muda do início para o fim?</td><td>Um dia comum torna-se uma pequena festa.</td></tr>
+    <tr><td>Mensagem</td><td>Que ideia deve o público levar?</td><td>Há sempre um motivo para celebrar.</td></tr>
+  </table></div>
+  <p class="spot">Sem conflito não há história. «Um homem compra um carro e gosta do carro» é um relato.</p>
+  
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="Contar histórias" data-title="Três atos">
+  <span class="tag"><b>Estrutura</b> · três atos à escala de 30 segundos</span>
+  <h2>Início, meio e fim</h2>
+  <div class="tl" role="img" aria-label="Linha de tempo de 30 segundos dividida em três atos">
+    <div class="a1" style="--d:8"><span class="s">0–8 s</span><h3>1. Apresentação</h3><p class="small">A personagem e o seu mundo. Capta a atenção.</p></div>
+    <div class="a2" style="--d:12"><span class="s">8–20 s</span><h3>2. Conflito</h3><p class="small">Surge o problema; cresce a tensão.</p></div>
+    <div class="a3" style="--d:10"><span class="s">20–30 s</span><h3>3. Resolução</h3><p class="small">O problema resolve-se, muitas vezes com a ajuda da marca. Fica a mensagem.</p></div>
+  </div>
+  <div class="ticks" aria-hidden="true"><span>0 s</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30 s</span></div>
+  <p class="muted">Os tempos são indicativos. Num anúncio impresso ou num post, os três atos podem estar numa só imagem e numa frase.</p>
+  
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="Contar histórias" data-title="O arco narrativo">
+  <span class="tag"><b>Estrutura</b> · arco narrativo</span>
+  <h2>O arco da tensão</h2>
+  <svg class="arc" viewBox="0 0 900 290" role="img" aria-label="Arco narrativo: situação inicial, incidente, tensão crescente, clímax e resolução">
+    <line x1="40" y1="250" x2="860" y2="250"/>
+    <path class="c" d="M60 230 L200 225 C320 210 420 120 520 60 C580 30 640 120 700 190 L840 205"/>
+    <circle cx="60" cy="230" r="9"/><circle cx="200" cy="225" r="9"/><circle cx="380" cy="150" r="9"/><circle cx="525" cy="58" r="11"/><circle cx="840" cy="205" r="9"/>
+    <text x="30" y="275">Situação inicial</text>
+    <text x="170" y="205">Incidente</text>
+    <text x="300" y="130">Tensão crescente</text>
+    <text x="545" y="50">Clímax</text>
+    <text x="760" y="275">Resolução</text>
+    <text class="m" x="620" y="270">tempo →</text>
+  </svg>
+  <p>Inspirado na pirâmide do dramaturgo alemão <b>Gustav Freytag</b> (século XIX): a tensão sobe até ao clímax e depois resolve-se. Num anúncio, a marca entra normalmente perto do clímax, como parte da solução.</p>
+  
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="Contar histórias" data-title="O cliente é o herói">
+  <span class="tag"><b>Princípio</b> · quem é o herói?</span>
+  <h2>O cliente é o herói. A marca é o mentor.</h2>
+  <div class="grid g2">
+    <div class="card"><span class="k">A jornada do herói</span><p>Joseph Campbell, em «O Herói de Mil Faces» (1949), descreveu um padrão comum a muitos mitos: o herói sai do seu mundo, enfrenta provas, recebe a ajuda de um <b>mentor</b> e regressa transformado.</p></div>
+    <div class="card pl"><span class="k">Na comunicação de marcas</span><p>Donald Miller (StoryBrand, 2017) popularizou a aplicação: o <b>herói é o cliente</b>, com um problema; a <b>marca é o guia</b> que lhe dá um plano e o ajuda a vencer.</p></div>
+  </div>
+  <div class="grid g2">
+    <div class="card no"><span class="k">Marca como herói</span><p>«Somos a pastelaria mais premiada da região, com as melhores receitas.»</p></div>
+    <div class="card ok"><span class="k">Cliente como herói</span><p>«Uma mãe cansada transforma um dia comum numa festa, com um bolo encomendado em dois minutos.»</p></div>
+  </div>
+  
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="Contar histórias" data-title="Tipos de histórias de marca">
+  <span class="tag"><b>Repertório</b> · seis tipos</span>
+  <h2>Que história pode a marca contar?</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Origem</span><p>Como e porque nasceu a marca. Bom para marcas com tradição ou propósito forte.</p></div>
+    <div class="card"><span class="k">Cliente</span><p>Alguém que resolveu um problema (real e autorizado, ou personagem). Gera identificação.</p></div>
+    <div class="card"><span class="k">Produto em ação</span><p>O produto a fazer diferença num momento concreto. Lançamentos e demonstrações.</p></div>
+    <div class="card"><span class="k">Valores ou causa</span><p>Aquilo em que a marca acredita e defende. Construção de marca a longo prazo.</p></div>
+    <div class="card"><span class="k">Bastidores</span><p>Como se faz: pessoas, processo, cuidado. Ideal para produtos artesanais.</p></div>
+    <div class="card"><span class="k">Antes e depois</span><p>A vida sem e com a solução. Serviços com benefício visível.</p></div>
+  </div>
+  
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="Contar histórias" data-title="Exemplo: Doce Vale">
+  <span class="tag"><b>Exemplo</b> · Pastelaria Doce Vale (fictícia)</span>
+  <h2>Uma história em três atos</h2>
+  <div class="grid g3">
+    <div class="card pl"><span class="k">Ato 1 · Apresentação</span><p>Tomás, 9 anos, sai da escola nervoso, com uma folha de teste na mão. Em casa, a mãe chega cansada do trabalho.</p></div>
+    <div class="card am"><span class="k">Ato 2 · Conflito</span><p>Tomás mostra-lhe o teste: «Muito Bom». A mãe quer festejar, mas é terça-feira, não há tempo e «ninguém faz anos».</p></div>
+    <div class="card ok"><span class="k">Ato 3 · Resolução</span><p>Encomenda um bolo no telemóvel e levanta-o ao fim da tarde. À mesa: «Hoje há um motivo.» Doce Vale. Há sempre um motivo para um bolo.</p></div>
+  </div>
+  <p class="muted small">Herói: a mãe (a persona). Mentor: a pastelaria, que torna a festa possível em minutos. Mensagem: as pequenas vitórias merecem ser celebradas.</p>
+  
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="Contar histórias" data-title="Caso real: Dove">
+  <span class="tag"><b>Caso real</b> · Dove, «Retratos da Real Beleza» (2013)</span>
+  <h2>És mais bonita do que pensas</h2>
+  <p>Na campanha «Real Beauty Sketches», criada pela Ogilvy Brasil para a Dove, um artista com formação em retrato forense desenha várias mulheres sem as ver: primeiro a partir da descrição que cada uma faz de si própria, depois a partir da descrição de um desconhecido. No fim, comparam os dois retratos.</p>
+  <div class="grid g4">
+    <div class="card"><span class="k">Personagem</span><p>Mulheres comuns.</p></div>
+    <div class="card"><span class="k">Conflito</span><p>A forma dura como se veem a si próprias.</p></div>
+    <div class="card"><span class="k">Transformação</span><p>Percebem que os outros as veem de forma mais positiva.</p></div>
+    <div class="card pl"><span class="k">Mensagem</span><p>«És mais bonita do que pensas.»</p></div>
+  </div>
+  
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="Contar histórias" data-title="Atividade 1: desmontar uma história">
+  <span class="tag"><b>Atividade 1</b> · pares · 20 minutos</span>
+  <h2>Desmontem uma história</h2>
+  <p>Escolham um dos anúncios que trouxeram e preencham a grelha. No fim, cada par apresenta em 1 minuto.</p>
+  <div class="grid g4">
+    <div class="card"><span class="k">1</span><h3>Personagem</h3><p class="small">Quem é o herói?</p></div>
+    <div class="card"><span class="k">2</span><h3>Objetivo</h3><p class="small">O que quer?</p></div>
+    <div class="card"><span class="k">3</span><h3>Conflito</h3><p class="small">O que o impede?</p></div>
+    <div class="card"><span class="k">4</span><h3>Mentor</h3><p class="small">Quem ajuda? É a marca?</p></div>
+    <div class="card"><span class="k">5</span><h3>Transformação</h3><p class="small">O que muda?</p></div>
+    <div class="card"><span class="k">6</span><h3>Mensagem</h3><p class="small">Que ideia fica?</p></div>
+    <div class="card"><span class="k">7</span><h3>A marca</h3><p class="small">Quando e como aparece?</p></div>
+    <div class="card am"><span class="k">Veredicto</span><h3>Funciona?</h3><p class="small">Lembram-se da marca no fim?</p></div>
+  </div>
+  
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="Contar histórias" data-title="Erros comuns">
+  <span class="tag"><b>Cuidado</b> · erros frequentes</span>
+  <h2>Cinco formas de estragar uma boa história</h2>
+  <div class="grid g3">
+    <div class="card no"><span class="k">1</span><p>A história é boa mas <b>não tem ligação à marca</b>: lembramo-nos do anúncio, não de quem o fez.</p></div>
+    <div class="card no"><span class="k">2</span><p>A <b>marca é a heroína</b> e o cliente fica em segundo plano.</p></div>
+    <div class="card no"><span class="k">3</span><p><b>Não há conflito</b>, ou há personagens e ideias a mais para o tempo disponível.</p></div>
+    <div class="card no"><span class="k">4</span><p>A história é <b>falsa ou enganadora</b> sobre o produto.</p></div>
+    <div class="card no"><span class="k">5</span><p>A história <b>não é para a persona</b>: emociona a equipa criativa, mas não o público-alvo.</p></div>
+    <div class="card ok"><span class="k">Antídoto</span><p>Persona como herói, um conflito claro, a marca como ajuda e identificada no fim.</p></div>
+  </div>
+  
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="Contar histórias" data-title="Quiz: storytelling">
+  <span class="tag"><b>Mini-quiz</b> · contar histórias</span>
+  <h2>Testem o olho de argumentista</h2>
+  <div class="quiz" data-ok="Certo: a avó é a heroína; o operador é o mentor que a ajuda." data-ko="Ainda não. Quem vence o problema na história?">
+    <p><b>1.</b> Uma avó aprende a fazer videochamadas para ver o neto que está a estudar no estrangeiro. No fim aparece o operador de telecomunicações. Quem é o herói?</p>
+    <div class="opts"><button class="opt">O operador</button><button class="opt" data-ok>A avó</button><button class="opt">O neto</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: falta o conflito. Sem obstáculo não há tensão." data-ko="Ainda não. Há personagem e há marca. O que falta?">
+    <p><b>2.</b> «Um homem compra um carro. Gosta do carro. Fim.» O que falta a esta história?</p>
+    <div class="opts"><button class="opt">Personagem</button><button class="opt" data-ok>Conflito</button><button class="opt">Marca</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: como ajuda na resolução e bem identificada no fim." data-ko="Ainda não. Lembra-te do mentor e do erro n.º 1.">
+    <p><b>3.</b> Quando deve a marca aparecer?</p>
+    <div class="opts"><button class="opt">Só no último segundo, quase escondida</button><button class="opt" data-ok>Como ajuda na resolução e claramente identificada no fim</button><button class="opt">Em todos os planos, do princípio ao fim</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 18 -->
+<section class="slide sep" data-sec="Do insight ao conceito" data-title="Separador: do insight ao conceito">
+  <div class="film t" aria-hidden="true"></div><div class="film b" aria-hidden="true"></div>
+  <span class="num">Ato II</span>
+  <span class="tag"><b>Bloco 1</b> · 35 minutos</span>
+  <h1>Do insight ao conceito</h1>
+  <p class="lead">A verdade sobre o público, a promessa da marca e a ideia que une todas as peças.</p>
+  
+</section>
+
+<!-- 19 -->
+<section class="slide" data-sec="Do insight ao conceito" data-title="Do briefing ao conceito">
+  <span class="tag"><b>Percurso criativo</b></span>
+  <h2>Do briefing às peças</h2>
+  <div class="flow">
+    <div><span class="n">Ponto de partida</span><h3>Briefing</h3><p class="small">Objetivo, público, mensagem, tom, meios, orçamento, prazos.</p></div>
+    <div class="hl"><span class="n">Descobrir</span><h3>Insight</h3><p class="small">Uma verdade sobre o público.</p></div>
+    <div><span class="n">Prometer</span><h3>Promessa</h3><p class="small">O benefício da marca.</p></div>
+    <div><span class="n">Provar</span><h3>Reason why</h3><p class="small">Porque é credível.</p></div>
+    <div class="hl"><span class="n">Criar</span><h3>Conceito</h3><p class="small">A ideia central.</p></div>
+    <div><span class="n">Executar</span><h3>Peças</h3><p class="small">Spot, cartaz, posts, email…</p></div>
+  </div>
+  <p class="muted">O briefing diz o que a campanha tem de conseguir. O insight e o conceito dizem como a vamos tornar memorável.</p>
+  
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="Do insight ao conceito" data-title="O que é um insight">
+  <span class="tag"><b>Conceito</b> · insight do consumidor</span>
+  <h2>«É mesmo assim!»</h2>
+  <p class="def">Um insight é uma verdade sobre os sentimentos, hábitos, frustrações ou motivações do público, que ele reconhece mas raramente diz. Abre uma oportunidade para a marca.<small>Teste: ao ouvir o insight, a persona pensa «é mesmo assim!».</small></p>
+  <div class="grid g4">
+    <div class="card"><span class="k">Dado</span><p>«40% das encomendas são feitas ao fim de semana.»</p><p class="small muted">Diz o quê, não o porquê.</p></div>
+    <div class="card"><span class="k">Observação</span><p>«Os jovens passam muitas horas no telemóvel.»</p><p class="small muted">Falta a motivação.</p></div>
+    <div class="card"><span class="k">Produto</span><p>«O nosso pão tem fermentação lenta.»</p><p class="small muted">É uma prova, não um insight.</p></div>
+    <div class="card ok"><span class="k">Insight</span><p>«Os pais que trabalham sentem culpa por não terem tempo para cozinhar um jantar a sério durante a semana.»</p></div>
+  </div>
+  
+</section>
+
+<!-- 21 -->
+<section class="slide" data-sec="Do insight ao conceito" data-title="Onde procurar insights">
+  <span class="tag"><b>Método</b> · fontes de insights</span>
+  <h2>Onde se descobrem insights?</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Ouvir</span><p>Conversas e entrevistas com clientes; equipa de vendas e de atendimento.</p></div>
+    <div class="card"><span class="k">Ler</span><p>Avaliações online, comentários nas redes, perguntas frequentes, reclamações.</p></div>
+    <div class="card"><span class="k">Observar</span><p>O comportamento na loja, a forma como o produto é usado, o que as pessoas fazem e não dizem.</p></div>
+    <div class="card"><span class="k">Medir</span><p>Dados de vendas e estudos de mercado, para levantar perguntas.</p></div>
+    <div class="card"><span class="k">Rever</span><p>A persona da sessão 3: frustrações, desejos, objeções.</p></div>
+    <div class="card am"><span class="k">Confirmar</span><p>A intuição da equipa só vale depois de confirmada com pessoas reais do público.</p></div>
+  </div>
+  
+</section>
+
+<!-- 22 -->
+<section class="slide" data-sec="Do insight ao conceito" data-title="Insight ou não?">
+  <span class="tag"><b>Cartões</b> · grande grupo · 5 minutos</span>
+  <h2>É insight ou não é?</h2>
+  <p>Classifiquem cada frase. Toquem no cartão para ver a resposta.</p>
+  <div class="grid g3">
+    <button class="flip">«40% das encomendas são feitas ao fim de semana.»<span class="back">Dado: diz o quê, não o porquê</span></button>
+    <button class="flip">«Os pais que trabalham sentem culpa por não terem tempo para cozinhar um jantar a sério durante a semana.»<span class="back">Insight</span></button>
+    <button class="flip">«O nosso pão tem fermentação lenta de 24 horas.»<span class="back">Característica do produto: reason why</span></button>
+    <button class="flip">«Ninguém gosta de ser o primeiro a chegar a uma festa.»<span class="back">Insight</span></button>
+    <button class="flip">«Os jovens passam muitas horas no telemóvel.»<span class="back">Observação genérica: falta a motivação</span></button>
+    <button class="flip">«Ao domingo à tarde, muita gente já sente o peso da segunda-feira.»<span class="back">Insight</span></button>
+  </div>
+  
+</section>
+
+<!-- 23 -->
+<section class="slide" data-sec="Do insight ao conceito" data-title="Promessa e reason why">
+  <span class="tag"><b>Estratégia</b> · o que prometemos e porque acreditam</span>
+  <h2>Promessa e reason why</h2>
+  <div class="grid g2">
+    <div class="card pl"><span class="k">Promessa (benefício)</span><h3>O que a marca oferece ao público</h3><p>Responde ao insight. Fala do que o cliente ganha, não do que a marca é.</p><p class="small muted">Doce Vale: bolos artesanais para celebrar qualquer momento, encomendados em minutos.</p></div>
+    <div class="card am"><span class="k">Reason why (prova)</span><h3>Porque é que a promessa é credível</h3><p>Factos verificáveis: processo, ingredientes, experiência, garantias, números reais.</p><p class="small muted">Doce Vale: feitos todos os dias desde 1987; encomenda até às 11h e levantamento no mesmo dia.</p></div>
+  </div>
+  <p class="spot">A prova tem de ser verdadeira. Se não se consegue provar, não se promete.</p>
+  
+</section>
+
+<!-- 24 -->
+<section class="slide" data-sec="Do insight ao conceito" data-title="O conceito criativo">
+  <span class="tag"><b>Conceito</b> · a grande ideia</span>
+  <h2>O conceito criativo</h2>
+  <p class="def">É a ideia central da campanha: uma forma original e memorável de exprimir a promessa, que gera e une todas as peças. Também se chama «big idea».<small>Explica-se numa frase. Dá origem a muitas execuções.</small></p>
+  <div class="grid g2">
+    <div class="card"><span class="k">Exemplo clássico</span><h3>«Just Do It» · Nike, 1988</h3><p>Criado pela agência Wieden+Kennedy. Mais do que uma frase, é uma ideia, a superação pessoal ao alcance de qualquer pessoa, declinada há décadas em anúncios, histórias de atletas e ações nas redes.</p></div>
+    <div class="card pl"><span class="k">No nosso exemplo</span><h3>«Há sempre um motivo para um bolo»</h3><p>Transforma o insight (as pequenas vitórias passam sem festejo) numa ideia que dá para centenas de peças: um motivo diferente em cada anúncio.</p></div>
+  </div>
+  
+</section>
+
+<!-- 25 -->
+<section class="slide" data-sec="Do insight ao conceito" data-title="Conceito, assinatura e eixo">
+  <span class="tag"><b>Vocabulário</b> · não confundir</span>
+  <h2>Conceito, assinatura e eixo</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Termo</th><th>O que é</th><th>Exemplo (Doce Vale)</th></tr>
+    <tr><td>Eixo de comunicação</td><td>A direção estratégica da mensagem: o ângulo escolhido.</td><td>Celebrar as pequenas vitórias.</td></tr>
+    <tr><td>Conceito criativo</td><td>A ideia central, original e declinável, que une as peças.</td><td>Há sempre um motivo para um bolo.</td></tr>
+    <tr><td>Assinatura (slogan)</td><td>Frase curta e memorável, junto à marca, que resume a ideia.</td><td>Doce Vale. Há sempre um motivo.</td></tr>
+    <tr><td>Execução</td><td>Cada peça concreta da campanha.</td><td>Cartaz «Hoje: tirou a carta. Motivo para um bolo.»</td></tr>
+  </table></div>
+  <p class="muted small">Muitas vezes o conceito e a assinatura quase coincidem. A diferença: o conceito é a ideia; a assinatura é a forma verbal curta que a acompanha nas peças.</p>
+  
+</section>
+
+<!-- 26 -->
+<section class="slide" data-sec="Do insight ao conceito" data-title="Exemplo encadeado">
+  <span class="tag"><b>Exemplo</b> · do insight à assinatura</span>
+  <h2>Da verdade à frase</h2>
+  <div class="flow">
+    <div><span class="n">Insight</span><p class="small">As pequenas vitórias do dia a dia passam sem festejo, porque um bolo parece coisa só de aniversários.</p></div>
+    <div><span class="n">Promessa</span><p class="small">Bolos artesanais para celebrar qualquer momento, encomendados em minutos.</p></div>
+    <div><span class="n">Reason why</span><p class="small">Feitos todos os dias desde 1987; encomenda até às 11h, levantamento no mesmo dia.</p></div>
+    <div class="hl"><span class="n">Conceito</span><p class="small"><b>Há sempre um motivo para um bolo.</b></p></div>
+    <div><span class="n">Assinatura</span><p class="small">Doce Vale. Há sempre um motivo.</p></div>
+  </div>
+  <p>Repararam? O <b>conflito</b> da história (diapositivo 13) é a tensão do insight. O conceito é a resolução.</p>
+  
+</section>
+
+<!-- 27 -->
+<section class="slide" data-sec="Do insight ao conceito" data-title="Critérios de um bom conceito">
+  <span class="tag"><b>Verificação</b> · assinalem o que o conceito cumpre</span>
+  <h2>O conceito passa no teste?</h2>
+  <div class="grid g2" data-check="chkTxt">
+    <label class="chk"><input type="checkbox" id="c1"><span><b>Relevante:</b> responde ao insight e interessa à persona.</span></label>
+    <label class="chk"><input type="checkbox" id="c2"><span><b>Original:</b> é diferente do que a concorrência diz.</span></label>
+    <label class="chk"><input type="checkbox" id="c3"><span><b>Simples:</b> explica-se numa frase.</span></label>
+    <label class="chk"><input type="checkbox" id="c4"><span><b>Coerente:</b> está alinhado com o posicionamento e a identidade da marca.</span></label>
+    <label class="chk"><input type="checkbox" id="c5"><span><b>Verdadeiro:</b> a marca consegue cumprir o que promete.</span></label>
+    <label class="chk"><input type="checkbox" id="c6"><span><b>Declinável:</b> dá muitas peças, em vários meios e ao longo do tempo.</span></label>
+  </div>
+  <p class="fb" id="chkTxt" aria-live="polite"></p>
+  
+</section>
+
+<!-- 28 -->
+<section class="slide" data-sec="Do insight ao conceito" data-title="Quiz: insight e conceito">
+  <span class="tag"><b>Mini-quiz</b> · insight e conceito</span>
+  <h2>Ideia, prova ou verdade?</h2>
+  <div class="quiz" data-ok="Certo: é a ideia central, que dá para muitas peças." data-ko="Ainda não. É uma verdade do público, uma prova ou uma ideia?">
+    <p><b>1.</b> Para um turismo rural fictício, a Casa da Ribeira, «Desligar para voltar a ligar» é…</p>
+    <div class="opts"><button class="opt">Um insight</button><button class="opt" data-ok>Um conceito</button><button class="opt">Uma reason why</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: é um facto que torna a promessa credível." data-ko="Ainda não. Fala do público ou do produto?">
+    <p><b>2.</b> «O nosso pão tem fermentação lenta de 24 horas» é…</p>
+    <div class="opts"><button class="opt">Um insight</button><button class="opt">Um conceito</button><button class="opt" data-ok>Uma reason why</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: é uma ideia declinável; a outra frase é apenas um facto." data-ko="Ainda não. Qual das frases dá para muitas peças diferentes?">
+    <p><b>3.</b> Qual destas frases tem mais potencial como conceito?</p>
+    <div class="opts"><button class="opt">«Bolos desde 1987»</button><button class="opt" data-ok>«Há sempre um motivo para um bolo»</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 29 -->
+<section class="slide" data-sec="Do insight ao conceito" data-title="Síntese do bloco 1">
+  <span class="tag"><b>Síntese</b> · bloco 1</span>
+  <h2>Antes do intervalo</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">A história</span><p>Personagem, objetivo, <b>conflito</b>, transformação, mensagem. Três atos. O cliente é o herói, a marca é o mentor.</p></div>
+    <div class="card"><span class="k">O insight</span><p>Uma verdade sobre o público, com tensão, que o faz dizer «é mesmo assim!».</p></div>
+    <div class="card pl"><span class="k">O conceito</span><p>A ideia central que exprime a promessa e une todas as peças. A assinatura resume-a junto à marca.</p></div>
+  </div>
+  <p class="spot">No intervalo: cada agência pensa em três frustrações ou desejos da sua persona.</p>
+  
+</section>
+
+<!-- 30 -->
+<section class="slide sep" data-sec="Gerar ideias e declinar" data-title="Separador: gerar ideias">
+  <div class="film t" aria-hidden="true"></div><div class="film b" aria-hidden="true"></div>
+  <span class="num">Ato III</span>
+  <span class="tag"><b>Bloco 2</b> · 25 minutos</span>
+  <h1>Gerar ideias e declinar</h1>
+  <p class="lead">Técnicas para chegar a muitas ideias e a forma de levar uma ideia a todos os meios.</p>
+  
+</section>
+
+<!-- 31 -->
+<section class="slide" data-sec="Gerar ideias e declinar" data-title="Brainstorming">
+  <span class="tag"><b>Técnica</b> · Alex Osborn, «Applied Imagination» (1953)</span>
+  <h2>Brainstorming: as quatro regras</h2>
+  <div class="grid g4">
+    <div class="card"><span class="k">Regra 1</span><h3>Adiar a crítica</h3><p class="small">Nenhuma ideia é avaliada enquanto se geram ideias.</p></div>
+    <div class="card"><span class="k">Regra 2</span><h3>Quantidade</h3><p class="small">Quantas mais ideias, maior a hipótese de uma ser boa.</p></div>
+    <div class="card"><span class="k">Regra 3</span><h3>Ideias ousadas</h3><p class="small">As ideias estranhas abrem caminhos novos.</p></div>
+    <div class="card"><span class="k">Regra 4</span><h3>Combinar</h3><p class="small">Pegar nas ideias dos outros e melhorá-las.</p></div>
+  </div>
+  <div class="card am"><span class="k">Como correr bem</span><p>Uma pergunta bem formulada («Como podemos fazer a nossa persona sentir…?»), tempo limitado (10 minutos), alguém a registar tudo. Só no fim se escolhe, com os critérios do diapositivo 27.</p></div>
+  
+</section>
+
+<!-- 32 -->
+<section class="slide" data-sec="Gerar ideias e declinar" data-title="Outras técnicas">
+  <span class="tag"><b>Técnicas</b> · quando o brainstorming encrava</span>
+  <h2>Mais quatro técnicas</h2>
+  <div class="grid g2">
+    <div class="card"><span class="k">SCAMPER · Bob Eberle</span><p>Perguntas ao produto ou à ideia: <b>S</b>ubstituir, <b>C</b>ombinar, <b>A</b>daptar, <b>M</b>odificar, <b>P</b>ropor outros usos, <b>E</b>liminar, <b>R</b>eorganizar ou inverter.</p><p class="small muted">Inverter: e se fosse o bolo a escolher a ocasião?</p></div>
+    <div class="card"><span class="k">Associação forçada</span><p>Juntar o produto a uma palavra ou imagem ao acaso e procurar ligações.</p><p class="small muted">Bolo + semáforo: «Verde para celebrar».</p></div>
+    <div class="card"><span class="k">«E se…?»</span><p>Partir de uma hipótese absurda ou exagerada.</p><p class="small muted">E se houvesse um calendário com um motivo para cada dia?</p></div>
+    <div class="card pl"><span class="k">Crazy 8</span><p>Dobrar uma folha em 8 quadrados e esboçar 8 ideias em 8 minutos. Método usado nos «design sprints».</p><p class="small muted">Oito esboços de cartaz para o mesmo conceito.</p></div>
+  </div>
+  
+</section>
+
+<!-- 33 -->
+<section class="slide" data-sec="Gerar ideias e declinar" data-title="Declinar o conceito">
+  <span class="tag"><b>Campanha integrada</b> · um conceito, muitas peças</span>
+  <h2>Declinar: a mesma ideia em cada meio</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Cartaz / mupi</span><p>Bolo com uma vela: «Hoje: tirou a carta. Motivo para um bolo.»</p></div>
+    <div class="card"><span class="k">Spot de rádio</span><p>Sons de uma família a festejar uma pequena vitória; voz off com a assinatura.</p></div>
+    <div class="card"><span class="k">Redes sociais</span><p>Série semanal «O motivo da semana», com motivos enviados pelos seguidores.</p></div>
+    <div class="card"><span class="k">Email</span><p>Newsletter com «o motivo do mês» e um calendário de datas para festejar.</p></div>
+    <div class="card"><span class="k">Banner 300 × 250</span><p>«Qual é o seu motivo hoje?» e botão «Encomendar».</p></div>
+    <div class="card"><span class="k">Ponto de venda</span><p>Etiquetas nos bolos: «Para o primeiro dia de trabalho», «Para o fim dos exames».</p></div>
+  </div>
+  <p class="def">Declinar é adaptar o mesmo conceito a cada meio e formato. A campanha é <b>integrada</b> quando todas as peças contam a mesma história e se reforçam.</p>
+  
+</section>
+
+<!-- 34 -->
+<section class="slide" data-sec="Gerar ideias e declinar" data-title="Consistência e adaptação">
+  <span class="tag"><b>Regra</b> · o que fica e o que muda</span>
+  <h2>Igual na ideia, diferente na forma</h2>
+  <div class="grid g2">
+    <div class="card ok"><span class="k">Mantém-se em todas as peças</span><ul class="l"><li>Conceito e assinatura</li><li>Tom de voz da marca</li><li>Cores, tipografia e logótipo</li><li>A persona como destinatária</li></ul></div>
+    <div class="card am"><span class="k">Adapta-se a cada meio</span><ul class="l"><li>Formato e duração</li><li>Extensão do texto</li><li>Linguagem do meio: som na rádio, imagem no cartaz, interação nas redes</li><li>Apelo à ação (ligar, clicar, visitar)</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 35 -->
+<section class="slide sep" data-sec="Do conceito ao spot" data-title="Separador: do conceito ao spot">
+  <div class="film t" aria-hidden="true"></div><div class="film b" aria-hidden="true"></div>
+  <span class="num">30″</span>
+  <span class="tag"><b>Bloco 2</b> · 20 minutos</span>
+  <h1>Do conceito ao spot</h1>
+  <p class="lead">Estrutura, guião técnico, storyboard e planos de câmara de um spot de 30 segundos.</p>
+  
+</section>
+
+<!-- 36 -->
+<section class="slide" data-sec="Do conceito ao spot" data-title="Estrutura do spot">
+  <span class="tag"><b>Estrutura</b> · spot de 30 segundos, à escala</span>
+  <h2>Trinta segundos, quatro momentos</h2>
+  <div class="tl" role="img" aria-label="Linha de tempo de 30 segundos com gancho, desenvolvimento, resolução e marca">
+    <div class="a1" style="--d:5"><span class="s">0–5 s</span><h3>Gancho</h3><p class="small">Captar a atenção.</p></div>
+    <div class="a2" style="--d:15"><span class="s">5–20 s</span><h3>Desenvolvimento</h3><p class="small">Personagem e conflito; cria tensão ou curiosidade.</p></div>
+    <div class="a3" style="--d:5"><span class="s">20–25 s</span><h3>Resolução</h3><p class="small">A marca ajuda; o benefício.</p></div>
+    <div style="--d:5"><span class="s">25–30 s</span><h3>Marca</h3><p class="small">Logótipo, assinatura, apelo à ação.</p></div>
+  </div>
+  <div class="ticks" aria-hidden="true"><span>0 s</span><span>5</span><span>10</span><span>15</span><span>20</span><span>25</span><span>30 s</span></div>
+  <div class="grid g2">
+    <div class="card"><span class="k">Formatos comuns</span><p>10, 15, 20, 30 e 60 segundos, na rádio, na televisão e no vídeo online.</p></div>
+    <div class="card pl"><span class="k">Regra de ouro</span><p>Uma só mensagem principal. Tudo o resto serve essa mensagem.</p></div>
+  </div>
+  
+</section>
+
+<!-- 37 -->
+<section class="slide" data-sec="Do conceito ao spot" data-title="Guião técnico">
+  <span class="tag"><b>Guião técnico</b> · «Muito Bom» · Doce Vale · 30″</span>
+  <h2>Imagem e som, lado a lado</h2>
+  <div class="script">
+    <div class="row hd"><div>TEMPO</div><div>IMAGEM</div><div>SOM</div></div>
+    <div class="row"><div>0–5 s</div><div>GRANDE PLANO: rapaz de 9 anos, com a mochila, olha nervoso para uma folha de teste.</div><div>Ruído de recreio. Começa piano suave.</div></div>
+    <div class="row"><div>5–12 s</div><div>PLANO MÉDIO: em casa, a mãe chega cansada. O filho mostra o teste: «Muito Bom».</div><div>FILHO: «Mãe… tive Muito Bom!»</div></div>
+    <div class="row"><div>12–18 s</div><div>PORMENOR: telemóvel da mãe, encomenda no site. PLANO GERAL: sai da pastelaria com uma caixa.</div><div>A música sobe.</div></div>
+    <div class="row"><div>18–25 s</div><div>PLANO MÉDIO: família à mesa, bolo com uma vela. O rapaz sopra; a irmã ri-se.</div><div>Risos. PAI: «Mas hoje ninguém faz anos…» MÃE: «Hoje há um motivo.»</div></div>
+    <div class="row"><div>25–30 s</div><div>PORMENOR do bolo. Logótipo e texto: «Encomende até às 11h, levante no mesmo dia.»</div><div>VOZ OFF: «Doce Vale. Há sempre um motivo para um bolo.»</div></div>
+  </div>
+  
+</section>
+
+<!-- 38 -->
+<section class="slide" data-sec="Do conceito ao spot" data-title="Storyboard">
+  <span class="tag"><b>Storyboard</b> · o spot em quadros</span>
+  <h2>Ver o spot antes de o filmar</h2>
+  <div class="sb">
+    <figure><div class="fr"><i>1 · GP</i><svg viewBox="0 0 100 60" aria-hidden="true"><circle cx="50" cy="26" r="16"/><path d="M42 24h2M56 24h2M45 34q5-3 10 0"/><rect class="f" x="62" y="40" width="22" height="16"/></svg></div><figcaption><b>0–5 s</b> Rosto nervoso; a folha do teste.</figcaption></figure>
+    <figure><div class="fr"><i>2 · PM</i><svg viewBox="0 0 100 60" aria-hidden="true"><circle cx="30" cy="18" r="8"/><path d="M30 26v22M30 32l12 4"/><circle cx="68" cy="14" r="9"/><path d="M68 23v30M68 32l-12 4"/><rect class="f" x="42" y="32" width="10" height="8"/></svg></div><figcaption><b>5–12 s</b> O filho mostra o teste à mãe.</figcaption></figure>
+    <figure><div class="fr"><i>3 · PP</i><svg viewBox="0 0 100 60" aria-hidden="true"><rect x="36" y="6" width="28" height="48" rx="4"/><rect class="f" x="41" y="38" width="18" height="7"/><path d="M41 16h18M41 23h12"/></svg></div><figcaption><b>12–15 s</b> A encomenda no telemóvel.</figcaption></figure>
+    <figure><div class="fr"><i>4 · PG</i><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M8 54h84M14 54V20h36v34M20 28h12v10H20z"/><circle cx="68" cy="30" r="5"/><path d="M68 35v14M68 40l8 2"/><rect class="f" x="74" y="38" width="10" height="8"/></svg></div><figcaption><b>15–18 s</b> A mãe sai da pastelaria com a caixa.</figcaption></figure>
+    <figure><div class="fr"><i>5 · PM</i><svg viewBox="0 0 100 60" aria-hidden="true"><path d="M10 44h80"/><circle cx="22" cy="24" r="6"/><circle cx="78" cy="24" r="6"/><circle cx="50" cy="20" r="6"/><rect class="f" x="42" y="34" width="16" height="10"/><path d="M50 28v6"/></svg></div><figcaption><b>18–25 s</b> Família à mesa; o rapaz sopra a vela.</figcaption></figure>
+    <figure><div class="fr"><i>6 · PP</i><svg viewBox="0 0 100 60" aria-hidden="true"><rect class="f" x="30" y="24" width="40" height="22" rx="2"/><path d="M50 24v-10M30 52h40"/></svg></div><figcaption><b>25–30 s</b> O bolo, o logótipo e a assinatura.</figcaption></figure>
+  </div>
+  <p class="muted small">GP: grande plano · PM: plano médio · PP: plano de pormenor · PG: plano geral. Não é preciso saber desenhar: bonecos simples e setas chegam.</p>
+  
+</section>
+
+<!-- 39 -->
+<section class="slide" data-sec="Do conceito ao spot" data-title="Planos de câmara">
+  <span class="tag"><b>Linguagem</b> · planos de câmara</span>
+  <h2>Quatro planos para começar</h2>
+  <div class="shots">
+    <figure><div class="fr"><svg viewBox="0 0 160 90" aria-hidden="true"><rect class="o" x="0" y="74" width="160" height="16" opacity=".35"/><circle class="p" cx="80" cy="34" r="6"/><rect class="p" x="74" y="41" width="12" height="22" rx="3"/><rect class="p" x="75" y="62" width="4" height="12"/><rect class="p" x="81" y="62" width="4" height="12"/><rect class="o" x="20" y="40" width="26" height="34"/></svg></div><figcaption><b>Plano geral</b>A personagem inteira e o espaço. Situa a ação.</figcaption></figure>
+    <figure><div class="fr"><svg viewBox="0 0 160 90" aria-hidden="true"><circle class="p" cx="80" cy="30" r="15"/><rect class="p" x="56" y="48" width="48" height="50" rx="12"/></svg></div><figcaption><b>Plano médio</b>Da cintura para cima. Gestos e diálogos.</figcaption></figure>
+    <figure><div class="fr"><svg viewBox="0 0 160 90" aria-hidden="true"><circle class="p" cx="80" cy="50" r="40"/></svg></div><figcaption><b>Grande plano</b>O rosto. Transmite emoção.</figcaption></figure>
+    <figure><div class="fr"><svg viewBox="0 0 160 90" aria-hidden="true"><rect class="o" x="40" y="30" width="80" height="48" rx="4"/><rect class="p" x="78" y="12" width="4" height="18"/></svg></div><figcaption><b>Plano de pormenor</b>Um detalhe: o produto, umas mãos. Destaca.</figcaption></figure>
+  </div>
+  
+</section>
+
+<!-- 40 -->
+<section class="slide" data-sec="Do conceito ao spot" data-title="Regras do texto">
+  <span class="tag"><b>Escrita</b> · texto para ouvir</span>
+  <h2>Quanto texto cabe em 30 segundos?</h2>
+  <div class="grid g3">
+    <div class="card pl"><span class="k">Regra prática</span><h3>2 a 2,5 palavras por segundo</h3><p>Num spot de 30 segundos: <b>60 a 75 palavras</b>. Com música, diálogo e pausas, escrever menos.</p></div>
+    <div class="card"><span class="k">Escrever para o ouvido</span><p>Frases curtas e palavras simples. A marca dita com clareza (na rádio, de preferência mais de uma vez).</p></div>
+    <div class="card"><span class="k">Rádio</span><p>Não há imagem: o lugar e a ação criam-se com sons, música e diálogo.</p></div>
+    <div class="card"><span class="k">Vídeo online</span><p>Muita gente vê sem som: legendas e marca visível cedo (sessão 9).</p></div>
+    <div class="card"><span class="k">Final</span><p>Terminar sempre com marca, assinatura e um apelo à ação claro.</p></div>
+    <div class="card am"><span class="k">Teste</span><p>Ler o texto em voz alta, com cronómetro. Se não cabe, corta-se.</p></div>
+  </div>
+  
+</section>
+
+<!-- 41 -->
+<section class="slide" data-sec="Do conceito ao spot" data-title="Histórias verdadeiras">
+  <span class="tag"><b>Ética</b> · Código da Publicidade (Decreto-Lei n.º 330/90)</span>
+  <h2>A história pode ser ficção. O produto não.</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Artigo 7.º · Licitude</span><p>Proíbe, por exemplo, mensagens discriminatórias.</p></div>
+    <div class="card"><span class="k">Artigo 8.º · Identificabilidade</span><p>Tem de se perceber que é publicidade.</p></div>
+    <div class="card"><span class="k">Artigos 10.º e 11.º · Veracidade</span><p>Respeitar a verdade; proibida a publicidade enganosa.</p></div>
+    <div class="card"><span class="k">Artigo 14.º · Menores</span><p>Proteção reforçada quando há crianças, como personagens ou como público.</p></div>
+    <div class="card no"><span class="k">Não fazer</span><p>Atribuir ao produto qualidades que não tem; inventar testemunhos; usar estereótipos ofensivos.</p></div>
+    <div class="card ok"><span class="k">Fazer</span><p>Personagens e situações fictícias, desde que a promessa sobre o produto seja verdadeira e provável.</p></div>
+  </div>
+  
+</section>
+
+<!-- 42 -->
+<section class="slide" data-sec="Do conceito ao spot" data-title="Quiz: guião">
+  <span class="tag"><b>Mini-quiz</b> · guião e spot</span>
+  <h2>Prontos para guionizar?</h2>
+  <div class="quiz" data-ok="Certo: na rádio, o lugar cria-se com sons e diálogo." data-ko="Ainda não. Na rádio não há imagem.">
+    <p><b>1.</b> Num spot de rádio, como mostramos que a cena se passa numa praia?</p>
+    <div class="opts"><button class="opt">Com um letreiro</button><button class="opt" data-ok>Com sons (ondas, gaivotas) e diálogo</button><button class="opt">Não é possível</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: uma mensagem principal." data-ko="Ainda não. Lembra-te da regra de ouro.">
+    <p><b>2.</b> Quantas mensagens principais deve ter um spot de 30 segundos?</p>
+    <div class="opts"><button class="opt" data-ok>Uma</button><button class="opt">Três</button><button class="opt">As que couberem</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: o grande plano mostra o rosto e a emoção." data-ko="Ainda não. Qual é o plano que mostra o rosto?">
+    <p><b>3.</b> Que plano usamos para mostrar a emoção da personagem?</p>
+    <div class="opts"><button class="opt">Plano geral</button><button class="opt" data-ok>Grande plano</button><button class="opt">Plano de pormenor</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 43 -->
+<section class="slide" data-sec="Projeto da agência" data-title="Projeto: insight, conceito e spot">
+  <span class="tag"><b>Projeto da agência</b> · anexo C · 35 minutos</span>
+  <h2>A ideia da vossa campanha</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Peça 1 · 10 min</span><h3>Do público ao insight</h3><p>O que sabemos da persona; três insights candidatos; o insight escolhido e porquê.</p></div>
+    <div class="card"><span class="k">Peça 2 · 10 min</span><h3>Conceito e declinação</h3><p>Promessa, reason why, conceito numa frase, assinatura e três declinações (cartaz, redes, email ou banner).</p></div>
+    <div class="card pl"><span class="k">Peça 3 · 15 min</span><h3>Guião do spot de 30″</h3><p>História em três atos, em duas colunas (imagem e som), com os tempos. Máximo de 75 palavras faladas.</p></div>
+  </div>
+  <p class="spot">Usem o brainstorming na peça 1 e o teste dos seis critérios na peça 2.</p>
+  
+</section>
+
+<!-- 44 -->
+<section class="slide" data-sec="Projeto da agência" data-title="Checklist de entrega">
+  <span class="tag"><b>Verificação</b> · antes de entregar</span>
+  <h2>Pronto para entregar?</h2>
+  <div class="grid g2" data-check="chkEnt">
+    <label class="chk"><input type="checkbox" id="e1"><span>O insight é uma verdade sobre a persona, com tensão.</span></label>
+    <label class="chk"><input type="checkbox" id="e2"><span>O conceito cabe numa frase e passa nos seis critérios.</span></label>
+    <label class="chk"><input type="checkbox" id="e3"><span>A assinatura é curta e fica junto à marca.</span></label>
+    <label class="chk"><input type="checkbox" id="e4"><span>As três declinações usam o mesmo conceito.</span></label>
+    <label class="chk"><input type="checkbox" id="e5"><span>O spot tem personagem, conflito e resolução; o cliente é o herói.</span></label>
+    <label class="chk"><input type="checkbox" id="e6"><span>Uma só mensagem; 75 palavras faladas ou menos.</span></label>
+    <label class="chk"><input type="checkbox" id="e7"><span>Marca, assinatura e apelo à ação no fim do spot.</span></label>
+    <label class="chk"><input type="checkbox" id="e8"><span>Nada de falso ou enganador; sem estereótipos ofensivos.</span></label>
+  </div>
+  <p class="fb" id="chkEnt" aria-live="polite"></p>
+  
+</section>
+
+<!-- 45 -->
+<section class="slide" data-sec="Fecho" data-title="Ficha online">
+  <span class="tag"><b>Ficha de trabalho n.º 10</b> · 15 minutos · individual</span>
+  <h2>Ficha online UC02763-S10</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Grupo I</span><h3>Contar histórias</h3><p>4 questões · 34 pontos</p></div>
+    <div class="card"><span class="k">Grupo II</span><h3>Do insight ao conceito</h3><p>4 questões · 34 pontos</p></div>
+    <div class="card"><span class="k">Grupo III</span><h3>Declinar e guionizar</h3><p>4 questões · 32 pontos</p></div>
+  </div>
+  <p class="spot">Abram a ligação partilhada pelo formador. Não saiam da página durante a ficha: as saídas ficam registadas.</p>
+  
+</section>
+
+<!-- 46 -->
+<section class="slide" data-sec="Fecho" data-title="Três ideias-chave">
+  <span class="tag"><b>Síntese</b></span>
+  <h2>Três ideias para levar</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">1</span><p>Uma história de marca tem <b>personagem, conflito e transformação</b>. O cliente é o herói; a marca é o mentor.</p></div>
+    <div class="card"><span class="k">2</span><p>O <b>insight</b> é uma verdade sobre o público; o <b>conceito</b> transforma-a numa ideia original que une todas as peças.</p></div>
+    <div class="card pl"><span class="k">3</span><p>Um spot de 30 segundos tem <b>uma mensagem</b>, planeia-se num <b>guião em duas colunas</b> e termina com marca e assinatura.</p></div>
+  </div>
+  
+</section>
+
+<!-- 47 -->
+<section class="slide" data-sec="Fecho" data-title="Próxima sessão">
+  <span class="tag"><b>Sessão 11</b></span>
+  <h2>Na próxima sessão</h2>
+  <div class="grid g2">
+    <div class="card pl"><span class="k">Tema</span><h3>Design gráfico aplicado à publicidade</h3><p>O conceito já tem palavras e história. Agora ganha forma: hierarquia visual, cor, tipografia e composição.</p></div>
+    <div class="card"><span class="k">Tarefa da agência</span><h3>Cartazes que param o olhar</h3><p>Trazer dois cartazes ou anúncios impressos de que gostem e terminar o anexo C de hoje, se ficou incompleto.</p></div>
+  </div>
+  
+</section>
+
+<!-- 48 -->
+<section class="slide" data-sec="Fecho" data-title="Sumário">
+  <span class="tag"><b>Sumário</b> · sessão 10</span>
+  <h2>Sumário</h2>
+  <p class="def">Storytelling na publicidade: elementos de uma história, estrutura em três atos e o cliente como herói. Do insight ao conceito criativo: insight, promessa, reason why, conceito e assinatura. Técnicas de criatividade e declinação do conceito numa campanha integrada. Guião técnico e storyboard de um spot de 30 segundos. Projeto da agência: insight, conceito criativo e guião do spot. Resolução da ficha de trabalho n.º 10.</p>
+  
+</section>
+
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3></h3><ol></ol>';c.querySelector('h3').textContent=g.n;const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>';b.append(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' critérios verificados'+(on===all.length?' — pronto.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1179 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A pilha que manda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:ital,wght@0,400;0,500;0,700;1,400&family=Space+Mono:wght@400;700&display=swap">
+<style>
+/* Conceito: «estúdio de acetatos» — mesa de luz azul-noite; folhas translúcidas em ciano, magenta e amarelo empilhadas com desfasamento (a pilha de camadas). Títulos em Unbounded. */
+:root{
+  --paper:#0D1220; --card:#151C31; --ink:#EEF2FF; --muted:#9FADCF; --line:#2A3558;
+  --acc:#FF4FA3; --teal:#3BD8F0; --sun:#FACC15; --rose:#FF7A7A; --ok:#4ADE80; --acc-soft:#3A1230; --sun-soft:#3A3210; --blk:#060910;
+  --f-display:"Unbounded","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --f-body:"Figtree","Segoe UI",system-ui,sans-serif;
+  --f-mono:"Space Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.2vw + .45vh,20px);line-height:1.48;overflow:hidden;margin:0}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1160px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,22px)}
+.slide:not(.on){visibility:hidden}
+.slide>*{flex-shrink:0}
+#d9s .cv{max-width:330px}
+#d9s .hist{max-width:330px;height:70px}
+.slide.on{animation:entra .4s ease-out}
+@keyframes entra{from{opacity:.0;transform:scale(.985)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}.ants,.ants::before{animation:none!important}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);font-weight:700}
+h1,h2{font-family:var(--f-display);font-weight:700;line-height:1.06;letter-spacing:-.01em;text-wrap:balance;margin:0;font-variation-settings:"opsz" 96}
+h1{font-size:clamp(2.3rem,5.6vw,4.8rem)}
+h2{font-size:clamp(1.65rem,3.1vw,2.7rem)}
+h3{font-family:var(--f-display);font-size:1.12em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:70ch}
+.lead{font-size:1.16em;max-width:60ch}
+.muted{color:var(--muted)}
+.small{font-size:.86em}
+mark{background:var(--sun);color:#1A2A30;padding:0 .25em;border-radius:3px}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--acc)}
+kbd{font-family:var(--f-mono);font-size:.82em;background:var(--card);border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:5px;padding:.02em .4em;white-space:nowrap}
+code,.mono{font-family:var(--f-mono);font-size:.92em}
+
+/* motivo: formigas em marcha */
+.ants{position:relative;--c1:var(--ink);--c2:var(--paper);
+  background:
+   linear-gradient(90deg,var(--c1) 50%,transparent 50%) 0 0/12px 2px repeat-x,
+   linear-gradient(90deg,var(--c1) 50%,transparent 50%) 0 100%/12px 2px repeat-x,
+   linear-gradient(0deg,var(--c1) 50%,transparent 50%) 0 0/2px 12px repeat-y,
+   linear-gradient(0deg,var(--c1) 50%,transparent 50%) 100% 0/2px 12px repeat-y,
+   var(--card);
+  animation:marcha 1.1s linear infinite}
+@keyframes marcha{to{background-position:12px 0,-12px 100%,0 -12px,100% 12px,0 0}}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:6px;box-shadow:5px 5px 0 var(--ink);padding:.95em 1.1em;min-width:0}
+.card.acc{background:var(--acc-soft)}
+.card.sun{background:var(--sun-soft)}
+.card .n{font-family:var(--f-display);font-size:2em;line-height:1;color:var(--acc);font-weight:800}
+.poster{background:var(--blk);color:#F1EBDD;padding:1.1em 1.3em;border-radius:6px}
+.poster h3,.poster p{color:#F1EBDD}
+.quote{border-left:6px solid var(--acc);padding:.4em 0 .4em 1em;font-family:var(--f-display);font-size:1.3em;line-height:1.3;max-width:62ch;font-weight:600}
+.strip{background:var(--sun);color:#1A2A30;padding:.6em 1em;font-weight:700;border-radius:4px}
+.strip *{color:#1A2A30}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 11%,var(--card));padding:.7em 1em;border-radius:0 6px 6px 0}
+table.t{border-collapse:collapse;width:100%;background:var(--card);border:2px solid var(--ink)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.72em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.55em .8em;vertical-align:top}
+table.t tr:last-child td{border-bottom:0}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-weight:800;font-size:clamp(2.8rem,8.4vw,7.4rem);line-height:.96;letter-spacing:-.025em;font-variation-settings:"opsz" 144}
+.cover .big span{color:var(--acc);font-style:italic}
+.cover .frame{padding:clamp(18px,3vw,40px);display:grid;gap:14px}
+.sep{justify-content:center;background:var(--blk);color:#F1EBDD}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#F1EBDD}
+.sep p{color:#DDE6E4}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.7em;letter-spacing:.06em;text-transform:uppercase;padding:.15em .65em;border-radius:99px;background:var(--acc-soft);color:var(--acc);font-weight:700;border:1.5px solid currentColor}
+.pill.teal{background:color-mix(in srgb,var(--teal) 14%,var(--card));color:var(--teal)}
+.big-n{font-family:var(--f-display);font-weight:800;font-size:clamp(2.6rem,6vw,5rem);color:var(--acc);line-height:1}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:2px solid var(--ink);padding:.45em 1em;font-weight:700;border-radius:5px}
+.btn.alt{background:transparent;color:var(--ink)}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:6px solid var(--sun);padding:.7em 1em;border-radius:0 6px 6px 0}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--ink);padding:.45em .9em;text-align:left;border-radius:5px}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 15%,var(--card))}
+.fb{font-weight:700;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--acc);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0;border-radius:6px}
+.flip .back{display:block;margin-top:.45em;color:var(--teal);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);padding:.55em .8em;border-radius:6px}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--acc)}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1.5px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center;border-radius:6px}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);font-weight:800;color:var(--acc);font-size:1.3em;width:1.2em}
+.steps{counter-reset:p;display:grid;gap:.5em;padding:0;margin:0}
+.steps li{list-style:none;counter-increment:p;display:flex;gap:.8em;align-items:flex-start}
+.steps li::before{content:counter(p);flex:none;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font-family:var(--f-mono);font-size:.82em;font-weight:700;margin-top:.1em}
+
+/* controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:7px;background:var(--line);position:relative;overflow:hidden;border-radius:4px}
+.seg i{position:absolute;inset:0;background:var(--acc);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1.5px solid var(--ink);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em;border-radius:5px}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--acc);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+/* demonstrações */
+canvas.cv{display:block;width:100%;max-width:520px;height:auto;border:2px solid var(--ink);border-radius:4px;background:#fff;cursor:crosshair}
+canvas.cv.plain{cursor:default}
+.demo{display:grid;gap:.6em;justify-items:start;align-content:start}
+.demo figcaption{font-size:.85em;color:var(--muted)}
+.ctl{display:flex;flex-wrap:wrap;gap:.6em 1.1em;align-items:center}
+.ctl label{display:grid;gap:.15em;font-size:.85em;color:var(--muted);min-width:150px}
+.ctl input[type=range]{width:100%;accent-color:var(--acc)}
+.ctl input[type=number]{font:inherit;font-family:var(--f-mono);font-size:1.05em;padding:.35em .5em;border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:5px;width:7em}
+.out{font-family:var(--f-mono);font-size:.92em;background:var(--blk);color:#F1EBDD;padding:.6em .9em;border-radius:6px;min-height:2.6em;max-width:560px}
+.out b{color:var(--sun)}
+.cropbox{position:relative;width:min(100%,360px);background:#9bb;border:2px solid var(--ink);overflow:hidden}
+.cropbox i{position:absolute;border:3px dashed #fff;box-shadow:0 0 0 999px rgba(10,20,25,.55);inset:0}
+.xf{display:grid;place-items:center;min-height:260px;width:min(100%,360px);background:repeating-conic-gradient(#e4dccb 0 25%,#f6f1e5 0 50%) 0 0/20px 20px;border:2px solid var(--ink);overflow:hidden;border-radius:4px}
+.xf canvas{width:150px;height:100px;border:2px solid var(--ink);transition:transform .35s}
+.hist{width:100%;max-width:520px;height:90px;display:block;background:var(--card);border:2px solid var(--ink);border-radius:4px}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;width:100%}
+.pair canvas{max-width:100%}
+
+
+/* ---- identidade S03 ---- */
+h1,h2,h3{font-variation-settings:normal;letter-spacing:-.02em}
+h1{font-size:clamp(2rem,4.6vw,4rem)}
+h2{font-size:clamp(1.4rem,2.6vw,2.2rem);line-height:1.12}
+h3{font-size:1em}
+.card{border:1.5px solid var(--teal);border-radius:10px;background:color-mix(in srgb,var(--card) 94%,transparent);box-shadow:6px 6px 0 -1px color-mix(in srgb,var(--acc) 55%,transparent),12px 12px 0 -2px color-mix(in srgb,var(--sun) 40%,transparent)}
+.card.acc{border-color:var(--acc);background:var(--acc-soft)}
+.card.sun{border-color:var(--sun);background:var(--sun-soft)}
+.card .n{color:var(--teal);font-family:var(--f-display)}
+.big-n{color:var(--sun)}
+.pill{background:var(--acc-soft);color:var(--acc);border-color:var(--acc)}
+.quote{border-left-color:var(--teal)}
+ul.l li::marker{color:var(--teal)}
+.tag{color:var(--teal)}
+.stack{position:relative;padding:clamp(18px,3vw,40px);border:1.5px solid var(--teal);border-radius:12px;background:var(--card);
+  box-shadow:10px 10px 0 -1px color-mix(in srgb,var(--acc) 60%,transparent),20px 20px 0 -2px color-mix(in srgb,var(--sun) 45%,transparent);display:grid;gap:14px;margin:0 20px 20px 0}
+.cover .big{font-family:var(--f-display);font-weight:800;font-size:clamp(2.2rem,6.4vw,5.6rem);line-height:1;letter-spacing:-.04em}
+.cover .big span{color:var(--acc);font-style:normal}
+.sep{background:radial-gradient(1200px 500px at 85% 10%,rgba(59,216,240,.16),transparent 60%),radial-gradient(900px 500px at 10% 100%,rgba(255,79,163,.16),transparent 60%),var(--blk);color:var(--ink)}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.sep .tag{color:var(--sun)}
+.sep h1{color:var(--ink)}
+mark{background:var(--sun);color:#0D1220}
+.strip{background:var(--sun);color:#0D1220}
+.strip *{color:#0D1220}
+.btn{background:var(--teal);border-color:var(--teal);color:#06202A}
+.btn.alt{background:transparent;color:var(--teal)}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.opt{background:var(--card);border-color:var(--line)}
+.opt:hover{border-color:var(--teal)}
+.flip{border-color:var(--teal)}
+.flip .back{color:var(--sun)}
+.top{background:var(--paper)}
+.seg i{background:linear-gradient(90deg,var(--teal),var(--acc))}
+.steps li::before{background:var(--teal);color:#06202A}
+#notas{background:#F4F6FF;color:#0D1220}
+#notas h4{color:#B0246B}
+table.t{border-color:var(--teal)}
+table.t th{background:var(--teal);color:#06202A}
+canvas.cv{border:1.5px solid var(--teal);background:#fff}
+.out{border:1px solid var(--line)}
+.out b{color:var(--sun)}
+kbd{background:var(--paper);border-color:var(--teal);color:var(--ink)}
+/* demos de camadas */
+.row>.demo{flex:0 1 460px;min-width:0}
+.row>figure.demo{flex:0 0 200px}
+.row .cv{max-width:440px}
+.steps li>span{min-width:0}
+.compare{max-width:760px}
+.compare canvas{max-height:300px;object-fit:contain}
+.lyrs{list-style:none;margin:0;padding:0;display:grid;gap:4px;min-width:220px;flex:1}
+.lyrs li{display:flex;align-items:center;gap:.5em;background:var(--card);border:1.5px solid var(--line);border-radius:6px;padding:.3em .5em;font-size:.88em}
+.lyrs li.sel{border-color:var(--acc)}
+.lyrs .eye{width:1.9em;height:1.9em;border:1.5px solid var(--teal);background:transparent;color:var(--teal);border-radius:5px;line-height:1;padding:0}
+.lyrs .eye.off{opacity:.35}
+.lyrs .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lyrs .mv{width:1.7em;height:1.7em;padding:0;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px}
+.lyrs .sw{width:.9em;height:.9em;border-radius:3px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.row>canvas{flex:0 1 480px;max-width:100%}
+.mini{width:100%;max-width:240px;height:auto;border:1.5px solid var(--line);border-radius:4px;background:#000}
+.modes{display:flex;flex-wrap:wrap;gap:6px}
+.modes .btn{padding:.25em .7em;font-size:.85em}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;width:100%}
+.compare figure{margin:0;display:grid;gap:.3em}
+.compare canvas{width:100%;height:auto;border:1.5px solid var(--teal);border-radius:4px;background:#fff}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;overflow:visible;font-size:16px}
+  #deck{height:auto}
+  .top,.ctrl,#notas,#indice{display:none!important}
+  .slide{position:relative;inset:auto;visibility:visible!important;height:720px;overflow:hidden;break-after:page;page-break-after:always;padding:46px 70px 40px;animation:none!important;box-sizing:border-box}
+  .ants{animation:none!important}
+  .slide.on{animation:none}
+}
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<!-- 1 -->
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <div class="stack">
+    <span class="tag">UC02140 · Editar imagens bitmap · Sessão 3 de 7 · 4h</span>
+    <div class="big">A pilha que <span>manda</span></div>
+    <p class="lead">Camadas (layers): tipos de camadas, painel, máscaras, modos de mistura, estilos e objetos inteligentes.</p>
+    <p class="muted small">Formador: Ricardo Carvalho</p>
+  </div>
+  
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 240 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 120 min</h3><ul class="l">
+      <li>Abertura, revisão e diagnóstico — 15′</li>
+      <li>O conceito de camada e o painel Camadas — 20′</li>
+      <li>Tipos de camadas — 20′</li>
+      <li>Operações, organização e opacidade — 35′</li>
+      <li>Prática 1: organizar um PSD — 30′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 105 min</h3><ul class="l">
+      <li>Máscaras de camada e de recorte — 30′</li>
+      <li>Modos de mistura — 15′</li>
+      <li>Estilos de camada e objetos inteligentes — 15′</li>
+      <li>Prática 2: composição com máscara e mistura — 20′</li>
+      <li>Ficha online — 15′ · Síntese — 10′</li></ul></div>
+  </div>
+  <p class="muted small">Entre os dois blocos há um intervalo de 15 minutos, incluído nas 4 horas.</p>
+  
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="Abertura" data-title="Objetivos da sessão">
+  <span class="tag">No final da sessão serás capaz de…</span>
+  <h2>Seis objetivos</h2>
+  <ol class="steps">
+    <li><span>Explicar como a pilha de camadas determina o que se vê.</span></li>
+    <li><span>Distinguir os tipos de camadas e escolher o adequado a cada tarefa.</span></li>
+    <li><span>Executar as operações básicas do painel Camadas e organizar um ficheiro (nomes, grupos, cores).</span></li>
+    <li><span>Usar máscaras de camada em vez da borracha e criar máscaras de recorte.</span></li>
+    <li><span>Aplicar modos de mistura, opacidade e preenchimento com intenção.</span></li>
+    <li><span>Aplicar estilos de camada com sobriedade e usar objetos inteligentes.</span></li>
+  </ol>
+  
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="Abertura" data-title="Revisão da sessão 2">
+  <span class="tag">Aquecimento · 5 minutos</span>
+  <h2>O que ficou da sessão 2?</h2>
+  <div class="grid g2"><div class="quiz card" data-ok="Certo: Alt (Opt no Mac) subtrai." data-ko="Shift adiciona, Alt/Opt subtrai e Shift+Alt/Opt interseta."><h3>1 · Qual é a tecla para subtrair de uma seleção?</h3><div class="opts"><button class="opt">Shift</button><button class="opt" data-ok>Alt / Opt</button><button class="opt">Ctrl / ⌘</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: copia a seleção para uma nova camada e preserva o original." data-ko="Ctrl/⌘+J cria camada por cópia; não apaga nada."><h3>2 · Ctrl/⌘+J com uma seleção ativa…</h3><div class="opts"><button class="opt">Apaga o selecionado</button><button class="opt" data-ok>Copia para uma nova camada</button><button class="opt">Inverte a seleção</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: o lado menor manda, 3000 × 3000 px." data-ko="O lado menor limita: 3000 × 3000 px."><h3>3 · O maior corte 1:1 de uma foto 4000 × 3000 px mede…</h3><div class="opts"><button class="opt">4000 × 4000 px</button><button class="opt" data-ok>3000 × 3000 px</button><button class="opt">2250 × 2250 px</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: objeto inteligente. Hoje vamos ver como funciona." data-ko="O objeto inteligente preserva o original; veremos hoje o porquê."><h3>4 · Para escalar várias vezes sem perder qualidade usa-se…</h3><div class="opts"><button class="opt">Brilho e contraste</button><button class="opt" data-ok>Objeto inteligente</button><button class="opt">Guardar em JPEG</button></div><p class="fb"></p></div></div>
+  
+</section>
+
+<!-- 5 -->
+<section class="slide" data-sec="Abertura" data-title="O que diz o referencial">
+  <span class="tag">Catálogo Nacional de Qualificações · UC02140</span>
+  <h2>O que se espera de nós</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Aptidões desta sessão</h3><ul class="l">
+      <li>Estruturar o trabalho em camadas (layers)</li>
+      <li>Manipular as imagens</li>
+      <li>Elaborar composição com imagens e texto (início; aprofunda-se na sessão 6)</li></ul></div>
+    <div class="card"><h3>Critério de desempenho</h3>
+      <p>«Utilizando camadas (layers) para gerir o processo de edição e composição de imagens.»</p>
+      <p class="muted small">Catálogo Nacional de Qualificações · UC02140</p></div>
+    <div class="card"><h3>Conhecimentos</h3><ul class="l">
+      <li>Camadas (layers)</li><li>Processo de edição e organização</li>
+      <li>Ferramentas de manipulação de imagem e de pintura e texturas</li></ul></div>
+    <div class="card"><h3>Atitudes em jogo</h3><p>Sentido de organização, rigor, sentido crítico, sentido criativo e resolução de problemas.</p></div>
+  </div>
+  
+</section>
+
+<!-- 6 -->
+<section class="slide" data-sec="Abertura" data-title="Diagnóstico">
+  <span class="tag">Diagnóstico · 5 minutos</span>
+  <h2>Verdadeiro ou falso?</h2>
+  <div class="grid g3">
+    <button class="flip"><b>«Uma camada é uma cópia da imagem.»</b><span class="back">Falso. Uma camada contém um elemento (ou um efeito) e empilha-se com as outras.</span></button>
+    <button class="flip"><b>«Apagar com a borracha e esconder com máscara é igual.»</b><span class="back">Falso. A borracha elimina píxeis; a máscara só os esconde, e pode desfazer-se.</span></button>
+    <button class="flip"><b>«A ordem das camadas não importa.»</b><span class="back">Falso. A camada de cima tapa as de baixo onde tem conteúdo.</span></button>
+    <button class="flip"><b>«Fundir camadas é um bom hábito.»</b><span class="back">Só no fim e com cópia. Fundir é destrutivo: já não se separa o que foi fundido.</span></button>
+    <button class="flip"><b>«Um filtro aplicado a uma camada normal pode ser editado depois.»</b><span class="back">Falso. Só num objeto inteligente (filtro inteligente) se reedita.</span></button>
+    <button class="flip"><b>«Um PSD é só mais um formato de imagem.»</b><span class="back">É o formato de trabalho: guarda camadas, máscaras e estilos para continuar a editar.</span></button>
+  </div>
+  <p class="muted small">Clica em cada cartão para ver a resposta. Discute primeiro, responde depois.</p>
+  
+</section>
+
+<!-- 7 -->
+<section class="slide sep" data-sec="Conceito" data-title="Camadas: conceito">
+  <span class="tag">Bloco 1</span>
+  <h2>Camadas</h2>
+  <p class="lead">Folhas transparentes empilhadas: cada elemento no seu lugar.</p>
+  <div class="grid g3"><div class="card"><span class="n">F7</span><p>Abre e fecha o painel Camadas</p></div>
+  <div class="card"><span class="n">Ctrl+J</span><p>Nova camada por cópia: o gesto mais frequente</p></div>
+  <div class="card"><span class="n">PSD</span><p>O formato que guarda as camadas</p></div></div>
+  
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="Conceito" data-title="O que é uma camada">
+  <span class="tag">Conceito</span>
+  <h2>Folhas transparentes empilhadas</h2>
+  <div class="row">
+    <div class="demo"><canvas id="d1c" class="cv plain" width="480" height="320" aria-label="Composição formada por seis camadas"></canvas><figcaption>Liga e desliga cada camada com o olho.</figcaption></div>
+    <ul class="lyrs" id="d1l"></ul>
+  </div>
+  <p class="lead">As camadas funcionam como <mark>folhas transparentes empilhadas</mark>: cada uma contém um elemento e edita-se de forma independente.</p>
+  
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="Conceito" data-title="A ordem da pilha">
+  <span class="tag">Demonstração</span>
+  <h2>Quem está em cima, manda</h2>
+  <div class="row">
+    <div class="demo"><canvas id="d2c" class="cv plain" width="480" height="320" aria-label="Composição com camadas reordenáveis"></canvas>
+      <div class="ctl"><label>Opacidade da camada selecionada<input type="range" id="d2r" min="0" max="100" value="100"><span id="d2v">100 %</span></label><button class="btn alt" id="d2x">Repor</button></div></div>
+    <ul class="lyrs" id="d2l"></ul>
+  </div>
+  <p class="muted small">Experimenta: põe o «Sol» por baixo das «Montanhas»; baixa a opacidade do «Título» a 40 %.</p>
+  
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="Conceito" data-title="O painel Camadas">
+  <span class="tag">Interface</span>
+  <h2>Anatomia do painel</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Elemento</th><th>Para que serve</th></tr>
+    <tr><td>Olho</td><td>Mostrar ou ocultar a camada (Alt + clique: mostra só essa)</td></tr>
+    <tr><td>Miniatura e nome</td><td>Identificar o conteúdo; duplo clique no nome para renomear</td></tr>
+    <tr><td>Bloqueios</td><td>Proteger píxeis transparentes, píxeis da imagem, posição ou tudo</td></tr>
+    <tr><td>Opacidade / Preenchimento</td><td>Quanto da camada se vê (diapositivo 20)</td></tr>
+    <tr><td>Modo de mistura</td><td>Como a camada se combina com as de baixo (bloco 2)</td></tr>
+    <tr><td>Botões da base</td><td>Ligar, estilos, máscara, ajuste, grupo, nova camada, eliminar</td></tr>
+  </table></div>
+  <p class="small muted">Os nomes e posições seguem o Adobe Photoshop e variam com a versão e o idioma.</p>
+  
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="Conceito" data-title="Edição não destrutiva">
+  <span class="tag">Princípio</span>
+  <h2>Destrutivo ou não destrutivo?</h2>
+  <div class="grid g2">
+    <div class="card"><span class="pill">Destrutiva</span><h3>Altera os píxeis</h3><ul class="l"><li>Borracha na fotografia</li><li>Ajuste aplicado diretamente na camada</li><li>Fundir camadas e guardar</li><li>Filtro numa camada normal</li></ul><p class="muted small">Para voltar atrás só o Histórico, enquanto o ficheiro estiver aberto.</p></div>
+    <div class="card acc"><span class="pill teal">Não destrutiva</span><h3>Mantém o original</h3><ul class="l"><li>Máscara de camada em vez de borracha</li><li>Camada de ajuste em vez de ajuste direto</li><li>Objeto inteligente e filtros inteligentes</li><li>Estilos de camada e camadas de texto/forma</li></ul><p class="muted small">Pode mudar-se de ideias a qualquer momento.</p></div>
+  </div>
+  <div class="strip">Regra de ouro: se podes escolher entre os dois caminhos, escolhe o não destrutivo.</div>
+  
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="Conceito" data-title="Camada de fundo e bloqueios">
+  <span class="tag">Atenção</span>
+  <h2>A camada de fundo é especial</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Camada de fundo (Background)</h3><ul class="l">
+      <li>É a camada inicial: bloqueada e sem transparência.</li>
+      <li>Não tem transparência e não se desloca como as outras.</li>
+      <li><b>Duplo clique</b> converte-a em camada normal.</li>
+      <li>Uma fotografia aberta tem sempre o fundo: duplica-a antes de editar (Ctrl+J).</li></ul></div>
+    <div class="card"><h3>Bloqueios</h3><ul class="l">
+      <li><b>Píxeis transparentes</b>: só se pinta onde já há conteúdo.</li>
+      <li><b>Píxeis da imagem</b>: impede pintar.</li>
+      <li><b>Posição</b>: impede mover.</li>
+      <li><b>Tudo</b>: bloqueia as três coisas.</li></ul></div>
+  </div>
+  <div class="alerta">Se uma ferramenta «não faz nada», confirma primeiro se a camada está bloqueada e se estás na camada certa.</div>
+  
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="Conceito" data-title="Quiz da pilha">
+  <span class="tag">Verificação · 5 minutos</span>
+  <h2>Quanto sabes?</h2>
+  <div class="grid g2"><div class="quiz card" data-ok="Certo: só a foto; o texto está tapado." data-ko="A camada de cima tapa as de baixo."><h3>1 · A camada «Texto» está por baixo da «Foto» e a foto cobre toda a página. O que se vê?</h3><div class="opts"><button class="opt">O texto sobre a foto</button><button class="opt" data-ok>Só a foto</button><button class="opt">Só o texto</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: Alt + clique no olho." data-ko="Alt + clique no olho mostra só essa camada."><h3>2 · Para ver só uma camada, usa-se…</h3><div class="opts"><button class="opt">Shift + clique no olho</button><button class="opt" data-ok>Alt + clique no olho</button><button class="opt">Ctrl + clique no olho</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: Ctrl+J." data-ko="Ctrl+J duplica a camada ou copia a seleção."><h3>3 · Para duplicar uma camada…</h3><div class="opts"><button class="opt" data-ok>Ctrl + J</button><button class="opt">Ctrl + E</button><button class="opt">Ctrl + G</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: duplo clique." data-ko="Duplo clique na camada de fundo."><h3>4 · Como se converte a camada de fundo em camada normal?</h3><div class="opts"><button class="opt" data-ok>Duplo clique</button><button class="opt">Apagando-a</button><button class="opt">Ctrl + Z</button></div><p class="fb"></p></div></div>
+  
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="Tipos" data-title="Tipos de camadas">
+  <span class="tag">Manual · capítulo 6.2</span>
+  <h2>Oito tipos que convém distinguir</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Tipo</th><th>Descrição</th></tr>
+    <tr><td>Fundo (Background)</td><td>Camada inicial, bloqueada e sem transparência</td></tr>
+    <tr><td>Camada de píxeis</td><td>Contém imagem bitmap; pode ser pintada, retocada e filtrada</td></tr>
+    <tr><td>Camada de ajuste</td><td>Aplica uma correção às camadas de baixo sem alterar os píxeis</td></tr>
+    <tr><td>Camada de preenchimento</td><td>Cor sólida, gradiente ou padrão editáveis</td></tr>
+    <tr><td>Camada de texto</td><td>Texto vetorial editável</td></tr>
+    <tr><td>Camada de forma</td><td>Forma vetorial com preenchimento e traço</td></tr>
+    <tr><td>Objeto inteligente</td><td>Contentor que preserva o original e permite transformações e filtros reversíveis</td></tr>
+    <tr><td>Grupo</td><td>Pasta que agrupa camadas (Ctrl + G)</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="Tipos" data-title="Píxeis ou vetor">
+  <span class="tag">Ligação à sessão 1</span>
+  <h2>Píxeis, vetor e contentor</h2>
+  <div class="grid g3">
+    <div class="card"><span class="pill">Píxeis</span><h3>Camada de píxeis</h3><p>É bitmap. Resolução fixa: ampliar muito dá imagem mole. Aceita pincel, carimbo e filtros.</p></div>
+    <div class="card acc"><span class="pill teal">Vetor</span><h3>Texto e formas</h3><p>Descritos por curvas: nítidos em qualquer tamanho e editáveis. Só são rasterizados se for preciso aplicar pincel ou certos filtros.</p></div>
+    <div class="card sun"><span class="pill">Contentor</span><h3>Objeto inteligente</h3><p>Guarda o original (imagem, vetor ou outro PSD) e deixa transformar e filtrar sem perda.</p></div>
+  </div>
+  <div class="ans"><b>Relação com a sessão 1:</b> a diferença entre píxel e vetor continua dentro do mesmo ficheiro PSD.</div>
+  
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="Tipos" data-title="Camada de ajuste">
+  <span class="tag">Demonstração</span>
+  <h2>Ajustar sem tocar nos píxeis</h2>
+  <div class="row">
+    <div class="demo"><canvas id="d4c" class="cv plain" width="480" height="320" aria-label="Cena com camada de ajuste de brilho e contraste"></canvas>
+      <p class="out" id="d4t" aria-live="polite"></p></div>
+    <div class="ctl" style="flex-direction:column;align-items:stretch;flex:1;min-width:220px">
+      <label class="chk"><input type="checkbox" id="d4on" checked> Camada de ajuste ligada</label>
+      <label class="chk"><input type="checkbox" id="d4cl"> Máscara de recorte (só à «Casa»)</label>
+      <label>Brilho<input type="range" id="d4b" min="-80" max="80" value="40"></label>
+      <label>Contraste<input type="range" id="d4k" min="-80" max="80" value="30"></label>
+    </div>
+  </div>
+  
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="Tipos" data-title="Que tipo de camada?">
+  <span class="tag">Aplicação · 5 minutos</span>
+  <h2>Escolhe o tipo certo</h2>
+  <div class="grid g3">
+    <button class="flip"><b>Quero pintar um brilho com o pincel.</b><span class="back">Camada de píxeis (nova).</span></button>
+    <button class="flip"><b>Quero aclarar a fotografia sem a alterar.</b><span class="back">Camada de ajuste (por exemplo, Níveis ou Brilho/Contraste).</span></button>
+    <button class="flip"><b>Quero um fundo de cor sólida que possa mudar.</b><span class="back">Camada de preenchimento.</span></button>
+    <button class="flip"><b>Preciso de um título que possa corrigir.</b><span class="back">Camada de texto.</span></button>
+    <button class="flip"><b>Quero um botão redondo nítido em qualquer tamanho.</b><span class="back">Camada de forma.</span></button>
+    <button class="flip"><b>Vou reduzir e ampliar um logótipo várias vezes.</b><span class="back">Objeto inteligente.</span></button>
+  </div>
+  <p class="muted small">Pensa primeiro, vira depois.</p>
+  
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="Operações" data-title="Operações com camadas">
+  <span class="tag">Manual · capítulo 6.3</span>
+  <h2>As seis operações do dia a dia</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Operação</th><th>Como fazer</th></tr>
+    <tr><td>Nova camada</td><td><kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>N</kbd> ou botão + na base do painel</td></tr>
+    <tr><td>Duplicar / copiar seleção para nova camada</td><td><kbd>Ctrl</kbd>+<kbd>J</kbd></td></tr>
+    <tr><td>Mudar a ordem</td><td>Arrastar no painel; <kbd>Ctrl</kbd>+<kbd>]</kbd> sobe e <kbd>Ctrl</kbd>+<kbd>[</kbd> desce</td></tr>
+    <tr><td>Mostrar / ocultar</td><td>Olho; <kbd>Alt</kbd>+clique mostra só essa camada</td></tr>
+    <tr><td>Renomear</td><td>Duplo clique sobre o nome</td></tr>
+    <tr><td>Agrupar</td><td>Selecionar as camadas e <kbd>Ctrl</kbd>+<kbd>G</kbd></td></tr>
+  </table></div>
+  <p class="small muted">No Mac, Ctrl passa a ⌘ e Alt a Opt.</p>
+  
+</section>
+
+<!-- 19 -->
+<section class="slide" data-sec="Operações" data-title="Ligar, bloquear, fundir">
+  <span class="tag">Manual · capítulo 6.3</span>
+  <h2>Mais quatro gestos</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Operação</th><th>Como fazer</th></tr>
+    <tr><td>Ligar camadas</td><td>Selecionar e clicar no ícone de ligação: movem-se em conjunto</td></tr>
+    <tr><td>Bloquear</td><td>Ícones de bloqueio: píxeis transparentes, píxeis da imagem, posição, todas</td></tr>
+    <tr><td>Fundir para baixo / fundir visíveis</td><td><kbd>Ctrl</kbd>+<kbd>E</kbd> / <kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>E</kbd> (destrutivo: usar com moderação)</td></tr>
+    <tr><td>Carimbar visíveis numa camada nova</td><td><kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>E</kbd> (mantém as camadas originais)</td></tr>
+  </table></div>
+  <div class="ans">Ligar ≠ agrupar: as camadas ligadas movem-se juntas mas continuam soltas; o grupo é uma pasta com opacidade, máscara e modo de mistura próprios.</div>
+  
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="Operações" data-title="Opacidade e preenchimento">
+  <span class="tag">Demonstração</span>
+  <h2>Dois controlos, dois efeitos</h2>
+  <div class="row">
+    <div class="demo"><canvas id="d3c" class="cv plain" width="480" height="320" aria-label="Botão cor-de-rosa com sombra: opacidade e preenchimento"></canvas>
+      <p class="out" id="d3t" aria-live="polite"></p></div>
+    <div class="ctl" style="flex-direction:column;align-items:stretch;flex:1;min-width:220px">
+      <label>Opacidade<input type="range" id="d3o" min="0" max="100" value="100"></label>
+      <label>Preenchimento<input type="range" id="d3f" min="0" max="100" value="100"></label>
+      <p class="small muted">Baixa só o preenchimento: o botão desaparece, mas a sombra de camada fica. Baixa só a opacidade: desaparecem os dois.</p>
+    </div>
+  </div>
+  
+</section>
+
+<!-- 21 -->
+<section class="slide" data-sec="Operações" data-title="Organização profissional">
+  <span class="tag">Dica profissional</span>
+  <h2>Nomes, grupos, cores, limpeza</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Nomes</h3><p>«Título», «Produto», «Sombra produto». Nunca «Camada 1, Camada 2…».</p></div>
+    <div class="card"><h3>Grupos e cores</h3><p>Agrupa por áreas: Fundo, Imagens, Texto, Logótipo. Cores de etiqueta com botão direito › cor.</p></div>
+    <div class="card"><h3>Cópia de segurança</h3><p>Mantém uma cópia da camada original oculta antes de retoques destrutivos.</p></div>
+    <div class="card"><h3>Limpeza</h3><p>Elimina camadas vazias ou inúteis antes de entregar o ficheiro.</p></div>
+  </div>
+  <div class="strip">Um PSD bem organizado lê-se como um índice: qualquer pessoa o consegue continuar.</div>
+  
+</section>
+
+<!-- 22 -->
+<section class="slide" data-sec="Operações" data-title="Preparar o PSD">
+  <span class="tag">Método</span>
+  <h2>Do ficheiro desarrumado ao ficheiro profissional</h2>
+  <p>Clica em «Ordenar» para ver a sequência recomendada ao preparar um PSD de trabalho.</p>
+  <ol class="order" id="ord1">
+    <li data-o="4">Renomear as camadas com nomes significativos</li>
+    <li data-o="1">Duplicar a camada de fundo antes de editar</li>
+    <li data-o="6">Eliminar camadas vazias e guardar a versão final</li>
+    <li data-o="3">Ocultar ou apagar o que não serve</li>
+    <li data-o="5">Agrupar por áreas e dar cores de etiqueta</li>
+    <li data-o="2">Verificar a ordem da pilha</li>
+  </ol>
+  <div><button class="btn" data-ordenar="ord1">Ordenar</button></div>
+  
+</section>
+
+<!-- 23 -->
+<section class="slide" data-sec="Operações" data-title="Quiz de operações">
+  <span class="tag">Verificação · 5 minutos</span>
+  <h2>Quanto sabes?</h2>
+  <div class="grid g2"><div class="quiz card" data-ok="Certo: cria uma camada nova e mantém as originais." data-ko="Carimbar não funde: acrescenta uma camada com o resultado."><h3>1 · Carimbar visíveis (Shift+Ctrl+Alt+E)…</h3><div class="opts"><button class="opt">Funde e apaga as originais</button><button class="opt" data-ok>Cria camada nova e mantém as originais</button><button class="opt">Agrupa as camadas</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: mantém-se." data-ko="O preenchimento só afeta o conteúdo; os estilos ficam."><h3>2 · Se baixares o Preenchimento a 0 %, uma sombra projetada…</h3><div class="opts"><button class="opt">Desaparece</button><button class="opt" data-ok>Mantém-se</button><button class="opt">Fica a 50 %</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: ligá-las." data-ko="Ligar camadas faz com que se movam em conjunto."><h3>3 · Para mover duas camadas em conjunto sem as agrupar…</h3><div class="opts"><button class="opt">Fundi-las</button><button class="opt" data-ok>Ligá-las</button><button class="opt">Bloqueá-las</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: Ctrl+G." data-ko="Ctrl+G agrupa."><h3>4 · Que atalho cria um grupo com as camadas selecionadas?</h3><div class="opts"><button class="opt" data-ok>Ctrl + G</button><button class="opt">Ctrl + E</button><button class="opt">Ctrl + L</button></div><p class="fb"></p></div></div>
+  
+</section>
+
+<!-- 24 -->
+<section class="slide" data-sec="Prática 1" data-title="Prática 1: organizar um PSD">
+  <span class="tag">Prática 1 · 30 minutos</span>
+  <h2>Organizar um PSD</h2>
+  <div class="grid g2">
+    <div class="card acc"><span class="big-n">30′</span><h3>Organiza o PSD do formador</h3>
+      <ol class="steps"><li><span>Abre o PSD fornecido, com 15 camadas sem nome.</span></li><li><span>Renomeia todas as camadas.</span></li><li><span>Agrupa em <b>Fundo</b>, <b>Imagens</b>, <b>Texto</b> e <b>Logótipo</b>.</span></li><li><span>Atribui cores de etiqueta aos grupos.</span></li><li><span>Elimina camadas vazias e guarda como <code>AAAA-MM-DD_organizacao_v01.psd</code>.</span></li></ol></div>
+    <div class="card"><h3>Extra para quem terminar</h3><ul class="l"><li>Usa Alt + clique no olho para identificar cada camada.</li><li>Bloqueia a posição do fundo e do logótipo.</li><li>Cria uma camada «carimbada» (Shift+Ctrl+Alt+E) com a composição final.</li><li>Compara o aspeto do painel antes e depois.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 25 -->
+<section class="slide" data-sec="Prática 1" data-title="Verificação da prática 1">
+  <span class="tag">Verificação da prática 1</span>
+  <h2>Como deve ficar</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Tarefa</th><th>Resultado esperado</th></tr>
+    <tr><td>Nomes</td><td>Todas as camadas com nome descritivo (nenhuma «Camada N»)</td></tr>
+    <tr><td>Grupos</td><td>Fundo, Imagens, Texto, Logótipo, cada um com a respetiva cor de etiqueta</td></tr>
+    <tr><td>Ordem</td><td>Texto e logótipo acima das imagens; fundo na base</td></tr>
+    <tr><td>Limpeza</td><td>Sem camadas vazias nem duplicados desnecessários</td></tr>
+    <tr><td>Ficheiro</td><td>AAAA-MM-DD_organizacao_v01.psd, na pasta de trabalho</td></tr>
+  </table></div>
+  <div data-check="r1" class="grid g2" style="margin-top:.4em">
+    <label class="chk"><input type="checkbox"> Nenhuma camada se chama «Camada N»</label>
+    <label class="chk"><input type="checkbox"> Os quatro grupos têm cor de etiqueta</label>
+    <label class="chk"><input type="checkbox"> Apaguei as camadas vazias</label>
+    <label class="chk"><input type="checkbox"> O nome do ficheiro segue a nomenclatura</label>
+  </div>
+  <p class="out" id="r1" aria-live="polite"></p>
+  
+</section>
+
+<!-- 26 -->
+<section class="slide" data-sec="Prática 1" data-title="Erros frequentes">
+  <span class="tag">Balanço · 5 minutos</span>
+  <h2>Antes de culpar o programa</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Editar na camada errada</h3><p>Antes de pintar ou ajustar, confirma qual camada está selecionada (barra azul no painel).</p></div>
+    <div class="card"><h3>Camada de fundo bloqueada</h3><p>Se não consegues mover ou eliminar, duplo clique para a converter.</p></div>
+    <div class="card"><h3>Ordem da pilha esquecida</h3><p>Se um elemento «desapareceu», pode estar por baixo de outro: confirma o que fica por cima do quê.</p></div>
+  </div>
+  <div class="alerta">Quando algo «não funciona», confirma estas três coisas antes de culpar o programa.</div>
+  
+</section>
+
+<!-- 27 -->
+<section class="slide sep" data-sec="Intervalo" data-title="Intervalo">
+  <span class="tag">15 minutos</span>
+  <h2>Pausa</h2>
+  <p class="lead">Intervalo de 15 minutos.</p>
+  <p class="muted">Aproveita para guardar o PSD da prática 1, levantar-te, alongar os ombros e olhar ao longe (regra 20-20-20).</p>
+  
+</section>
+
+<!-- 28 -->
+<section class="slide sep" data-sec="Máscaras" data-title="Máscaras">
+  <span class="tag">Bloco 2</span>
+  <h2>Máscaras de camada</h2>
+  <p class="lead">Esconder sem apagar: branco revela, preto oculta.</p>
+  <div class="grid g3"><div class="card"><span class="n">30′</span><p>Máscaras de camada e de recorte</p></div>
+  <div class="card"><span class="n">B · X</span><p>Pincel e troca entre preto e branco</p></div>
+  <div class="card"><span class="n">⇧ + clique</span><p>Desativa a máscara temporariamente</p></div></div>
+  
+</section>
+
+<!-- 29 -->
+<section class="slide" data-sec="Máscaras" data-title="Máscara de camada">
+  <span class="tag">Demonstração</span>
+  <h2>O branco revela, o preto oculta</h2>
+  <div class="row">
+    <div class="demo"><canvas id="d5c" class="cv" width="480" height="320" aria-label="Pinta na imagem para revelar ou ocultar a camada de noite"></canvas>
+      <div class="ctl"><button class="btn alt" id="d5w">Pincel branco</button><button class="btn alt" id="d5k">Pincel preto</button>
+      <button class="btn alt" id="d5a">Máscara</button><button class="btn alt" id="d5e">Borracha</button><button class="btn alt" id="d5x">Repor</button>
+      <label>Tamanho<input type="range" id="d5s" min="12" max="80" value="34"></label></div>
+      <p class="out" id="d5t" aria-live="polite"></p></div>
+    <figure class="demo"><canvas id="d5m" class="mini" width="480" height="320" aria-label="Miniatura da máscara"></canvas><figcaption>Miniatura da máscara: branco revela, preto oculta.</figcaption></figure>
+  </div>
+  
+</section>
+
+<!-- 30 -->
+<section class="slide" data-sec="Máscaras" data-title="Máscara ou borracha">
+  <span class="tag">Manual · capítulo 6.4</span>
+  <h2>Por que preferir a máscara</h2>
+  <div class="tw"><table class="t">
+    <tr><th></th><th>Borracha</th><th>Máscara de camada</th></tr>
+    <tr><td>O que faz</td><td>Elimina píxeis</td><td>Esconde píxeis</td></tr>
+    <tr><td>Reversível</td><td>Não (só pelo Histórico)</td><td>Sim: pintar de novo a branco</td></tr>
+    <tr><td>Transições suaves</td><td>Com dificuldade</td><td>Com pincel suave ou gradiente</td></tr>
+    <tr><td>Reaproveitar o ficheiro</td><td>O trabalho perdeu-se</td><td>A camada original continua lá</td></tr>
+  </table></div>
+  <div class="strip">Na dúvida, máscara. A borracha fica para o que realmente se quer eliminar.</div>
+  
+</section>
+
+<!-- 31 -->
+<section class="slide" data-sec="Máscaras" data-title="Criar e usar máscaras">
+  <span class="tag">Manual · capítulo 6.4</span>
+  <h2>Como criar e controlar</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Criar</h3><ul class="l">
+      <li>Botão «retângulo com círculo» na base do painel.</li>
+      <li>Com seleção ativa, a máscara revela só essa zona; com <kbd>Alt</kbd>, oculta-a.</li>
+      <li>Pintar: clicar na miniatura da máscara e usar o Pincel (B) com preto ou branco (<kbd>X</kbd> alterna).</li></ul></div>
+    <div class="card acc"><h3>Controlar</h3><ul class="l">
+      <li><kbd>Shift</kbd> + clique na miniatura: desativa temporariamente.</li>
+      <li><kbd>Alt</kbd> + clique na miniatura: mostra a máscara.</li>
+      <li>Um Gradiente (G) dá transições suaves.</li>
+      <li>Máscara vetorial: baseada num traçado, para contornos nítidos.</li></ul></div>
+  </div>
+  <div class="alerta">Para pintar na máscara tens de estar com a miniatura da máscara selecionada, e não a da camada.</div>
+  
+</section>
+
+<!-- 32 -->
+<section class="slide" data-sec="Máscaras" data-title="Transição suave com gradiente">
+  <span class="tag">Demonstração</span>
+  <h2>Fundir duas imagens</h2>
+  <div class="row">
+    <div class="demo"><canvas id="d6c" class="cv plain" width="480" height="320" aria-label="Fusão de dois dias com um gradiente na máscara"></canvas>
+      <div class="ctl"><label>Posição da transição<input type="range" id="d6p" min="0" max="100" value="50"></label><label>Largura da transição<input type="range" id="d6w" min="1" max="100" value="40"></label></div></div>
+    <figure class="demo"><canvas id="d6m" class="mini" width="480" height="320" aria-label="Máscara em gradiente"></canvas><figcaption>A máscara é um gradiente preto-branco.</figcaption></figure>
+  </div>
+  
+</section>
+
+<!-- 33 -->
+<section class="slide" data-sec="Máscaras" data-title="Máscaras a partir de seleções">
+  <span class="tag">Ligação à sessão 2</span>
+  <h2>Da seleção à máscara</h2>
+  <div class="grid g3">
+    <div class="card"><span class="n">1</span><h3>Selecionar</h3><p>Seleção de objeto, rápida ou Selecionar › Assunto (sessão 2).</p></div>
+    <div class="card"><span class="n">2</span><h3>Refinar</h3><p>Selecionar e mascarar para cabelo e arestas difíceis; saída para máscara de camada.</p></div>
+    <div class="card"><span class="n">3</span><h3>Corrigir</h3><p>Pintar na máscara com pincel preto e branco; verificar sobre uma cor lisa a 200 %.</p></div>
+  </div>
+  <div class="ans"><b>Resultado:</b> recorte reversível. Se o corte falhar num canto, pinta a branco para devolver o que cortaste a mais.</div>
+  
+</section>
+
+<!-- 34 -->
+<section class="slide" data-sec="Máscaras" data-title="Máscara vetorial">
+  <span class="tag">Manual · capítulo 6.4</span>
+  <h2>Dois tipos de máscara</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O que é</h3><p>Máscara baseada num traçado vetorial, com contorno nítido e editável.</p><ul class="l"><li>Útil para formas geométricas e logótipos.</li><li>Mantém-se nítida em qualquer ampliação.</li></ul></div>
+    <div class="card sun"><h3>Quando usar</h3><ul class="l"><li>Contornos precisos: botões, ícones, molduras.</li><li>Máscara de camada (píxeis) para contornos suaves ou orgânicos.</li><li>Podem combinar-se na mesma camada.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 35 -->
+<section class="slide" data-sec="Máscaras" data-title="Máscara de recorte">
+  <span class="tag">Demonstração</span>
+  <h2>A foto dentro do texto</h2>
+  <div class="row">
+    <div class="demo"><canvas id="d7c" class="cv plain" width="480" height="320" aria-label="Fotografia dentro de texto"></canvas>
+      <label class="chk"><input type="checkbox" id="d7on" checked> Máscara de recorte ligada</label>
+      <p class="out" id="d7t" aria-live="polite"></p></div>
+    <div style="flex:1;min-width:240px"><p class="lead">Numa máscara de recorte (<kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd>), o conteúdo de uma camada só aparece onde a camada imediatamente abaixo tem píxeis.</p>
+    <ul class="l"><li>Fotografia dentro de um texto ou de uma forma.</li><li>Limitar uma camada de ajuste a uma só camada.</li><li>Alt + clique entre as duas camadas também resolve.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 36 -->
+<section class="slide" data-sec="Máscaras" data-title="Quiz de máscaras">
+  <span class="tag">Verificação · 5 minutos</span>
+  <h2>Quanto sabes?</h2>
+  <div class="grid g2"><div class="quiz card" data-ok="Certo: oculta." data-ko="Preto oculta, branco revela."><h3>1 · Na máscara de camada, pintar a preto…</h3><div class="opts"><button class="opt">Revela</button><button class="opt" data-ok>Oculta</button><button class="opt">Elimina para sempre</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: Alt + clique na miniatura." data-ko="Alt + clique na miniatura mostra a máscara."><h3>2 · Ver a máscara no ecrã faz-se com…</h3><div class="opts"><button class="opt" data-ok>Alt + clique na miniatura</button><button class="opt">Shift + clique na miniatura</button><button class="opt">Ctrl + J</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: Ctrl+Alt+G." data-ko="A máscara de recorte cria-se com Ctrl+Alt+G."><h3>3 · Atalho para criar uma máscara de recorte:</h3><div class="opts"><button class="opt" data-ok>Ctrl+Alt+G</button><button class="opt">Ctrl+G</button><button class="opt">Shift+Ctrl+E</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: pintar de novo a branco." data-ko="Pintar a branco devolve o que a máscara escondeu."><h3>4 · Cortaste a mais com o pincel preto. Como recuperas?</h3><div class="opts"><button class="opt">Repetir tudo</button><button class="opt" data-ok>Pintar a branco</button><button class="opt">Não é possível</button></div><p class="fb"></p></div></div>
+  
+</section>
+
+<!-- 37 -->
+<section class="slide sep" data-sec="Mistura" data-title="Modos de mistura">
+  <span class="tag">15 minutos</span>
+  <h2>Modos de mistura</h2>
+  <p class="lead">Como os píxeis de uma camada se combinam com os das camadas de baixo.</p>
+  <div class="grid g3"><div class="card"><span class="n">6</span><p>Grupos de modos de mistura</p></div>
+  <div class="card"><span class="n">⬛ ⬜</span><p>Multiplicar faz desaparecer o branco; Ecrã faz desaparecer o preto</p></div>
+  <div class="card"><span class="n">%</span><p>Opacidade ajusta a intensidade</p></div></div>
+  
+</section>
+
+<!-- 38 -->
+<section class="slide" data-sec="Mistura" data-title="Grupos de modos">
+  <span class="tag">Manual · capítulo 6.6</span>
+  <h2>Seis grupos</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Grupo</th><th>Modos</th><th>Efeito e uso típico</th></tr>
+    <tr><td>Normal</td><td>Normal, Dissolver</td><td>Sem mistura</td></tr>
+    <tr><td>Escurecer</td><td>Escurecer, Multiplicar, Superexposição de cor, Superexposição linear, Cor mais escura</td><td>O branco desaparece; sombras, texturas sobre fundo claro, assinaturas digitalizadas</td></tr>
+    <tr><td>Clarear</td><td>Clarear, Ecrã, Subexposição de cor, Subexposição linear (Adicionar), Cor mais clara</td><td>O preto desaparece; luzes, brilhos, fogo, fumo</td></tr>
+    <tr><td>Contraste</td><td>Sobrepor, Luz suave, Luz forte, Luz viva, Luz linear, Luz pontual, Mistura forte</td><td>Aumentam o contraste; texturas e realces de luz</td></tr>
+    <tr><td>Comparação</td><td>Diferença, Exclusão, Subtrair, Dividir</td><td>Comparar camadas, alinhar imagens, efeitos</td></tr>
+    <tr><td>Componente</td><td>Matiz, Saturação, Cor, Luminosidade</td><td>Mudar a cor mantendo a luz (ou o inverso)</td></tr>
+  </table></div>
+  <p class="small muted">Nomes aproximados em português; variam com a versão do programa.</p>
+  
+</section>
+
+<!-- 39 -->
+<section class="slide" data-sec="Mistura" data-title="Experimenta os modos">
+  <span class="tag">Demonstração</span>
+  <h2>Textura de papel sobre a paisagem</h2>
+  <div class="row">
+    <div class="demo"><canvas id="d8c" class="cv plain" width="480" height="320" aria-label="Textura de papel sobre uma paisagem com vários modos de mistura"></canvas>
+      <p class="out" id="d8t" aria-live="polite"></p></div>
+    <div style="flex:1;min-width:220px;display:grid;gap:.7em"><div class="modes" id="d8b"></div>
+    <label class="ctl">Opacidade da textura<input type="range" id="d8o" min="0" max="100" value="100"></label>
+    <p class="small muted">Compara Multiplicar, Sobrepor e Luz suave: é o exercício 4 do manual.</p></div>
+  </div>
+  
+</section>
+
+<!-- 40 -->
+<section class="slide" data-sec="Mistura" data-title="Multiplicar e Ecrã">
+  <span class="tag">Regra a reter</span>
+  <h2>Duas regras de ouro</h2>
+  <div class="grid g2">
+    <div class="card"><span class="pill">Multiplicar</span><h3>O branco desaparece</h3><p>Escurece. Ideal para sombras, texturas sobre fundo claro e assinaturas digitalizadas.</p></div>
+    <div class="card acc"><span class="pill teal">Ecrã</span><h3>O preto desaparece</h3><p>Clareia. Ideal para luzes, brilhos, fogo e fumo fotografados sobre fundo preto.</p></div>
+  </div>
+  <div class="ans"><b>Truque de memória:</b> Multiplicar = «tinta sobre papel»; Ecrã = «projetor sobre parede».</div>
+  
+</section>
+
+<!-- 41 -->
+<section class="slide" data-sec="Mistura" data-title="Sobrepor e Luz suave">
+  <span class="tag">Manual · capítulo 6.6</span>
+  <h2>Contraste com textura</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Sobrepor</h3><p>Aumenta o contraste: escurece as sombras e clareia as luzes da imagem de baixo, usando a camada de cima como guia.</p></div>
+    <div class="card"><h3>Luz suave</h3><p>Efeito semelhante, mais delicado. Boa para texturas e realces discretos.</p></div>
+    <div class="card"><h3>Cinzento 50 %</h3><p>Em Sobrepor e Luz suave, o cinzento médio fica neutro: dá para pintar luzes e sombras sem alterar o resto.</p></div>
+    <div class="card sun"><h3>Intensidade</h3><p>Se o efeito for forte, baixa a opacidade em vez de mudar de modo.</p></div>
+  </div>
+  
+</section>
+
+<!-- 42 -->
+<section class="slide" data-sec="Mistura" data-title="Matiz, Saturação, Cor, Luminosidade">
+  <span class="tag">Manual · capítulo 6.6</span>
+  <h2>Mudar a cor mantendo a luz</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Modo</th><th>O que aplica da camada de cima</th><th>Uso típico</th></tr>
+    <tr><td>Matiz</td><td>A cor (tom), mantendo saturação e luz da imagem</td><td>Trocar a cor de um objeto</td></tr>
+    <tr><td>Saturação</td><td>A intensidade da cor</td><td>Realçar ou apagar cor</td></tr>
+    <tr><td>Cor</td><td>Matiz e saturação, mantendo a luz</td><td>Colorir uma fotografia a preto e branco</td></tr>
+    <tr><td>Luminosidade</td><td>Só a luz, mantendo a cor</td><td>Afinar o contraste sem mudar as cores</td></tr>
+  </table></div>
+  <div class="strip">Cor = muda a cor, mantém a luz. Luminosidade = o inverso.</div>
+  
+</section>
+
+<!-- 43 -->
+<section class="slide" data-sec="Mistura" data-title="Quiz de mistura">
+  <span class="tag">Verificação · 3 minutos</span>
+  <h2>Quanto sabes?</h2>
+  <div class="grid g2"><div class="quiz card" data-ok="Certo: Multiplicar faz desaparecer o branco." data-ko="Multiplicar faz desaparecer o branco."><h3>1 · Uma assinatura digitalizada em fundo branco: qual modo?</h3><div class="opts"><button class="opt">Ecrã</button><button class="opt" data-ok>Multiplicar</button><button class="opt">Diferença</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: Ecrã faz desaparecer o preto." data-ko="Ecrã faz desaparecer o preto."><h3>2 · Faíscas fotografadas sobre fundo preto: qual modo?</h3><div class="opts"><button class="opt">Multiplicar</button><button class="opt" data-ok>Ecrã</button><button class="opt">Luminosidade</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: modo Cor." data-ko="O modo Cor mantém a luz da imagem."><h3>3 · Para mudar a cor mantendo a luz usa-se…</h3><div class="opts"><button class="opt" data-ok>Modo Cor</button><button class="opt">Modo Dissolver</button><button class="opt">Modo Normal</button></div><p class="fb"></p></div><div class="quiz card" data-ok="Certo: baixar a opacidade." data-ko="Baixar a opacidade ajusta a intensidade."><h3>4 · O efeito está demasiado forte. O mais simples é…</h3><div class="opts"><button class="opt">Eliminar a camada</button><button class="opt" data-ok>Baixar a opacidade</button><button class="opt">Fundir tudo</button></div><p class="fb"></p></div></div>
+  
+</section>
+
+<!-- 44 -->
+<section class="slide" data-sec="Estilos e objetos" data-title="Estilos de camada">
+  <span class="tag">Manual · capítulo 6.7</span>
+  <h2>Efeitos editáveis</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O que são</h3><p>Efeitos editáveis aplicados à camada: Traço, Sombra projetada, Sombra interior, Brilho exterior/interior, Bisel e relevo, Sobreposição de cor, gradiente ou padrão.</p></div>
+    <div class="card acc"><h3>Como usar</h3><ul class="l"><li>Camada › Estilo de camada, ou duplo clique na zona vazia da camada.</li><li>Copiar entre camadas: botão direito › Copiar estilo.</li><li>Guardar no painel Estilos.</li></ul></div>
+  </div>
+  <div class="alerta">Usa-os com sobriedade: sombras exageradas e biséis datam rapidamente um trabalho.</div>
+  
+</section>
+
+<!-- 45 -->
+<section class="slide" data-sec="Estilos e objetos" data-title="Sobriedade">
+  <span class="tag">Critério</span>
+  <h2>Menos é mais</h2>
+  <div class="grid g2">
+    <div class="card"><span class="pill">Evitar</span><ul class="l"><li>Sombras com opacidade e distância elevadas</li><li>Vários estilos na mesma camada</li><li>Biséis e brilhos que «datam»</li></ul></div>
+    <div class="card acc"><span class="pill teal">Preferir</span><ul class="l"><li>Sombra curta e suave, que ajude a ler o texto</li><li>Traço fino para destacar sobre fundo variado</li><li>Coerência: o mesmo estilo em elementos equivalentes</li></ul></div>
+  </div>
+  <div class="ans"><b>Teste:</b> se retirares o efeito e a composição ficar melhor, o efeito sobrava.</div>
+  
+</section>
+
+<!-- 46 -->
+<section class="slide" data-sec="Estilos e objetos" data-title="Objetos inteligentes">
+  <span class="tag">Demonstração</span>
+  <h2>Reduzir e ampliar sem perda</h2>
+  <div class="demo">
+    <div class="compare"><figure><canvas id="d9a" width="480" height="320" aria-label="Camada normal reduzida e ampliada"></canvas><figcaption>Camada normal</figcaption></figure>
+    <figure><canvas id="d9b" width="480" height="320" aria-label="Objeto inteligente"></canvas><figcaption>Objeto inteligente</figcaption></figure></div>
+    <div class="ctl"><label>Reduzir a (%)<input type="range" id="d9r" min="5" max="100" value="10"></label></div>
+    <p class="out" id="d9t" aria-live="polite"></p></div>
+  
+</section>
+
+<!-- 47 -->
+<section class="slide" data-sec="Estilos e objetos" data-title="Mais valias do objeto inteligente">
+  <span class="tag">Manual · capítulo 6.8</span>
+  <h2>Três vantagens</h2>
+  <div class="grid g3">
+    <div class="card"><span class="n">1</span><h3>Transformar</h3><p>Redimensionar várias vezes sem perda de qualidade.</p></div>
+    <div class="card"><span class="n">2</span><h3>Filtros inteligentes</h3><p>Filtros reeditáveis e com máscara, em vez de aplicados de vez.</p></div>
+    <div class="card"><span class="n">3</span><h3>Substituir conteúdo</h3><p>Trocar a imagem mantendo as transformações; útil para mockups.</p></div>
+  </div>
+  <div class="ans"><b>Cuidado:</b> um objeto inteligente aumenta o tamanho do ficheiro; usa-os onde fazem sentido (logótipos, mockups, fotografias a transformar).</div>
+  
+</section>
+
+<!-- 48 -->
+<section class="slide" data-sec="Estilos e objetos" data-title="Se não usas Photoshop">
+  <span class="tag">Outros editores</span>
+  <h2>Equivalências</h2>
+  <div class="grid g2">
+    <div class="card"><h3>GIMP</h3><ul class="l"><li>Painel Camadas: <kbd>Ctrl</kbd>+<kbd>L</kbd>.</li><li>Máscaras: Camada › Máscara › Adicionar máscara de camada.</li><li>Modos de mistura no topo do painel; grupos de camadas disponíveis.</li><li>GIMP 3.0: filtros não destrutivos editáveis; sem objetos inteligentes equivalentes.</li></ul></div>
+    <div class="card"><h3>Photopea</h3><ul class="l"><li>Suporta objetos inteligentes, estilos de camada e máscaras de recorte.</li><li>Mantém-nos ao abrir e guardar PSD.</li><li>Funciona no navegador.</li></ul></div>
+  </div>
+  <p class="muted small">Informação do manual da UC, capítulo 6. Confirma na versão instalada.</p>
+  
+</section>
+
+<!-- 49 -->
+<section class="slide" data-sec="Prática 2" data-title="Prática 2: composição">
+  <span class="tag">Prática 2 · 20 minutos</span>
+  <h2>Composição com máscara e mistura</h2>
+  <div class="grid g2">
+    <div class="card acc"><span class="big-n">20′</span><h3>Quatro mini-tarefas</h3>
+      <ol class="steps"><li><span>Funde duas fotografias com <b>máscara de camada</b> e gradiente preto-branco.</span></li><li><span>Põe uma fotografia dentro de um título com <b>máscara de recorte</b>.</span></li><li><span>Aplica uma textura de papel com <b>Multiplicar, Sobrepor e Luz suave</b> e regista as diferenças.</span></li><li><span>Converte uma imagem em <b>objeto inteligente</b>, reduz a 10 % e amplia a 100 %; compara com uma camada normal.</span></li></ol></div>
+    <div class="card"><h3>Regras</h3><ul class="l"><li>Tarefas 1 a 3 obrigatórias; a 4 é desafio.</li><li>Nomeia as camadas e agrupa-as.</li><li>Guarda como <code>AAAA-MM-DD_composicao_v01.psd</code>.</li><li>Tira nota dos modos de mistura que preferiste.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 50 -->
+<section class="slide" data-sec="Prática 2" data-title="Verificação da prática 2">
+  <span class="tag">Verificação da prática 2</span>
+  <h2>Como deve ficar</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Tarefa</th><th>Resultado esperado</th></tr>
+    <tr><td>Fusão com máscara</td><td>Transição suave entre as duas fotografias, sem linha dura; máscara visível no painel</td></tr>
+    <tr><td>Foto no texto</td><td>Fotografia visível só dentro das letras; texto ainda editável</td></tr>
+    <tr><td>Textura</td><td>Três versões comparadas; Multiplicar escurece, Sobrepor e Luz suave aumentam o contraste</td></tr>
+    <tr><td>Objeto inteligente</td><td>Sem perda de nitidez ao voltar a 100 %, ao contrário da camada normal</td></tr>
+    <tr><td>Ficheiro</td><td>PSD com camadas nomeadas e agrupadas, nomenclatura correta</td></tr>
+  </table></div>
+  <div data-check="r2" class="grid g2" style="margin-top:.4em">
+    <label class="chk"><input type="checkbox"> Usei máscara e não borracha</label>
+    <label class="chk"><input type="checkbox"> O texto continua editável</label>
+    <label class="chk"><input type="checkbox"> Registei a diferença entre os modos</label>
+    <label class="chk"><input type="checkbox"> Guardei o PSD com camadas organizadas</label>
+  </div>
+  <p class="out" id="r2" aria-live="polite"></p>
+  
+</section>
+
+<!-- 51 -->
+<section class="slide" data-sec="Síntese" data-title="Ficha online">
+  <span class="tag">Avaliação formativa</span>
+  <h2>Ficha de trabalho n.º 3</h2>
+  <div class="grid g2">
+    <div class="card acc"><span class="big-n">15′</span><h3>Ficha de trabalho n.º 3</h3>
+      <ul class="l"><li>Resolução individual, no computador.</li><li>Cotação total de 100 pontos, convertidos em 0–20 valores.</li><li>Correção automática.</li><li>Código da ficha: <code>UC02140-S03</code></li></ul></div>
+    <div class="card"><h3>Antes de começar</h3><ul class="l"><li>Guarda os ficheiros das práticas.</li><li>Identifica-te com o nome completo.</li><li>Lê cada pergunta até ao fim.</li><li>Não há consulta de colegas.</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 52 -->
+<section class="slide" data-sec="Síntese" data-title="Síntese">
+  <span class="tag">Síntese · 5 minutos</span>
+  <h2>Três ideias para levar</h2>
+  <div class="grid g3">
+    <div class="card"><span class="n">1</span><h3>Organizar</h3><p>Nomes, grupos, cores, limpeza. Um PSD bem organizado lê-se como um índice.</p></div>
+    <div class="card"><span class="n">2</span><h3>Mascarar</h3><p>Branco revela, preto oculta. Máscara em vez de borracha; máscara de recorte para limitar.</p></div>
+    <div class="card"><span class="n">3</span><h3>Misturar e proteger</h3><p>Modo escolhe o efeito, opacidade a quantidade. Objeto inteligente preserva o original.</p></div>
+  </div>
+  <p class="muted small">Volta aos cartões do diapositivo 6: mudavas alguma resposta?</p>
+  
+</section>
+
+<!-- 53 -->
+<section class="slide" data-sec="Síntese" data-title="Próxima sessão">
+  <span class="tag">Trabalho e arrumação</span>
+  <h2>Para a próxima vez</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Para a sessão 4 · Cor</h3><ul class="l">
+      <li>Leva uma fotografia a cores (tua ou sem direitos de autor) e uma a preto e branco.</li>
+      <li>Termina a prática 2, se ficou por fazer.</li>
+      <li>Mantém a pasta de projeto organizada: 01_Originais, 02_Trabalho, 03_Exportacoes.</li></ul></div>
+    <div class="card sun"><h3>Antes de sair</h3><ul class="l">
+      <li>Guarda e fecha os ficheiros; cópia de segurança dos PSD.</li>
+      <li>Desliga ou suspende o equipamento; não imprimas o desnecessário.</li>
+      <li>Ergonomia: pausas regulares e postura correta.</li></ul></div>
+  </div>
+  <div class="ans"><b>Próxima sessão:</b> cor: sistemas de cor, ajustes e alterações de cor, cor para ecrã e para impressão.</div>
+  
+</section>
+
+<!-- 54 -->
+<section class="slide" data-sec="Síntese" data-title="Sumário">
+  <span class="tag">Sumário para a plataforma</span>
+  <h2>Sumário da sessão 3</h2>
+  <div class="card"><p>Camadas (layers): conceito, ordem da pilha e painel Camadas; edição destrutiva e não destrutiva. Tipos de camadas: fundo, píxeis, ajuste, preenchimento, texto, forma, objeto inteligente e grupo. Operações com camadas: criar, duplicar, ordenar, ocultar, renomear, agrupar, ligar, bloquear, fundir e carimbar; opacidade e preenchimento; organização profissional. Máscaras de camada e de recorte. Modos de mistura. Estilos de camada. Objetos inteligentes. Prática de organização de um PSD e de composição com máscaras e modos de mistura. Ficha de trabalho online.</p></div>
+  
+</section>
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+<script>
+// ---------- Camadas de demonstração (geradas por código, sem ficheiros externos) ----------
+const SW=480,SH=320;
+const $=id=>document.getElementById(id);
+function mk(w=SW,h=SH){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+// cada camada desenha-se num canvas transparente
+const LAYER_DEFS=[
+ {n:'Fundo · céu',c:'#2E7FD6',d:(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h*.65);g.addColorStop(0,'#2E7FD6');g.addColorStop(1,'#BFE3F7');x.fillStyle=g;x.fillRect(0,0,w,h)}},
+ {n:'Sol',c:'#FFD23F',d:(x,w,h)=>{x.fillStyle='#FFD23F';x.beginPath();x.arc(w*.78,h*.2,h*.11,0,7);x.fill()}},
+ {n:'Montanhas',c:'#5E6B7A',d:(x,w,h)=>{x.fillStyle='#5E6B7A';x.beginPath();x.moveTo(0,h*.7);x.lineTo(w*.22,h*.3);x.lineTo(w*.45,h*.7);x.fill();x.fillStyle='#46556A';x.beginPath();x.moveTo(w*.25,h*.7);x.lineTo(w*.58,h*.2);x.lineTo(w*.92,h*.7);x.fill();x.fillStyle='#F4F7FA';x.beginPath();x.moveTo(w*.58,h*.2);x.lineTo(w*.52,h*.33);x.lineTo(w*.58,h*.31);x.lineTo(w*.63,h*.34);x.fill()}},
+ {n:'Relva e lago',c:'#4C9A4A',d:(x,w,h)=>{x.fillStyle='#4C9A4A';x.fillRect(0,h*.66,w,h*.34);x.fillStyle='#2A7FA8';x.beginPath();x.ellipse(w*.7,h*.84,w*.2,h*.08,0,0,7);x.fill()}},
+ {n:'Casa',c:'#C9482F',d:(x,w,h)=>{x.fillStyle='#C9482F';x.fillRect(w*.12,h*.56,w*.2,h*.24);x.fillStyle='#7B2A1D';x.beginPath();x.moveTo(w*.1,h*.56);x.lineTo(w*.22,h*.42);x.lineTo(w*.34,h*.56);x.fill();x.fillStyle='#FFE9A8';x.fillRect(w*.19,h*.65,w*.06,h*.15)}},
+ {n:'Título',c:'#FF4FA3',d:(x,w,h)=>{x.font='800 40px "Unbounded","Trebuchet MS",sans-serif';x.textAlign='center';x.fillStyle='rgba(0,0,0,.35)';x.fillText('CAMADAS',w/2+3,h*.14+3);x.fillStyle='#fff';x.fillText('CAMADAS',w/2,h*.14)}}
+];
+const LAYERS=LAYER_DEFS.map(L=>{const c=mk();L.d(c.getContext('2d'),SW,SH);return {...L,cv:c}});
+function sceneFlat(){const c=mk();const x=c.getContext('2d');LAYERS.slice(0,5).forEach(L=>x.drawImage(L.cv,0,0));return c}
+const SCENE=sceneFlat();
+// versão «noite» da cena
+const NIGHT=(()=>{const c=mk();const x=c.getContext('2d');x.drawImage(SCENE,0,0);x.globalCompositeOperation='multiply';x.fillStyle='#4a4f9a';x.fillRect(0,0,SW,SH);x.globalCompositeOperation='source-over';
+ x.fillStyle='#fff';for(let i=0;i<40;i++){x.fillRect((i*97)%SW,(i*53)%(SH*.45),2,2)}x.fillStyle='#F6F1C8';x.beginPath();x.arc(SW*.78,SH*.2,SH*.08,0,7);x.fill();return c})();
+// textura de papel
+const PAPER=(()=>{const c=mk();const x=c.getContext('2d');const g=x.createLinearGradient(0,0,SW,SH);g.addColorStop(0,'#d9c9a3');g.addColorStop(.5,'#f0e4c6');g.addColorStop(1,'#bfa77a');x.fillStyle=g;x.fillRect(0,0,SW,SH);
+ const d=x.getImageData(0,0,SW,SH);for(let i=0;i<d.data.length;i+=4){const n=(Math.sin(i*12.9898)*43758.5453)%1;const v=(n-0.5)*60;d.data[i]+=v;d.data[i+1]+=v;d.data[i+2]+=v}x.putImageData(d,0,0);return c})();
+
+addEventListener('DOMContentLoaded',()=>{
+
+// ---------- Construtor de pilha de camadas (olho, ordem, opacidade) ----------
+function stackDemo(root,opts){
+ const cv=$(root+'c'),ul=$(root+'l');if(!cv||!ul)return;const x=cv.getContext('2d');
+ let st=LAYERS.map((L,i)=>({L,on:true,op:1,id:i}));let sel=null;
+ const order=()=>st.slice().reverse(); // topo primeiro na lista
+ const draw=()=>{x.clearRect(0,0,SW,SH);st.forEach(s=>{if(!s.on)return;x.globalAlpha=s.op;x.drawImage(s.L.cv,0,0)});x.globalAlpha=1;
+  if(!st.some(s=>s.on)){x.fillStyle='#fff';x.fillRect(0,0,SW,SH);x.strokeStyle='#ddd';for(let i=0;i<SW;i+=20)for(let j=0;j<SH;j+=20)if((i+j)/20%2==0){x.fillStyle='#eee';x.fillRect(i,j,20,20)}}};
+ const list=()=>{ul.innerHTML='';order().forEach(s=>{const li=document.createElement('li');if(sel===s.id)li.className='sel';
+   li.innerHTML='<button class="eye'+(s.on?'':' off')+'" aria-label="Mostrar ou ocultar '+s.L.n+'">👁</button><span class="sw" style="background:'+s.L.c+'"></span><span class="nm">'+s.L.n+'</span>';
+   li.querySelector('.eye').onclick=e=>{e.stopPropagation();s.on=!s.on;list();draw()};
+   if(opts.order){['▲','▼'].forEach((t,k)=>{const b=document.createElement('button');b.className='mv';b.textContent=t;b.setAttribute('aria-label',(k?'Descer ':'Subir ')+s.L.n);
+     b.onclick=e=>{e.stopPropagation();const i=st.indexOf(s);const j=k?i-1:i+1;if(j<0||j>=st.length)return;[st[i],st[j]]=[st[j],st[i]];list();draw()};li.appendChild(b)})}
+   li.onclick=()=>{sel=s.id;list();const r=$(root+'r');if(r){r.value=Math.round(s.op*100);$(root+'v').textContent=Math.round(s.op*100)+' %'}};
+   ul.appendChild(li)})};
+ const r=$(root+'r');if(r)r.oninput=()=>{const s=st.find(z=>z.id===sel)||st[st.length-1];if(sel===null)sel=s.id;s.op=r.value/100;$(root+'v').textContent=r.value+' %';list();draw()};
+ const rs=$(root+'x');if(rs)rs.onclick=()=>{st=LAYERS.map((L,i)=>({L,on:true,op:1,id:i}));sel=null;if(r){r.value=100;$(root+'v').textContent='100 %'}list();draw()};
+ list();draw()}
+stackDemo('d1',{});stackDemo('d2',{order:true});
+
+// ---------- Opacidade vs preenchimento ----------
+(()=>{const cv=$('d3c');if(!cv)return;const x=cv.getContext('2d');const ro=$('d3o'),rf=$('d3f'),out=$('d3t');
+ const draw=()=>{const o=ro.value/100,f=rf.value/100;x.clearRect(0,0,SW,SH);x.drawImage(SCENE,0,0);
+  const bx=150,by=95,bw=180,bh=120,r=18;
+  // sombra projetada (estilo): acompanha a opacidade, não o preenchimento
+  for(let i=14;i>0;i--){x.fillStyle='rgba(0,0,0,'+(.035*o)+')';x.beginPath();x.roundRect(bx+8-i*.6,by+10-i*.6,bw+i*1.2,bh+i*1.2,r+i*.4);x.fill()}
+  x.globalAlpha=o*f;x.fillStyle='#FF4FA3';x.beginPath();x.roundRect(bx,by,bw,bh,r);x.fill();x.globalAlpha=1;
+  x.fillStyle='#fff';x.globalAlpha=o*f;x.font='800 22px "Unbounded",sans-serif';x.textAlign='center';x.fillText('Botão',bx+bw/2,by+bh/2+8);x.globalAlpha=1;
+  out.innerHTML='Opacidade <b>'+ro.value+' %</b> · Preenchimento <b>'+rf.value+' %</b> → conteúdo a <b>'+Math.round(o*f*100)+' %</b>, sombra a <b>'+Math.round(o*100)+' %</b>'};
+ ro.oninput=draw;rf.oninput=draw;draw()})();
+
+// ---------- Camada de ajuste ----------
+(()=>{const cv=$('d4c');if(!cv)return;const x=cv.getContext('2d');const rb=$('d4b'),rc=$('d4k'),on=$('d4on'),cl=$('d4cl'),out=$('d4t');
+ const adj=(src,b,k)=>{const c=mk();const y=c.getContext('2d');y.drawImage(src,0,0);const d=y.getImageData(0,0,SW,SH);const f=(259*(k+255))/(255*(259-k));
+  for(let i=0;i<d.data.length;i+=4){for(let j=0;j<3;j++){let v=d.data[i+j]+b;v=f*(v-128)+128;d.data[i+j]=v<0?0:v>255?255:v}}y.putImageData(d,0,0);return c};
+ const draw=()=>{x.clearRect(0,0,SW,SH);const b=+rb.value,k=+rc.value;
+  const lay=n=>LAYERS.find(L=>L.n===n).cv;
+  const base=mk();const bx=base.getContext('2d');['Fundo · céu','Sol','Montanhas','Relva e lago'].forEach(n=>bx.drawImage(lay(n),0,0));
+  if(on.checked&&!cl.checked){const all=mk();const ax=all.getContext('2d');ax.drawImage(base,0,0);ax.drawImage(lay('Casa'),0,0);x.drawImage(adj(all,b,k),0,0)}
+  else{x.drawImage(base,0,0);x.drawImage(on.checked&&cl.checked?adj(lay('Casa'),b,k):lay('Casa'),0,0)}
+  out.innerHTML=on.checked?(cl.checked?'Ajuste <b>recortado à camada «Casa»</b>: só a casa muda.':'Ajuste a atuar em <b>todas as camadas por baixo</b>.'):'Camada de ajuste <b>desligada</b>: píxeis originais intactos.'};
+ [rb,rc,on,cl].forEach(e=>e.oninput=draw);draw()})();
+
+// ---------- Máscara de camada: pintar a branco e preto ----------
+(()=>{const cv=$('d5c');if(!cv)return;const x=cv.getContext('2d');const view=$('d5m');
+ const night=mk();night.getContext('2d').drawImage(NIGHT,0,0);const mask=mk();const mx=mask.getContext('2d');
+ let cor='b',modo='mask',size=34,down=false;
+ // composição com máscara em tons de cinzento: converte luminância em alfa
+ const lum2alpha=()=>{const d=mx.getImageData(0,0,SW,SH);const o=mx.createImageData(SW,SH);for(let i=0;i<d.data.length;i+=4){o.data[i]=o.data[i+1]=o.data[i+2]=d.data[i];o.data[i+3]=255}return o};
+ const draw2=()=>{x.clearRect(0,0,SW,SH);x.drawImage(SCENE,0,0);const t=mk();const tx=t.getContext('2d');tx.drawImage(night,0,0);
+  const m=lum2alpha();const a=tx.getImageData(0,0,SW,SH);for(let i=0;i<a.data.length;i+=4){a.data[i+3]=a.data[i+3]*m.data[i]/255}tx.putImageData(a,0,0);x.drawImage(t,0,0);
+  const vx=view.getContext('2d');vx.drawImage(mask,0,0);
+  $('d5t').innerHTML=modo==='mask'?'Modo <b>máscara</b>: pinta a <b>'+(cor==='b'?'branco (revela)':'preto (oculta)')+'</b>. Nada foi apagado.':'Modo <b>borracha</b>: os píxeis da camada «noite» são apagados <b>de vez</b>; pintar a branco já não os recupera.'};
+ const paintM=e=>{const r=cv.getBoundingClientRect();const px=(e.clientX-r.left)*SW/r.width,py=(e.clientY-r.top)*SH/r.height;
+  if(modo==='mask'){const g=mx.createRadialGradient(px,py,size*.25,px,py,size);const c=cor==='b'?'255,255,255':'0,0,0';g.addColorStop(0,'rgba('+c+',1)');g.addColorStop(1,'rgba('+c+',0)');mx.fillStyle=g;mx.beginPath();mx.arc(px,py,size,0,7);mx.fill()}
+  else{const nx=night.getContext('2d');nx.globalCompositeOperation='destination-out';const g=nx.createRadialGradient(px,py,size*.25,px,py,size);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');nx.fillStyle=g;nx.beginPath();nx.arc(px,py,size,0,7);nx.fill();nx.globalCompositeOperation='source-over'}
+  draw2()};
+ cv.onpointerdown=e=>{down=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}paintM(e)};cv.onpointermove=e=>{if(down)paintM(e)};cv.onpointerup=()=>down=false;cv.onpointercancel=()=>down=false;
+ $('d5w').onclick=()=>{cor='b';$('d5w').classList.add('on');$('d5k').classList.remove('on');draw2()};
+ $('d5k').onclick=()=>{cor='p';$('d5k').classList.add('on');$('d5w').classList.remove('on');draw2()};
+ $('d5a').onclick=()=>{modo='mask';$('d5a').classList.add('on');$('d5e').classList.remove('on');draw2()};
+ $('d5e').onclick=()=>{modo='bor';$('d5e').classList.add('on');$('d5a').classList.remove('on');draw2()};
+ $('d5s').oninput=e=>{size=+e.target.value};
+ $('d5x').onclick=()=>{night.getContext('2d').clearRect(0,0,SW,SH);night.getContext('2d').drawImage(NIGHT,0,0);mx.fillStyle='#fff';mx.fillRect(0,0,SW,SH);draw2()};
+ mx.fillStyle='#fff';mx.fillRect(0,0,SW,SH);$('d5w').classList.add('on');$('d5a').classList.add('on');
+ // começa com a metade esquerda oculta para mostrar o efeito
+ const gg=mx.createLinearGradient(0,0,SW*.6,0);gg.addColorStop(0,'#000');gg.addColorStop(1,'#fff');mx.fillStyle=gg;mx.fillRect(0,0,SW,SH);
+ draw2()})();
+
+// ---------- Gradiente na máscara ----------
+(()=>{const cv=$('d6c');if(!cv)return;const x=cv.getContext('2d');const rp=$('d6p'),rw=$('d6w'),mv=$('d6m');
+ const draw=()=>{const p=rp.value/100,w=Math.max(.01,rw.value/100);const x0=Math.max(0,p-w/2)*SW,x1=Math.min(1,p+w/2)*SW;
+  const mk2=mk();const mx=mk2.getContext('2d');const g=mx.createLinearGradient(x0,0,Math.max(x1,x0+1),0);g.addColorStop(0,'#fff');g.addColorStop(1,'#000');mx.fillStyle='#000';mx.fillRect(0,0,SW,SH);mx.fillStyle=g;mx.fillRect(0,0,SW,SH);
+  mx.fillStyle='#fff';mx.fillRect(0,0,x0,SH);mx.fillStyle='#000';mx.fillRect(x1,0,SW-x1,SH);
+  const t=mk();const tx=t.getContext('2d');tx.drawImage(SCENE,0,0);const a=tx.getImageData(0,0,SW,SH);const m=mx.getImageData(0,0,SW,SH);for(let i=0;i<a.data.length;i+=4)a.data[i+3]=m.data[i];tx.putImageData(a,0,0);
+  x.fillStyle='#000';x.fillRect(0,0,SW,SH);x.drawImage(NIGHT,0,0);x.drawImage(t,0,0);mv.getContext('2d').drawImage(mk2,0,0,SW,SH)};
+ rp.oninput=draw;rw.oninput=draw;draw()})();
+
+// ---------- Máscara de recorte ----------
+(()=>{const cv=$('d7c');if(!cv)return;const x=cv.getContext('2d');const on=$('d7on');
+ const txt=mk();const tx=txt.getContext('2d');tx.font='800 92px "Unbounded","Trebuchet MS",sans-serif';tx.textAlign='center';tx.fillStyle='#fff';tx.fillText('VERÃO',SW/2,SH*.62);
+ const draw=()=>{x.clearRect(0,0,SW,SH);x.fillStyle='#0D1220';x.fillRect(0,0,SW,SH);
+  if(on.checked){const t=mk();const y=t.getContext('2d');y.drawImage(txt,0,0);y.globalCompositeOperation='source-in';y.drawImage(SCENE,0,0);x.drawImage(t,0,0)}
+  else{x.drawImage(SCENE,0,0)}
+  $('d7t').innerHTML=on.checked?'<b>Máscara de recorte ligada</b>: a fotografia só aparece onde a camada de baixo («texto») tem píxeis.':'<b>Sem máscara de recorte</b>: a fotografia, por cima, tapa o texto por completo.'};
+ on.onchange=draw;draw()})();
+
+// ---------- Modos de mistura ----------
+(()=>{const cv=$('d8c');if(!cv)return;const x=cv.getContext('2d');const ro=$('d8o');let modo='source-over';
+ const nomes={'source-over':'Normal',multiply:'Multiplicar',screen:'Ecrã',overlay:'Sobrepor','soft-light':'Luz suave',difference:'Diferença',luminosity:'Luminosidade',color:'Cor'};
+ const box=$('d8b');Object.keys(nomes).forEach(k=>{const b=document.createElement('button');b.className='btn alt';b.textContent=nomes[k];b.onclick=()=>{modo=k;[...box.children].forEach(c=>c.classList.remove('on'));b.classList.add('on');draw()};box.appendChild(b);if(k==='source-over')b.classList.add('on')});
+ const draw=()=>{x.globalCompositeOperation='source-over';x.globalAlpha=1;x.clearRect(0,0,SW,SH);x.drawImage(SCENE,0,0);x.globalCompositeOperation=modo;x.globalAlpha=ro.value/100;x.drawImage(PAPER,0,0);x.globalCompositeOperation='source-over';x.globalAlpha=1;
+  $('d8t').innerHTML='Camada «textura de papel» em <b>'+nomes[modo]+'</b>, opacidade <b>'+ro.value+' %</b>.'};
+ ro.oninput=draw;draw()})();
+
+// ---------- Objeto inteligente ----------
+(()=>{const a=$('d9a'),b=$('d9b');if(!a)return;const rs=$('d9r');
+ const draw=()=>{const p=rs.value/100;const w=Math.max(2,Math.round(SW*p)),h=Math.max(2,Math.round(SH*p));
+  const xa=a.getContext('2d');xa.clearRect(0,0,SW,SH);xa.imageSmoothingEnabled=true;xa.imageSmoothingQuality='low';
+  const s=mk(w,h);s.getContext('2d').drawImage(SCENE,0,0,w,h);xa.drawImage(s,0,0,SW,SH);
+  const xb=b.getContext('2d');xb.clearRect(0,0,SW,SH);xb.drawImage(SCENE,0,0);
+  $('d9t').innerHTML='Reduzido a <b>'+rs.value+' %</b> e ampliado a 100 %. Esquerda: camada normal (píxeis perdidos). Direita: objeto inteligente (original preservado).'};
+ rs.oninput=draw;draw()})();
+
+});
+
+</script>
+<script>
+
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — posto de trabalho em ordem.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+</body>
+</html>

@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Público na Mira</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;125,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* Conceito: relatório de audiências — anéis de alvo como motivo, títulos largos e compactos, etiquetas em mono como códigos de segmento; azul-petróleo para o estudo, vermelho-alvo para o que se escolhe, âmbar para o que pede ação */
+:root{
+  --bg:#EDF2F1; --card:#FFFFFF; --ink:#0F2428; --muted:#4F6468; --line:#CCD9D8;
+  --petro:#0B6B7C; --petro-soft:#DCEDEF; --alvo:#D9443A; --alvo-soft:#FBE3E0; --amber:#F2B33D; --amber-soft:#FFF1D2;
+  --ok:#1F7D4F; --deep:#103A42; --on-deep:#F3F8F7; --on-deep-mut:#B9D3D4;
+  --f-disp:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-mono:"Martian Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0C1A1D; --card:#132629; --ink:#E6F0EF; --muted:#9DB4B6; --line:#24403F;
+  --petro:#5CC3D3; --petro-soft:#123A40; --alvo:#FF7A6E; --alvo-soft:#3A1C19; --amber:#F6C55E; --amber-soft:#3A2D10;
+  --ok:#5ED39A; --deep:#0A2C33; --on-deep:#EAF5F4; --on-deep-mut:#9CC2C4; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0C1A1D; --card:#132629; --ink:#E6F0EF; --muted:#9DB4B6; --line:#24403F;
+  --petro:#5CC3D3; --petro-soft:#123A40; --alvo:#FF7A6E; --alvo-soft:#3A1C19; --amber:#F6C55E; --amber-soft:#3A2D10;
+  --ok:#5ED39A; --deep:#0A2C33; --on-deep:#EAF5F4; --on-deep-mut:#9CC2C4; color-scheme:dark}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.2vw + .45vh,21px);line-height:1.45;overflow:hidden;margin:0}
+[hidden]{display:none!important}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-left:max(16px,env(safe-area-inset-left,0px),calc((100% - 1180px)/2));padding-right:max(16px,env(safe-area-inset-right,0px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;justify-content:safe center;gap:clamp(12px,2.1vh,22px)}
+@media (min-width:700px){.slide{padding-left:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));padding-right:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2))}}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .3s ease-out}
+@keyframes entra{from{opacity:.4;transform:translateX(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.66em;letter-spacing:.1em;text-transform:uppercase;color:var(--petro);font-weight:600;display:flex;align-items:center;gap:.6em}
+.tag::before{content:"";width:.85em;height:.85em;border-radius:50%;border:2px solid currentColor;box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 10px currentColor;flex:none}
+h1,h2{font-family:var(--f-disp);font-stretch:125%;font-weight:800;line-height:1.02;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,5.6vw,5rem)}
+h2{font-size:clamp(1.55rem,3.1vw,2.75rem)}
+h3{font-family:var(--f-disp);font-stretch:112%;font-weight:600;font-size:1.06em;margin:0 0 .3em;line-height:1.2}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.16em;max-width:60ch}
+.muted{color:var(--muted)}
+.small{font-size:.86em}
+b.hl,mark{background:var(--amber);color:#1B1A10;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--alvo)}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.5vw,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.95em 1.05em;min-width:0}
+.card .k{font-family:var(--f-mono);font-size:.62em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:.35em}
+.card.alvo{border-color:var(--alvo);background:var(--alvo-soft)}
+.card.pet{border-color:var(--petro);background:var(--petro-soft)}
+.def{border-left:6px solid var(--petro);background:var(--card);padding:.7em 1em;font-size:1.1em;max-width:64ch}
+.def small{display:block;font-size:.72em;color:var(--muted);margin-top:.35em;font-family:var(--f-mono)}
+.strip{background:var(--amber);color:#1B1A10;padding:.6em 1em;font-weight:700;border-radius:4px}
+.strip *{color:#1B1A10}
+.tw{overflow-x:auto;min-width:0}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+table.t th{background:var(--deep);color:var(--on-deep);text-align:left;font-family:var(--f-mono);font-size:.62em;letter-spacing:.08em;text-transform:uppercase;padding:.65em .8em;font-weight:600}
+table.t td{border-bottom:1px solid var(--line);padding:.55em .8em;vertical-align:top}
+table.t td:first-child{font-weight:700}
+
+/* capa e separadores: anéis de alvo */
+.cover,.sep{justify-content:center;overflow-x:hidden}
+.rings{position:absolute;right:-12vmin;top:50%;translate:0 -50%;width:min(78vmin,640px);aspect-ratio:1;max-width:100%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,var(--alvo) 0 9%,transparent 9.2% 22%,var(--alvo) 22.2% 25%,transparent 25.2% 40%,currentColor 40.2% 41.5%,transparent 41.7% 58%,currentColor 58.2% 59.2%,transparent 59.4% 76%,currentColor 76.2% 77%,transparent 77.2%);color:var(--line);opacity:.9}
+.cover>*:not(.rings),.sep>*:not(.rings){position:relative;max-width:min(100%,780px)}
+.cover .big{font-family:var(--f-disp);font-stretch:125%;font-weight:800;font-size:clamp(2.6rem,8vw,7rem);line-height:.92;letter-spacing:-.02em}
+.cover .big span{color:var(--alvo)}
+.sep{background:var(--deep);color:var(--on-deep)}
+.sep .rings{color:color-mix(in srgb,var(--on-deep) 22%,transparent)}
+.sep .tag{color:var(--amber)}
+.sep h1{color:var(--on-deep)}
+.sep p{color:var(--on-deep-mut)}
+.sep .num{font-family:var(--f-mono);font-size:.8em;color:var(--amber)}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--bg);border:0;border-radius:3px;padding:.5em 1em;font-weight:700;align-self:flex-start}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible,select:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.ans{background:var(--amber-soft);border-left:5px solid var(--amber);padding:.7em 1em}
+.quiz{display:grid;gap:.55em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:3px;padding:.42em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--alvo);background:color-mix(in srgb,var(--alvo) 14%,var(--card))}
+.fb{font-weight:700;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--petro);border-radius:4px;color:var(--ink);padding:.85em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--alvo);font-weight:700;font-family:var(--f-mono);font-size:.8em;letter-spacing:.04em;text-transform:uppercase}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.55em .8em;border-radius:3px}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--petro);flex:none}
+
+/* funil STP */
+.funil{display:grid;gap:8px}
+.funil div{background:var(--petro);color:var(--on-deep);padding:.75em 1.1em;border-radius:3px;display:flex;gap:1em;align-items:baseline;flex-wrap:wrap}
+.funil div:nth-child(2){margin-inline:6%;background:var(--deep)}
+.funil div:nth-child(3){margin-inline:12%;background:var(--alvo)}
+.funil b{font-family:var(--f-disp);font-stretch:125%;font-size:1.25em;min-width:7em}
+.funil span{min-width:0;flex:1}
+
+/* mapa de segmentos (escala de cobertura) */
+.cob{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+.cob .card{display:flex;flex-direction:column;gap:.5em}
+.dots{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:180px}
+.dots i{aspect-ratio:1;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--alvo)}
+.dots i.on2{background:var(--petro)}
+.dots i.on3{background:var(--amber)}
+
+/* persona */
+.persona{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.persona .id{background:var(--deep);color:var(--on-deep);padding:1.1em;display:flex;flex-direction:column;gap:.5em}
+.persona .av{width:5em;height:5em;border-radius:50%;background:radial-gradient(circle at 50% 38%,var(--amber) 0 22%,transparent 23%),radial-gradient(ellipse at 50% 100%,var(--amber) 0 45%,transparent 46%),var(--petro);border:3px solid var(--on-deep)}
+.persona .id b{font-family:var(--f-disp);font-stretch:112%;font-size:1.3em;line-height:1.1}
+.persona .id span{font-size:.85em;color:var(--on-deep-mut)}
+.persona .info{padding:1em 1.2em;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:.8em 1.2em}
+.persona .info h3{font-family:var(--f-mono);font-size:.62em;letter-spacing:.1em;text-transform:uppercase;color:var(--petro);font-weight:600;margin-bottom:.2em}
+.persona .info p{font-size:.92em}
+.persona .quote{grid-column:1/-1;border-top:1px solid var(--line);padding-top:.6em;font-style:italic}
+@media (max-width:640px){.persona{grid-template-columns:1fr}}
+
+/* construtor de público */
+.constr{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr))}
+.constr label{display:flex;flex-direction:column;gap:4px;font-family:var(--f-mono);font-size:.62em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.constr select{font:inherit;font-family:var(--f-body);font-size:1.45em;text-transform:none;letter-spacing:0;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:3px;padding:.35em .5em;min-width:0}
+.saida{background:var(--deep);color:var(--on-deep);padding:.9em 1.1em;border-radius:4px;font-size:1.08em}
+.saida b{color:var(--amber)}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:14px;background:var(--bg);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden;border-radius:3px}
+.seg i{position:absolute;inset:0;background:var(--alvo);transform-origin:left;transform:scaleX(var(--p,0));transition:transform .25s}
+.seclabel{font-family:var(--f-mono);font-size:.62em;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--bg) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:3px;padding:.35em .75em;font-family:var(--f-mono);font-size:.66em}
+.count{font-family:var(--f-mono);font-size:.7em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--deep);color:var(--on-deep);padding:18px max(16px,env(safe-area-inset-right,0px)) calc(60px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.68em;letter-spacing:.1em;color:var(--amber);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--bg);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.66em;letter-spacing:.1em;text-transform:uppercase;color:var(--alvo);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--petro);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.6em;font-variant-numeric:tabular-nums;font-size:.8em}
+
+/* versão PDF para os formandos: todos os diapositivos, respostas visíveis */
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;overflow:visible;background:var(--bg)}
+  body{font-size:19px}
+  h1{font-size:4.2rem} h2{font-size:2.5rem} .cover .big{font-size:6.4rem}
+  .top,.ctrl,#notas,#indice,.btn,.no-pdf{display:none!important}
+  #deck{height:auto}
+  .slide{position:relative;inset:auto;visibility:visible!important;height:720px;overflow:hidden;break-after:page;animation:none!important;padding-block:44px 36px}
+  .ans[hidden],.flip .back[hidden],.pdf-show[hidden]{display:block!important}
+  .opt[data-ok]{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+
+<div class="top"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+
+<!-- 1 -->
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <div class="rings" aria-hidden="true"></div>
+  <span class="tag">UC02763 · Sessão 3 de 15 · 3h20</span>
+  <div class="big">Público<br><span>na mira</span></div>
+  <p class="lead">Segmentação de mercado, escolha do público-alvo e personas.</p>
+  <p class="muted small">Criar, implementar e avaliar campanhas publicitárias · Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 200 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 100 min</h3><ul class="l">
+      <li>Recordar a sessão 2 e partilhar a tarefa — 15′</li>
+      <li>Segmentar o mercado — 25′</li>
+      <li>Critérios de segmentação + atividade 1 — 40′</li>
+      <li>Escolher o mercado-alvo — 20′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 100 min</h3><ul class="l">
+      <li>O público-alvo da campanha — 20′</li>
+      <li>Personas — 20′</li>
+      <li>Agência: público e persona do cliente — 40′</li>
+      <li>Ficha online — 15′ · Síntese — 5′</li></ul></div>
+  </div>
+  <p class="muted small">Conteúdo do referencial: campanha publicitária — identificação do público-alvo e primeira ligação aos canais.</p>
+  
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="Abertura" data-title="Recordar a sessão 2">
+  <span class="tag">Quiz relâmpago · sessão 2</span>
+  <h2>O que ficou da última sessão?</h2>
+  <div class="quiz" data-ok="Certo: cartazes sem marca que criam curiosidade são uma campanha teaser." data-ko="Ainda não. Que tipo de campanha esconde o que vem aí?">
+    <p><b>1.</b> Cartazes pretos com «Dia 15 tudo muda» e nenhuma marca. Que tipo de campanha é?</p>
+    <div class="opts"><button class="opt">Sustentação</button><button class="opt" data-ok>Teaser</button><button class="opt">Cooperativa</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: específico, mensurável, atingível, relevante e com prazo." data-ko="Ainda não. Falta medida ou prazo?">
+    <p><b>2.</b> Qual destes objetivos é SMART?</p>
+    <div class="opts"><button class="opt">Ser mais conhecidos</button><button class="opt" data-ok>+20% de encomendas online até 31 de dezembro</button><button class="opt">Fazer uma campanha viral</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: na grelha de análise, a resposta a «a quem fala?» é o público-alvo." data-ko="Ainda não. Que elemento da grelha diz a quem se dirige a campanha?">
+    <p><b>3.</b> Na grelha de análise, «quem aparece, que linguagem usa e onde passa» ajuda a descobrir…</p>
+    <div class="opts"><button class="opt">O orçamento</button><button class="opt">O slogan</button><button class="opt" data-ok>O público-alvo</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="Abertura" data-title="Os clientes do cliente">
+  <span class="tag">Tarefa da sessão 2</span>
+  <h2>Quem compra ao vosso cliente?</h2>
+  <p class="lead">Cada agência tem 1 minuto para partilhar o que descobriu.</p>
+  <div class="grid g3">
+    <div class="card"><span class="k">Quem</span><h3>Idade, família, profissão</h3><p>Que tipo de pessoas entram na loja ou compram online?</p></div>
+    <div class="card"><span class="k">Onde</span><h3>De onde vêm</h3><p>Da rua, do concelho, da região, de todo o país?</p></div>
+    <div class="card"><span class="k">Porquê</span><h3>O que procuram</h3><p>Preço, qualidade, rapidez, proximidade, confiança?</p></div>
+  </div>
+  <p class="strip">Guardem estas notas. São a matéria-prima do trabalho de hoje.</p>
+  
+</section>
+
+<!-- 5 -->
+<section class="slide sep" data-sec="Segmentar o mercado" data-title="Separador: segmentar o mercado">
+  <div class="rings" aria-hidden="true"></div>
+  <span class="tag">Parte 1</span>
+  <h1>Quem fala para todos não fala com ninguém</h1>
+  <p class="lead">Os consumidores são diferentes. A segmentação junta os parecidos para lhes falar melhor.</p>
+  
+</section>
+
+<!-- 6 -->
+<section class="slide" data-sec="Segmentar o mercado" data-title="Mercado e segmentação">
+  <span class="tag">Conceitos base</span>
+  <h2>Do mercado ao segmento</h2>
+  <p class="def">Segmentar é dividir um mercado em grupos de consumidores com necessidades, características ou comportamentos semelhantes, que reagem de forma parecida à mesma oferta e à mesma mensagem.<small>Adaptado de Kotler e Armstrong, Princípios de Marketing</small></p>
+  <div class="grid g3">
+    <div class="card"><h3>Mercado</h3><p>Conjunto dos compradores atuais e potenciais de um produto. É sempre heterogéneo: pessoas com gostos, rendimentos e hábitos diferentes.</p></div>
+    <div class="card"><h3>Porquê segmentar</h3><p>Os recursos são limitados. É mais eficaz concentrar o orçamento em quem tem mais probabilidade de comprar.</p></div>
+    <div class="card"><h3>O que se ganha</h3><p>Mensagens mais certeiras, meios mais adequados, menos desperdício e campanhas mais fáceis de avaliar.</p></div>
+  </div>
+  
+</section>
+
+<!-- 7 -->
+<section class="slide" data-sec="Segmentar o mercado" data-title="Segmento, nicho e mercado-alvo">
+  <span class="tag">Vocabulário da agência</span>
+  <h2>Segmento, nicho e mercado-alvo</h2>
+  <div class="grid g3">
+    <div class="card pet"><span class="k">Segmento</span><h3>Um grupo dentro do mercado</h3><p>Ex.: no mercado do café, quem bebe café de cápsula em casa.</p></div>
+    <div class="card"><span class="k">Nicho</span><h3>Um grupo pequeno e muito específico</h3><p>Ex.: quem compra café de especialidade, de origem única, moído na hora. Poucos clientes, muito fiéis e dispostos a pagar mais.</p></div>
+    <div class="card alvo"><span class="k">Mercado-alvo</span><h3>O segmento que a empresa escolhe servir</h3><p>Também se diz <i>target</i>. É para ele que se desenham o produto, o preço e a comunicação.</p></div>
+  </div>
+  
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="Segmentar o mercado" data-title="O processo STP">
+  <span class="tag">Segmentation · Targeting · Positioning</span>
+  <h2>Três passos, sempre por esta ordem</h2>
+  <div class="funil">
+    <div><b>1 · Segmentar</b><span>Dividir o mercado e descrever cada segmento com critérios.</span></div>
+    <div><b>2 · Escolher</b><span>Avaliar os segmentos e decidir quais servir (o mercado-alvo).</span></div>
+    <div><b>3 · Posicionar</b><span>Definir o lugar que a marca quer ocupar na mente desse público. Tema da sessão 4.</span></div>
+  </div>
+  <p class="muted">Este modelo, divulgado por Philip Kotler, é a base da estratégia de marketing. A campanha vem depois: comunica o posicionamento ao público escolhido.</p>
+  
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="Segmentar o mercado" data-title="Requisitos de um bom segmento">
+  <span class="tag">Checklist</span>
+  <h2>Um segmento só serve se for…</h2>
+  <div class="grid">
+    <div class="card"><h3>Mensurável</h3><p>Conseguimos estimar quantas pessoas são e quanto podem gastar.</p></div>
+    <div class="card"><h3>Acessível</h3><p>Conseguimos chegar a elas com os meios de comunicação e de venda que temos.</p></div>
+    <div class="card"><h3>Substancial</h3><p>É grande e rentável o suficiente para justificar uma ação própria.</p></div>
+    <div class="card"><h3>Diferenciável</h3><p>Reage de forma diferente dos outros segmentos à mesma oferta ou mensagem.</p></div>
+    <div class="card"><h3>Acionável</h3><p>A empresa tem capacidade para criar uma oferta e uma campanha para ele.</p></div>
+  </div>
+  
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="Segmentar o mercado" data-title="Exemplo: Pastelaria Doce Vale">
+  <span class="tag">Exemplo · cliente da sessão 2</span>
+  <h2>Os segmentos da Pastelaria Doce Vale</h2>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Segmento</th><th>Quem são</th><th>O que procuram</th><th>Quando compram</th></tr></thead>
+    <tbody>
+      <tr><td>Pequeno-almoço a caminho do trabalho</td><td>Adultos que trabalham perto</td><td>Rapidez, café e bolo a bom preço</td><td>Dias úteis, 7h–9h30</td></tr>
+      <tr><td>Famílias com festas</td><td>Pais com filhos, 30–50 anos</td><td>Bolos de aniversário por encomenda</td><td>Fins de semana, datas especiais</td></tr>
+      <tr><td>Empresas da zona</td><td>Escritórios, clínicas, escolas</td><td>Coffee break, cabazes de Natal</td><td>Reuniões, eventos, dezembro</td></tr>
+      <tr><td>Seniores do bairro</td><td>Reformados que vivem perto</td><td>Convívio, pão fresco, atendimento próximo</td><td>Todos os dias, manhã e lanche</td></tr>
+    </tbody></table></div>
+  <p class="muted small">Exemplo fictício, usado ao longo da UC.</p>
+  
+</section>
+
+<!-- 11 -->
+<section class="slide sep" data-sec="Critérios de segmentação" data-title="Separador: critérios">
+  <div class="rings" aria-hidden="true"></div>
+  <span class="tag">Parte 2</span>
+  <h1>Com que critérios se divide o mercado?</h1>
+  <p class="lead">Onde vive, quem é, como vive e como compra.</p>
+  
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="Critérios de segmentação" data-title="Os quatro critérios">
+  <span class="tag">Visão geral</span>
+  <h2>Os quatro critérios de segmentação</h2>
+  <div class="grid g4">
+    <div class="card"><span class="k">Onde vive</span><h3>Geográfico</h3><p>País, região, concelho, bairro, clima, meio urbano ou rural.</p></div>
+    <div class="card"><span class="k">Quem é</span><h3>Demográfico</h3><p>Idade, género, rendimento, profissão, escolaridade, ciclo de vida familiar.</p></div>
+    <div class="card"><span class="k">Como vive</span><h3>Psicográfico</h3><p>Estilo de vida, valores, interesses, personalidade, classe social.</p></div>
+    <div class="card"><span class="k">Como compra</span><h3>Comportamental</h3><p>Ocasião, benefícios procurados, frequência, fidelidade, prontidão para comprar.</p></div>
+  </div>
+  <p class="strip">Os dois primeiros são fáceis de medir. Os dois últimos explicam melhor porque é que as pessoas compram.</p>
+  
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="Critérios de segmentação" data-title="Segmentação geográfica">
+  <span class="tag">Critério 1 · onde vive</span>
+  <h2>Segmentação geográfica</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Variáveis</h3><ul class="l">
+      <li>País ou região (Norte, Centro, Lisboa, ilhas)</li>
+      <li>Concelho, freguesia, bairro, código postal</li>
+      <li>Dimensão e densidade: cidade, vila, aldeia</li>
+      <li>Clima e estação do ano</li>
+      <li>Distância à loja (raio de ação)</li></ul></div>
+    <div class="card pet"><h3>Na prática</h3><p>Uma loja de bairro raramente precisa de anunciar ao país inteiro. No digital, os anúncios podem ser mostrados só num raio de alguns quilómetros à volta de um ponto (segmentação por localização).</p><p class="muted small">Exemplo: uma marca de vestuário mostra casacos no Norte e calções no Algarve na mesma semana de abril.</p></div>
+  </div>
+  
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="Critérios de segmentação" data-title="Segmentação demográfica">
+  <span class="tag">Critério 2 · quem é</span>
+  <h2>Segmentação demográfica</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Variáveis</h3><ul class="l">
+      <li>Idade e geração</li>
+      <li>Género</li>
+      <li>Ciclo de vida familiar: solteiro, casal sem filhos, filhos pequenos, «ninho vazio»</li>
+      <li>Rendimento, profissão, escolaridade</li>
+      <li>Dimensão do agregado familiar</li></ul></div>
+    <div class="card"><h3>Gerações (Pew Research Center)</h3>
+      <div class="tw"><table class="t small"><tbody>
+        <tr><td>Baby boomers</td><td>1946–1964</td></tr>
+        <tr><td>Geração X</td><td>1965–1980</td></tr>
+        <tr><td>Millennials (Y)</td><td>1981–1996</td></tr>
+        <tr><td>Geração Z</td><td>1997–2012</td></tr></tbody></table></div>
+      <p class="muted small">As datas são convenções, usadas para estudar hábitos de consumo e de média.</p></div>
+  </div>
+  
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="Critérios de segmentação" data-title="Segmentação psicográfica">
+  <span class="tag">Critério 3 · como vive</span>
+  <h2>Segmentação psicográfica</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Variáveis</h3><ul class="l">
+      <li>Estilo de vida: atividades, interesses, opiniões</li>
+      <li>Valores: sustentabilidade, tradição, família, sucesso</li>
+      <li>Personalidade: aventureiro, prudente, sociável</li>
+      <li>Classe social</li></ul></div>
+    <div class="card alvo"><h3>Mesma idade, vidas diferentes</h3><p><b>Rui, 45 anos:</b> faz trail ao fim de semana, compra produtos locais, segue páginas de natureza.</p><p><b>Paulo, 45 anos:</b> passa o fim de semana no sofá a ver futebol, prefere marcas conhecidas e promoções.</p><p class="muted small">Demograficamente iguais. Para a campanha, dois públicos distintos.</p></div>
+  </div>
+  
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="Critérios de segmentação" data-title="Segmentação comportamental">
+  <span class="tag">Critério 4 · como compra</span>
+  <h2>Segmentação comportamental</h2>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Variável</th><th>Pergunta</th><th>Exemplo</th></tr></thead>
+    <tbody>
+      <tr><td>Ocasião</td><td>Quando compra?</td><td>Flores no Dia da Mãe; bolo-rei no Natal</td></tr>
+      <tr><td>Benefício procurado</td><td>Porque compra?</td><td>Pasta de dentes para dentes sensíveis ou para branquear</td></tr>
+      <tr><td>Estatuto de utilizador</td><td>Já é cliente?</td><td>Nunca comprou, ex-cliente, cliente regular</td></tr>
+      <tr><td>Taxa de utilização</td><td>Quanto usa?</td><td>Utilizador ocasional ou intensivo</td></tr>
+      <tr><td>Fidelidade</td><td>Troca de marca?</td><td>Fiel a uma marca ou sempre à procura de promoções</td></tr>
+      <tr><td>Fase de prontidão</td><td>Está pronto a comprar?</td><td>Não conhece, conhece, está interessado, quer comprar</td></tr>
+    </tbody></table></div>
+  
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="Critérios de segmentação" data-title="Combinar critérios e B2B">
+  <span class="tag">Na prática</span>
+  <h2>Os critérios combinam-se</h2>
+  <p class="def">Mulheres e homens dos 30 aos 45 anos <small>DEMOGRÁFICO</small> que vivem no concelho e nos concelhos vizinhos <small>GEOGRÁFICO</small> que valorizam produtos caseiros e tempo em família <small>PSICOGRÁFICO</small> e encomendam bolos para aniversários <small>COMPORTAMENTAL</small></p>
+  <div class="card pet"><h3>E quando o cliente vende a empresas (B2B)?</h3><p>Usam-se outros critérios: setor de atividade, dimensão da empresa (n.º de trabalhadores, volume de negócios), localização, quem decide a compra e frequência de encomenda.</p></div>
+  
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="Critérios de segmentação" data-title="Atividade 1: classificar variáveis">
+  <span class="tag">Atividade 1 · pares · 10 minutos</span>
+  <h2>Que critério é este?</h2>
+  <p>Classifiquem cada variável. Toquem no cartão para ver a resposta.</p>
+  <div class="grid g4">
+    <button class="flip">Vive no concelho de Penafiel<span class="back">Geográfico</span></button>
+    <button class="flip">Tem entre 18 e 24 anos<span class="back">Demográfico</span></button>
+    <button class="flip">Compra sempre a mesma marca de café<span class="back">Comportamental · fidelidade</span></button>
+    <button class="flip">Preocupa-se com o ambiente e recicla<span class="back">Psicográfico · valores</span></button>
+    <button class="flip">Casal com dois filhos pequenos<span class="back">Demográfico · ciclo de vida</span></button>
+    <button class="flip">Compra flores apenas no Dia dos Namorados<span class="back">Comportamental · ocasião</span></button>
+    <button class="flip">Vive numa aldeia do interior<span class="back">Geográfico · meio rural</span></button>
+    <button class="flip">Faz desporto radical e adora viajar<span class="back">Psicográfico · estilo de vida</span></button>
+  </div>
+  
+</section>
+
+<!-- 19 -->
+<section class="slide sep" data-sec="Escolher o alvo" data-title="Separador: escolher o alvo">
+  <div class="rings" aria-hidden="true"></div>
+  <span class="tag">Parte 3</span>
+  <h1>Escolher o alvo</h1>
+  <p class="lead">Depois de dividir, é preciso decidir: a que segmentos vamos falar?</p>
+  
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="Escolher o alvo" data-title="Avaliar os segmentos">
+  <span class="tag">Antes de escolher</span>
+  <h2>Como avaliar um segmento</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">1</span><h3>Dimensão e crescimento</h3><p>Quantas pessoas são? O grupo está a crescer ou a diminuir?</p></div>
+    <div class="card"><span class="k">2</span><h3>Atratividade</h3><p>Há muitos concorrentes a disputá-lo? Os clientes são fiéis a outra marca?</p></div>
+    <div class="card"><span class="k">3</span><h3>Objetivos e recursos</h3><p>Encaixa nos objetivos do cliente? Há orçamento e capacidade para o servir bem?</p></div>
+  </div>
+  <p class="strip">O melhor segmento não é o maior. É aquele onde o cliente pode ganhar.</p>
+  
+</section>
+
+<!-- 21 -->
+<section class="slide" data-sec="Escolher o alvo" data-title="Estratégias de cobertura">
+  <span class="tag">Do mais largo ao mais estreito</span>
+  <h2>Quatro estratégias de cobertura</h2>
+  <div class="cob">
+    <div class="card"><div class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><h3>Indiferenciado</h3><p>A mesma oferta e a mesma mensagem para todo o mercado. Ex.: bens de consumo muito básicos, como o sal.</p></div>
+    <div class="card"><div class="dots" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on2"></i><i class="on2"></i><i class="on2"></i><i class="on2"></i><i class="on3"></i><i class="on3"></i><i class="on3"></i><i class="on3"></i><i></i><i></i><i></i><i></i></div><h3>Diferenciado</h3><p>Ofertas ou mensagens próprias para vários segmentos. Ex.: um banco com contas para jovens, famílias e empresas.</p></div>
+    <div class="card"><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div><h3>Concentrado</h3><p>Foco num só segmento ou nicho. Ex.: uma loja de material para escalada.</p></div>
+    <div class="card"><div class="dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><h3>Micromarketing</h3><p>Adaptação a uma localidade (local) ou a cada cliente (individual). Ex.: ofertas personalizadas por email.</p></div>
+  </div>
+  
+</section>
+
+<!-- 22 -->
+<section class="slide" data-sec="Escolher o alvo" data-title="Quiz: que estratégia?">
+  <span class="tag">Mini-quiz</span>
+  <h2>Que estratégia é esta?</h2>
+  <div class="quiz" data-ok="Certo: foca-se num só nicho." data-ko="Ainda não. Quantos segmentos serve?">
+    <p><b>1.</b> Uma marca de sabonetes artesanais veganos fala só a consumidores muito preocupados com o ambiente.</p>
+    <div class="opts"><button class="opt">Indiferenciado</button><button class="opt">Diferenciado</button><button class="opt" data-ok>Concentrado</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: vários segmentos, cada um com a sua oferta e mensagem." data-ko="Ainda não. Repara que há três públicos com produtos próprios.">
+    <p><b>2.</b> Um operador de telecomunicações tem tarifários e anúncios próprios para jovens, famílias e empresas.</p>
+    <div class="opts"><button class="opt" data-ok>Diferenciado</button><button class="opt">Micromarketing</button><button class="opt">Concentrado</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: oferta adaptada a cada cliente." data-ko="Ainda não. A mensagem é diferente para cada pessoa.">
+    <p><b>3.</b> Uma livraria envia a cada cliente sugestões baseadas nos livros que ele já comprou.</p>
+    <div class="opts"><button class="opt">Indiferenciado</button><button class="opt" data-ok>Micromarketing (individual)</button><button class="opt">Diferenciado</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 23 -->
+<section class="slide" data-sec="Escolher o alvo" data-title="Síntese do bloco 1">
+  <span class="tag">Antes do intervalo</span>
+  <h2>O que já sabemos fazer</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Segmentar</span><p>Dividir o mercado com critérios geográficos, demográficos, psicográficos e comportamentais.</p></div>
+    <div class="card"><span class="k">Avaliar</span><p>Verificar se o segmento é mensurável, acessível, substancial, diferenciável e acionável.</p></div>
+    <div class="card alvo"><span class="k">Escolher</span><p>Decidir a estratégia de cobertura e o mercado-alvo do cliente.</p></div>
+  </div>
+  <p class="strip">Depois do intervalo: de quem é a decisão de compra e como dar um rosto ao público.</p>
+  
+</section>
+
+<!-- 24 -->
+<section class="slide sep" data-sec="Público-alvo da campanha" data-title="Separador: público-alvo da campanha">
+  <div class="rings" aria-hidden="true"></div>
+  <span class="tag">Parte 4 · bloco 2</span>
+  <h1>O público-alvo da campanha</h1>
+  <p class="lead">Nem sempre quem usa o produto é quem decide, paga ou influencia a compra.</p>
+  
+</section>
+
+<!-- 25 -->
+<section class="slide" data-sec="Público-alvo da campanha" data-title="Papéis na decisão de compra">
+  <span class="tag">Quem participa na compra</span>
+  <h2>Cinco papéis na decisão de compra</h2>
+  <div class="grid">
+    <div class="card"><h3>Iniciador</h3><p>Sugere a ideia de comprar. «Precisamos de um carro novo.»</p></div>
+    <div class="card"><h3>Influenciador</h3><p>A sua opinião pesa na escolha: amigos, especialistas, criadores de conteúdo.</p></div>
+    <div class="card alvo"><h3>Decisor</h3><p>Decide se compra, o quê, onde e quando.</p></div>
+    <div class="card"><h3>Comprador</h3><p>Faz a compra e paga.</p></div>
+    <div class="card"><h3>Utilizador</h3><p>Usa ou consome o produto.</p></div>
+  </div>
+  <p class="def">O público-alvo da campanha é o grupo a quem a mensagem se dirige. Pode incluir o utilizador, mas também quem decide, quem compra e quem influencia.</p>
+  
+</section>
+
+<!-- 26 -->
+<section class="slide" data-sec="Público-alvo da campanha" data-title="Caso: Old Spice">
+  <span class="tag">Caso · Old Spice, 2010</span>
+  <h2>«The Man Your Man Could Smell Like»</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O desafio</h3><p>Old Spice, marca da Procter &amp; Gamble, tinha uma imagem antiquada e precisava de vender gel de banho masculino.</p><h3 style="margin-top:.6em">A descoberta</h3><p>Eram muitas vezes as mulheres que compravam o gel de banho dos homens da casa. A agência Wieden+Kennedy decidiu falar com elas.</p></div>
+    <div class="card alvo"><h3>A campanha</h3><p>Um anúncio lançado em fevereiro de 2010, com o ator Isaiah Mustafa a falar diretamente para as mulheres, com humor. Seguiram-se vídeos de resposta personalizados a comentários nas redes sociais.</p><h3 style="margin-top:.6em">A lição</h3><p>Escolher bem o público-alvo da comunicação, e não apenas o utilizador, pode mudar o resultado de uma campanha.</p></div>
+  </div>
+  
+</section>
+
+<!-- 27 -->
+<section class="slide" data-sec="Público-alvo da campanha" data-title="Descrever o público-alvo">
+  <span class="tag">Escrever o público-alvo</span>
+  <h2>Público principal e público secundário</h2>
+  <div class="grid g2">
+    <div class="card alvo"><span class="k">Público principal</span><h3>Recebe a maior parte do esforço</h3><p>É quem mais pesa na decisão. Define a mensagem principal, o tom e os meios.</p></div>
+    <div class="card"><span class="k">Público secundário</span><h3>Também é atingido</h3><p>Influencia ou usa. Pode receber peças próprias ou ser atingido pela mesma campanha.</p></div>
+  </div>
+  <div class="card pet"><h3>Uma boa descrição responde a:</h3><ul class="l">
+    <li><b>Quem são</b> (idade, situação familiar, profissão)</li>
+    <li><b>Onde estão</b> (zona geográfica)</li>
+    <li><b>Como vivem e o que valorizam</b></li>
+    <li><b>Que relação têm com o produto</b> (já compram? quando? porquê?)</li></ul></div>
+  
+</section>
+
+<!-- 28 -->
+<section class="slide" data-sec="Público-alvo da campanha" data-title="Onde encontrar dados">
+  <span class="tag">Fontes de informação</span>
+  <h2>Onde se descobre quem é o público?</h2>
+  <div class="grid g2">
+    <div class="card"><span class="k">Fontes secundárias · dados que já existem</span><ul class="l">
+      <li>INE — Censos 2021 e estatísticas regionais</li>
+      <li>PORDATA — base de dados de Portugal contemporâneo</li>
+      <li>Marktest e outros estudos de audiências (rádio, imprensa, internet)</li>
+      <li>Estatísticas das páginas do cliente (Meta Business Suite, Google Analytics)</li>
+      <li>Google Trends — interesse de pesquisa por tema e região</li></ul></div>
+    <div class="card pet"><span class="k">Fontes primárias · dados recolhidos pela agência</span><ul class="l">
+      <li>Entrevista ao cliente e aos funcionários</li>
+      <li>Inquérito curto aos clientes (online ou ao balcão)</li>
+      <li>Observação na loja: quem entra, a que horas, o que compra</li>
+      <li>Análise dos comentários e seguidores nas redes</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 29 -->
+<section class="slide" data-sec="Público-alvo da campanha" data-title="Construtor de público-alvo">
+  <span class="tag">Exercício rápido · ginásio de bairro</span>
+  <h2>De «toda a gente» a um público com rosto</h2>
+  <p>Escolham uma opção em cada critério e leiam a frase que se forma.</p>
+  <div class="constr">
+    <label for="c-quem">Quem (demográfico)<select id="c-quem">
+      <option value="adultos dos 25 aos 45 anos">Adultos 25–45 anos</option>
+      <option value="seniores com mais de 65 anos">Seniores 65+</option>
+      <option value="estudantes do ensino superior">Estudantes universitários</option></select></label>
+    <label for="c-onde">Onde (geográfico)<select id="c-onde">
+      <option value="que vivem ou trabalham a menos de 15 minutos do ginásio">A menos de 15 min</option>
+      <option value="que vivem no centro da cidade">Centro da cidade</option></select></label>
+    <label for="c-como">Como vive (psicográfico)<select id="c-como">
+      <option value="com pouco tempo livre">Pouco tempo livre</option>
+      <option value="preocupados em manter a autonomia e a saúde">Saúde e autonomia</option>
+      <option value="que gostam de treinar em grupo e de convívio">Treino em grupo e convívio</option></select></label>
+    <label for="c-compra">Como compra (comportamental)<select id="c-compra">
+      <option value="e querem treinar antes ou depois do trabalho">Treino antes/depois do trabalho</option>
+      <option value="e nunca foram a um ginásio">Nunca foram a um ginásio</option>
+      <option value="e já abandonaram um ginásio por falta de motivação">Desistiram de outro ginásio</option></select></label>
+  </div>
+  <p class="saida" id="c-saida" aria-live="polite"></p>
+  <p class="muted small">Compare com «toda a gente que quer ter saúde». Qual ajuda mais a criar o anúncio e a escolher os meios?</p>
+  
+</section>
+
+<!-- 30 -->
+<section class="slide sep" data-sec="Personas" data-title="Separador: personas">
+  <div class="rings" aria-hidden="true"></div>
+  <span class="tag">Parte 5</span>
+  <h1>Dar um rosto ao segmento</h1>
+  <p class="lead">É mais fácil escrever para uma pessoa do que para uma tabela de dados.</p>
+  
+</section>
+
+<!-- 31 -->
+<section class="slide" data-sec="Personas" data-title="O que é uma persona">
+  <span class="tag">Definição</span>
+  <h2>O que é uma persona</h2>
+  <p class="def">Personagem semi-fictícia, com nome, idade, rotina, objetivos e frustrações, que representa um cliente típico de um segmento. Constrói-se a partir de dados reais.<small>Conceito popularizado por Alan Cooper em «The Inmates Are Running the Asylum» (1999)</small></p>
+  <div class="grid g2">
+    <div class="card"><h3>Segmento</h3><p>Descreve um grupo com números e critérios. «Pais de 30 a 45 anos do concelho, que encomendam bolos de aniversário.»</p></div>
+    <div class="card alvo"><h3>Persona</h3><p>Dá vida a esse grupo numa pessoa concreta. Ajuda a decidir o tom, as imagens, os argumentos e os meios.</p></div>
+  </div>
+  
+</section>
+
+<!-- 32 -->
+<section class="slide" data-sec="Personas" data-title="Elementos de uma persona">
+  <span class="tag">Ficha de persona</span>
+  <h2>O que uma persona deve ter</h2>
+  <div class="grid">
+    <div class="card"><span class="k">Identidade</span><p>Nome fictício, idade, profissão, onde vive, família.</p></div>
+    <div class="card"><span class="k">Um dia típico</span><p>Rotina, horários, deslocações.</p></div>
+    <div class="card"><span class="k">Objetivos</span><p>O que quer conseguir e o que valoriza.</p></div>
+    <div class="card"><span class="k">Frustrações</span><p>O que a incomoda, o que a faz desistir de comprar.</p></div>
+    <div class="card"><span class="k">Hábitos de média</span><p>Que redes usa, se ouve rádio, onde se informa, a que horas.</p></div>
+    <div class="card"><span class="k">Relação com o produto</span><p>Como compra, quanto gasta, o que a faria escolher a marca.</p></div>
+  </div>
+  
+</section>
+
+<!-- 33 -->
+<section class="slide" data-sec="Personas" data-title="Exemplo de persona">
+  <span class="tag">Exemplo · Pastelaria Doce Vale · segmento «famílias com festas»</span>
+  <div class="persona">
+    <div class="id"><div class="av" aria-hidden="true"></div><b>Marta Ribeiro</b><span>38 anos · enfermeira · casada, dois filhos (6 e 10 anos) · vive na cidade</span></div>
+    <div class="info">
+      <div><h3>Um dia típico</h3><p>Turnos no hospital. Leva os filhos à escola de manhã; ao fim do dia tem pouco tempo para cozinhar.</p></div>
+      <div><h3>Objetivos</h3><p>Fazer festas de aniversário bonitas para os filhos, sem passar o fim de semana na cozinha.</p></div>
+      <div><h3>Frustrações</h3><p>Pastelarias que só aceitam encomendas ao balcão; não saber o preço antes de encomendar.</p></div>
+      <div><h3>Hábitos de média</h3><p>Instagram e WhatsApp à noite; ouve a rádio local no carro; confia nas recomendações de outras mães.</p></div>
+      <div><h3>Relação com o produto</h3><p>Encomenda 3 a 4 bolos por ano. Escolhe pelo aspeto, pelas fotos e pela confiança.</p></div>
+      <p class="quote">«Quero um bolo de que os miúdos falem, mas tenho de o encomendar em dois minutos, no telemóvel.»</p>
+    </div>
+  </div>
+  <p class="muted small">Persona fictícia, construída para fins pedagógicos.</p>
+  
+</section>
+
+<!-- 34 -->
+<section class="slide" data-sec="Personas" data-title="Da persona aos canais">
+  <span class="tag">Primeira ligação aos canais</span>
+  <h2>Onde está a persona, está o anúncio</h2>
+  <div class="tw"><table class="t">
+    <thead><tr><th>O que sabemos da Marta</th><th>Decisão para a campanha</th></tr></thead>
+    <tbody>
+      <tr><td>Usa Instagram à noite</td><td>Publicações patrocinadas com fotos de bolos, entre as 20h e as 23h</td></tr>
+      <tr><td>Ouve rádio local no carro</td><td>Spot curto nas horas de ponta da manhã e da tarde</td></tr>
+      <tr><td>Confia noutras mães</td><td>Testemunhos e avaliações de clientes reais, identificados como tal</td></tr>
+      <tr><td>Quer encomendar depressa</td><td>Apelo à ação: «Encomende pelo WhatsApp», com preços visíveis</td></tr>
+    </tbody></table></div>
+  <p class="muted">Os meios e as plataformas são estudados com detalhe nas sessões 6 a 9.</p>
+  
+</section>
+
+<!-- 35 -->
+<section class="slide" data-sec="Personas" data-title="Cuidados éticos e legais">
+  <span class="tag">Cuidados</span>
+  <h2>Segmentar sem discriminar</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Dados, não estereótipos</h3><p>A persona assenta em informação real. Estereótipos («as mulheres não percebem de motas») levam a mensagens erradas e ofensivas.</p></div>
+    <div class="card"><h3>Proteção de dados</h3><p>O RGPD (Regulamento (UE) 2016/679) aplica-se a qualquer recolha de dados pessoais: só o necessário, com finalidade explicada.</p></div>
+    <div class="card alvo"><h3>Limites na publicidade online</h3><p>O Regulamento dos Serviços Digitais (Regulamento (UE) 2022/2065) proíbe nas plataformas online anúncios baseados em perfis de menores e em dados sensíveis, como a saúde ou a religião.</p></div>
+  </div>
+  <p class="muted small">O Código da Publicidade tem regras próprias para a publicidade dirigida a menores (artigo 14.º). A ética publicitária é desenvolvida na sessão 14.</p>
+  
+</section>
+
+<!-- 36 -->
+<section class="slide sep" data-sec="Projeto da agência" data-title="Separador: projeto da agência">
+  <div class="rings" aria-hidden="true"></div>
+  <span class="tag">Projeto integrador · 40 minutos</span>
+  <h1>Agência: quem é o público do nosso cliente?</h1>
+  <p class="lead">Cada agência segmenta o mercado do seu cliente, escolhe o alvo e cria uma persona.</p>
+  
+</section>
+
+<!-- 37 -->
+<section class="slide" data-sec="Projeto da agência" data-title="Passos do trabalho">
+  <span class="tag">Entregável da sessão 3</span>
+  <h2>Quatro passos, 40 minutos</h2>
+  <div class="tw"><table class="t">
+    <thead><tr><th>Passo</th><th>O que fazer</th><th>Tempo</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Segmentar</td><td>Identificar 3 ou 4 segmentos do mercado do cliente, com os quatro critérios (usar a tarefa da sessão 2)</td><td>10′</td></tr>
+      <tr><td>2 · Escolher</td><td>Avaliar os segmentos, escolher o prioritário e a estratégia de cobertura. Justificar</td><td>8′</td></tr>
+      <tr><td>3 · Descrever</td><td>Escrever o público principal e o secundário da campanha, com os papéis na compra</td><td>7′</td></tr>
+      <tr><td>4 · Persona</td><td>Preencher a ficha de persona do segmento prioritário, com hábitos de média</td><td>15′</td></tr>
+    </tbody></table></div>
+  <p class="strip">Entregam o modelo do anexo C. Fica no dossiê da agência e entra no briefing da sessão 5.</p>
+  
+</section>
+
+<!-- 38 -->
+<section class="slide" data-sec="Projeto da agência" data-title="Verificação da persona">
+  <span class="tag">Antes de entregar</span>
+  <h2>A nossa persona está pronta?</h2>
+  <div class="grid g2" data-check="chk-out">
+    <label class="chk"><input type="checkbox" id="pc1"><span>Representa o segmento prioritário que escolhemos</span></label>
+    <label class="chk"><input type="checkbox" id="pc2"><span>Baseia-se em dados (tarefa, observação, estatísticas) e não em estereótipos</span></label>
+    <label class="chk"><input type="checkbox" id="pc3"><span>Tem objetivos e frustrações ligados ao produto do cliente</span></label>
+    <label class="chk"><input type="checkbox" id="pc4"><span>Tem hábitos de média concretos (redes, rádio, horários)</span></label>
+    <label class="chk"><input type="checkbox" id="pc5"><span>Não usa nome, foto ou dados de uma pessoa real</span></label>
+    <label class="chk"><input type="checkbox" id="pc6"><span>Conseguimos dizer que anúncio faríamos para ela</span></label>
+  </div>
+  <p class="fb" id="chk-out" aria-live="polite"></p>
+  
+</section>
+
+<!-- 39 -->
+<section class="slide" data-sec="Fecho" data-title="Ficha online">
+  <span class="tag">Ficha de trabalho · 15 minutos · individual</span>
+  <h2>Ficha online UC02763-S03</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">Grupo I</span><h3>Segmentar o mercado</h3><p>4 questões · 40 pontos</p></div>
+    <div class="card"><span class="k">Grupo II</span><h3>Escolher o mercado-alvo</h3><p>2 questões · 19 pontos</p></div>
+    <div class="card"><span class="k">Grupo III</span><h3>Público-alvo e personas</h3><p>6 questões · 41 pontos</p></div>
+  </div>
+  <p class="strip">Abram a ligação partilhada pelo formador. Não saiam da página durante a ficha: as saídas ficam registadas.</p>
+  
+</section>
+
+<!-- 40 -->
+<section class="slide" data-sec="Fecho" data-title="Três ideias-chave">
+  <span class="tag">Síntese</span>
+  <h2>Três ideias para levar</h2>
+  <div class="grid g3">
+    <div class="card"><span class="k">1</span><p><b>Segmentar</b> é dividir o mercado em grupos semelhantes, com critérios geográficos, demográficos, psicográficos e comportamentais.</p></div>
+    <div class="card"><span class="k">2</span><p>O <b>mercado-alvo</b> escolhe-se pela dimensão, pela atratividade e pelos recursos. O público da campanha inclui quem decide, compra e influencia.</p></div>
+    <div class="card alvo"><span class="k">3</span><p>A <b>persona</b> dá um rosto ao segmento e liga-o aos canais. Constrói-se com dados, nunca com estereótipos.</p></div>
+  </div>
+  
+</section>
+
+<!-- 41 -->
+<section class="slide" data-sec="Fecho" data-title="Próxima sessão">
+  <span class="tag">Sessão 4</span>
+  <h2>Na próxima sessão</h2>
+  <div class="grid g2">
+    <div class="card pet"><span class="k">Tema</span><h3>Posicionamento e branding</h3><p>Já sabemos a quem falar. A seguir: como queremos que a marca seja vista por esse público.</p></div>
+    <div class="card alvo"><span class="k">Tarefa da agência</span><h3>Retrato da marca do cliente</h3><p>Recolher o logótipo, as cores, o slogan e a forma como o cliente se descreve no site e nas redes. Identificar três concorrentes diretos.</p></div>
+  </div>
+  
+</section>
+
+<!-- 42 -->
+<section class="slide" data-sec="Fecho" data-title="Sumário">
+  <span class="tag">Sumário · sessão 3</span>
+  <h2>Sumário</h2>
+  <p class="def">Segmentação de mercado: conceito, vantagens, processo STP e requisitos de um segmento eficaz. Critérios de segmentação geográficos, demográficos, psicográficos e comportamentais. Avaliação de segmentos e estratégias de cobertura do mercado. Público-alvo da campanha: papéis na decisão de compra, público principal e secundário, fontes de informação. Personas: conceito, elementos e ligação aos canais; cuidados éticos e legais. Projeto da agência: segmentação, público-alvo e persona do cliente. Resolução da ficha de trabalho n.º 3.</p>
+  
+</section>
+
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3></h3><ol></ol>';c.querySelector('h3').textContent=g.n;const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>';b.append(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea,select'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — persona pronta para entregar.':'.')};box.addEventListener('change',upd);upd()});
+// construtor de público-alvo
+const cIds=['c-quem','c-onde','c-como','c-compra'];
+function frase(){const v=cIds.map(id=>document.getElementById(id).value);const t=v[0].charAt(0).toUpperCase()+v[0].slice(1);
+  const o=document.getElementById('c-saida');o.innerHTML='';const b=document.createElement('b');b.textContent='Público-alvo: ';o.append(b,t+' '+v[1]+', '+v[2]+', '+v[3]+'.')}
+cIds.forEach(id=>document.getElementById(id).addEventListener('change',frase));frase();
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

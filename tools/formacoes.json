@@ -1,0 +1,75 @@
+{
+  "formador": {
+    "nome": "Ricardo Carvalho",
+    "titulo": "Formador certificado · Informática, Multimédia e Marketing",
+    "resumo": "Materiais de apoio às sessões de formação: apresentações interativas, documentos em PDF e fichas online para consulta antes e depois de cada sessão."
+  },
+  "fichas_url": "https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec",
+  "formacoes": {
+    "INFO_Utilizador_Groz-Beckert": {
+      "titulo": "Informática na ótica do utilizador",
+      "area": "Informática",
+      "entidade": "CINFU",
+      "empresa": "Groz-Beckert",
+      "duracao": "8 horas",
+      "resumo": "Do primeiro clique à navegação segura: conhecer o computador, usar o Windows 11 com confiança, organizar ficheiros e trabalhar na Internet em segurança.",
+      "ordem": 1
+    },
+    "EXCEL_Avancado_Groz-Beckert": {
+      "titulo": "Excel Avançado",
+      "area": "Informática",
+      "entidade": "CINFU",
+      "empresa": "Groz-Beckert",
+      "duracao": "25 horas",
+      "ordem": 3
+    },
+    "EXCEL_Essencial_Groz-Beckert": {
+      "titulo": "Excel Essencial",
+      "area": "Informática",
+      "entidade": "CINFU",
+      "empresa": "Groz-Beckert",
+      "ordem": 2
+    },
+    "UC02140_Editar_imagens_bitmap": {
+      "titulo": "Editar imagens bitmap",
+      "codigo": "UC 02140",
+      "area": "Multimédia",
+      "duracao": "25 horas",
+      "ordem": 4
+    },
+    "UC02763_Campanhas_publicitarias": {
+      "titulo": "Criar, implementar e avaliar campanhas publicitárias",
+      "codigo": "UC 02763",
+      "area": "Marketing",
+      "duracao": "50 horas",
+      "ordem": 5
+    },
+    "UC0404_Organizacao_pessoal_gestao_tempo": {
+      "titulo": "Organização pessoal e gestão do tempo",
+      "codigo": "UC 0404",
+      "area": "Competências transversais",
+      "entidade": "CFGE",
+      "duracao": "25 horas",
+      "ordem": 6
+    },
+    "UC6670_Promocao_da_saude": {
+      "titulo": "Promoção da saúde",
+      "codigo": "UC 6670",
+      "area": "Cidadania e saúde",
+      "duracao": "25 horas",
+      "ordem": 7
+    },
+    "UFCD6667_Mundo_atual_tema_opcional": {
+      "titulo": "Mundo atual – tema opcional",
+      "codigo": "UC 6667",
+      "area": "Cidadania e saúde",
+      "ordem": 9
+    },
+    "UFCD6671_Culturas_etnias_diversidades": {
+      "titulo": "Culturas, etnias e diversidades",
+      "codigo": "UC 6671",
+      "area": "Cidadania e saúde",
+      "ordem": 8
+    }
+  }
+}

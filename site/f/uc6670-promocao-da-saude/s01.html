@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saúde para todos os dias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@500&display=swap">
+<style>
+/* Conceito: caderno de saúde — verde-folha como cor de cuidado, amarelo-sol para o que pede atenção e coral para o risco; títulos em serifa suave (Fraunces) */
+:root{
+  --paper:#F6F4EC; --card:#FFFFFF; --ink:#1B2A22; --muted:#55665C; --line:#DAD8C9;
+  --cobalt:#2B7A4B; --sun:#F2B134; --rose:#D4452B; --ok:#2B7A4B; --cobalt-soft:#E0EFE4; --sun-soft:#FDF1D3; --blk:#1F5C3A;
+  --f-display:"Fraunces",Georgia,"Times New Roman",serif;
+  --f-body:"Public Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0E1A14; --card:#16271E; --ink:#E7F1EA; --muted:#9DB5A7; --line:#2A4234;
+  --cobalt:#6FCF97; --sun:#F4C45A; --rose:#F58A6E; --ok:#6FCF97; --cobalt-soft:#1B3527; --sun-soft:#3A3010; --blk:#143A27; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0E1A14; --card:#16271E; --ink:#E7F1EA; --muted:#9DB5A7; --line:#2A4234;
+  --cobalt:#6FCF97; --sun:#F4C45A; --rose:#F58A6E; --ok:#6FCF97; --cobalt-soft:#1B3527; --sun-soft:#3A3010; --blk:#143A27; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.25vw + .45vh,21px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);font-weight:600}
+h1,h2{font-family:var(--f-display);font-weight:400;line-height:1.02;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7.2vw,6.4rem)}
+h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+h3{font-size:1.08em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.18em;max-width:60ch}
+.muted{color:var(--muted)}
+mark{background:var(--sun);color:#121833;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--cobalt)}
+.small{font-size:.86em}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:1em 1.1em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.2em;line-height:1;color:var(--cobalt)}
+.poster{background:var(--blk);color:#fff;padding:1.1em 1.3em}
+.poster h3,.poster p{color:#fff}
+.quote{border-left:6px solid var(--sun);padding:.4em 0 .4em 1em;font-size:1.15em;max-width:62ch}
+.strip{background:var(--sun);color:#121833;padding:.6em 1em;font-weight:600}
+.strip *{color:#121833}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.6em .8em;vertical-align:top}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-size:clamp(3rem,10vw,9rem);line-height:.92;text-transform:uppercase}
+.cover .big span{color:var(--cobalt)}
+.sep{justify-content:center;background:var(--blk);color:#fff}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#fff}
+.sep p{color:#E4E9FF}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:5px solid var(--sun);padding:.7em 1em}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.45em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 14%,var(--card))}
+.fb{font-weight:600;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--cobalt);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--cobalt);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.6em .8em}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--cobalt)}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl div{padding:.7em .7em 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-11px;left:0;width:14px;height:14px;background:var(--sun);border:3px solid var(--ink)}
+.tl b{font-family:var(--f-display);font-weight:400;font-size:1.6em;display:block;color:var(--cobalt);margin-top:.2em}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);color:var(--cobalt);font-size:1.3em;width:1.3em}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--cobalt);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--cobalt);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+/* ajustes desta sessão */
+h1,h2{text-transform:none;font-weight:600;letter-spacing:0;line-height:1.08}
+h1{font-size:clamp(2.3rem,5.8vw,5rem)}
+h2{font-size:clamp(1.7rem,3.2vw,2.9rem)}
+.cover .big{font-family:var(--f-display);font-weight:600;text-transform:none;font-size:clamp(2.8rem,8vw,7rem);line-height:1}
+.cover .big span{font-style:italic;font-weight:400}
+.card .n,.tl b{font-family:var(--f-display);font-size:1.7em}
+.card{border-radius:16px}
+.quote{font-family:var(--f-display);font-size:1.35em;line-height:1.3}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--card));padding:.7em 1em}
+.tl{row-gap:26px}
+.cont{display:grid;gap:.5em}
+.cont .bar{height:22px;border-radius:11px;background:linear-gradient(90deg,var(--rose),var(--sun),var(--cobalt))}
+.cont .ends{display:flex;justify-content:space-between;gap:1em;font-family:var(--f-mono);font-size:.74em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cam{border:2px solid var(--cobalt);border-radius:18px;padding:.6em .8em .8em;background:color-mix(in srgb,var(--cobalt) var(--m,6%),var(--card));font-size:.95em}
+.cam>b{display:block;margin-bottom:.45em;font-size:.95em}
+.cam.core{background:var(--cobalt);color:#fff;border-color:var(--cobalt);text-align:center;padding:.8em}
+.cam.core b{color:#fff;margin:0}
+.rk{display:grid;gap:.5em}
+.rk div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:.8em;align-items:center}
+.rk i{display:block;height:1.1em;background:var(--rose);border-radius:6px;width:var(--w)}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72em;letter-spacing:.06em;text-transform:uppercase;padding:.15em .6em;border-radius:99px;background:var(--cobalt-soft);color:var(--cobalt);font-weight:600}
+.pill.r{background:color-mix(in srgb,var(--rose) 14%,var(--card));color:var(--rose)}
+</style>
+
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<!-- 1 -->
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <span class="tag">UC 6670 · Promoção da saúde · Sessão 1 de 8 · 3h</span>
+  <div class="big">Saúde para <span>todos os dias</span></div>
+  <p class="lead">O que é a saúde, o que a determina e como se promove e se previne a doença.</p>
+  <p class="muted small">Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 180 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 90 min</h3><ul class="l">
+      <li>Abertura e barómetro de opiniões — 20′</li>
+      <li>O que é a saúde — 35′</li>
+      <li>O que determina a nossa saúde — 35′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 90 min</h3><ul class="l">
+      <li>Promoção da saúde e prevenção — 30′</li>
+      <li>Literacia e onde pedir ajuda — 15′</li>
+      <li>Estudo de casos em grupo — 15′</li>
+      <li>Ficha online — 20′ · Síntese e sumário — 10′</li></ul></div>
+  </div>
+  <p class="muted small">Entre os dois blocos há um intervalo de 15 minutos.</p>
+  
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="Abertura" data-title="Mapa da UC">
+  <span class="tag">Referencial da UC 6670 · 25 horas · 8 sessões</span>
+  <h2>Onde estamos no percurso</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Sessão</th><th>Tema</th></tr>
+    <tr><td><b>1 · hoje</b></td><td><b>Saúde, promoção da saúde e prevenção</b></td></tr>
+    <tr><td>2</td><td class="muted">Alimentação racional e desvios alimentares</td></tr>
+    <tr><td>3</td><td class="muted">Atividade física e repouso</td></tr>
+    <tr><td>4</td><td class="muted">Tabaco e álcool</td></tr>
+    <tr><td>5</td><td class="muted">Toxicodependências e estupefacientes</td></tr>
+    <tr><td>6</td><td class="muted">Sexualidade e planeamento familiar</td></tr>
+    <tr><td>7</td><td class="muted">Infeções sexualmente transmissíveis, sida e outras doenças da atualidade</td></tr>
+    <tr><td>8</td><td class="muted">Organizações da sociedade civil e síntese final (4h)</td></tr>
+  </table></div>
+  <p class="muted small">Resultado de aprendizagem de hoje: avaliar o peso dos comportamentos positivos para a saúde.</p>
+  
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="Abertura" data-title="Palavras sobre saúde">
+  <span class="tag">Atividade de abertura · 8 minutos</span>
+  <h2>Se eu disser «saúde», o que vem à cabeça?</h2>
+  <p class="lead">Em dois minutos, escreve (ou diz) três palavras. Vamos agrupá-las no quadro.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Mais ligadas ao corpo?</h3><p class="muted">médico, dor, febre, desporto…</p></div>
+    <div class="card"><h3>Mais ligadas à mente?</h3><p class="muted">stress, calma, sono, ânimo…</p></div>
+    <div class="card"><h3>Mais ligadas à vida em sociedade?</h3><p class="muted">família, trabalho, dinheiro, amigos…</p></div>
+  </div>
+  
+</section>
+
+<!-- 5 -->
+<section class="slide" data-sec="Abertura" data-title="Barómetro de opiniões">
+  <span class="tag">Atividade · barómetro de opiniões · 12 minutos</span>
+  <h2>Concordo, discordo, não sei</h2>
+  <p class="lead">Cada pessoa coloca-se num lado da sala (ou levanta um cartão). Depois, quem quiser explica porquê.</p>
+  <ol class="order done">
+    <li>«Estar saudável é não estar doente.»</li>
+    <li>«A saúde depende sobretudo da sorte e dos genes.»</li>
+    <li>«Se me sinto bem, não preciso de ir ao médico.»</li>
+    <li>«Cuidar da saúde é só responsabilidade de cada pessoa.»</li>
+    <li>«Se vi na internet, deve ser verdade.»</li>
+  </ol>
+  
+</section>
+
+<!-- 6 -->
+<section class="slide sep" data-sec="O que é a saúde" data-title="Separador: o que é a saúde">
+  <span class="tag">Parte 1</span>
+  <h1>Mais do que não estar doente</h1>
+  <p class="lead">Como se define a saúde e porque é que essa definição muda a forma de cuidarmos dela.</p>
+  
+</section>
+
+<!-- 7 -->
+<section class="slide" data-sec="O que é a saúde" data-title="Definição da OMS">
+  <span class="tag">Organização Mundial da Saúde · Constituição de 1946</span>
+  <h2>A definição da OMS</h2>
+  <p class="quote">«A saúde é um estado de completo bem-estar físico, mental e social, e não consiste apenas na ausência de doença ou de enfermidade.»</p>
+  <div class="grid g3">
+    <div class="card"><h3>Completo bem-estar</h3><p>Não se trata só de ausência de sintomas, mas de sentir-se bem.</p></div>
+    <div class="card"><h3>Três dimensões</h3><p>Física, mental e social, que se influenciam umas às outras.</p></div>
+    <div class="card"><h3>Mais do que doença</h3><p>Uma pessoa sem doença diagnosticada pode não estar bem; e pode viver bem com uma doença crónica controlada.</p></div>
+  </div>
+  
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="O que é a saúde" data-title="As três dimensões">
+  <span class="tag">Três dimensões que se influenciam</span>
+  <h2>Corpo, mente e vida social</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">Física</div><p>Funcionamento do corpo: energia, sono, mobilidade, ausência de dor ou de doença.</p><p class="muted small">Ex.: caminhar sem cansaço excessivo.</p></div>
+    <div class="card"><div class="n">Mental</div><p>Equilíbrio emocional e psicológico: gerir o stress, sentir-se capaz, ter ânimo, pedir ajuda quando preciso.</p><p class="muted small">Ex.: dormir bem e lidar com a pressão do dia a dia.</p></div>
+    <div class="card"><div class="n">Social</div><p>Relações e participação: família, amigos, trabalho, sentimento de pertença, apoio quando há dificuldades.</p><p class="muted small">Ex.: ter com quem falar e onde ser útil.</p></div>
+  </div>
+  <p class="strip">Uma dimensão em baixo puxa as outras: stress prolongado pode afetar o sono, a alimentação e as relações.</p>
+  
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="O que é a saúde" data-title="Saúde como um contínuo">
+  <span class="tag">Saúde não é «ter» ou «não ter»</span>
+  <h2>Um contínuo, não um interruptor</h2>
+  <div class="cont">
+    <div class="bar" role="img" aria-label="Escala de menos saúde a mais saúde"></div>
+    <div class="ends"><span>Doença e mal-estar</span><span>Saúde e bem-estar</span></div>
+  </div>
+  <div class="grid g2">
+    <div class="card"><h3>Ao longo da vida</h3><p>Deslocamo-nos neste contínuo: uma gripe leva-nos para a esquerda; dormir bem, comer bem e ter apoio levam-nos para a direita.</p></div>
+    <div class="card"><h3>Doença crónica e bem-estar</h3><p>Quem tem uma doença crónica (por exemplo, diabetes controlada) pode manter qualidade de vida, desde que tenha acompanhamento e hábitos adequados.</p></div>
+  </div>
+  
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="O que é a saúde" data-title="Conceitos-chave">
+  <span class="tag">Vocabulário da sessão · toca no cartão</span>
+  <h2>Quatro palavras para guardar</h2>
+  <div class="grid g2">
+    <button class="flip"><b>Doença</b><span class="back">Alteração do funcionamento normal do organismo, com sinais e sintomas, que pode ser diagnosticada por um profissional de saúde.</span></button>
+    <button class="flip"><b>Risco</b><span class="back">Probabilidade de vir a acontecer um problema de saúde. Risco não é certeza: é uma probabilidade.</span></button>
+    <button class="flip"><b>Fator de risco</b><span class="back">Característica, hábito ou condição que aumenta a probabilidade de doença. Ex.: fumar, sedentarismo, alimentação desequilibrada, excesso de álcool.</span></button>
+    <button class="flip"><b>Fator de proteção</b><span class="back">O que diminui a probabilidade de doença ou ajuda a recuperar. Ex.: atividade física regular, vacinas, sono adequado, rede de apoio.</span></button>
+  </div>
+  
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="O que é a saúde" data-title="Fatores de risco e de proteção">
+  <span class="tag">Classificar · 7 minutos</span>
+  <h2>Risco ou proteção?</h2>
+  <div class="grid g3">
+    <button class="flip">Dormir regularmente 7 a 8 horas por noite.<span class="back">Fator de proteção.</span></button>
+    <button class="flip">Passar a maior parte do dia sentado, sem pausas.<span class="back">Fator de risco (sedentarismo).</span></button>
+    <button class="flip">Ter as vacinas do Programa Nacional de Vacinação em dia.<span class="back">Fator de proteção.</span></button>
+    <button class="flip">Beber álcool em excesso com frequência.<span class="back">Fator de risco.</span></button>
+    <button class="flip">Ter amigos ou família a quem recorrer quando há problemas.<span class="back">Fator de proteção (apoio social).</span></button>
+    <button class="flip">Saltar sistematicamente as consultas e os rastreios recomendados.<span class="back">Fator de risco: a doença pode ser detetada mais tarde.</span></button>
+  </div>
+  
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="O que é a saúde" data-title="Viver mais, viver bem">
+  <span class="tag">Dados · INE, Tábuas de mortalidade 2023–2025</span>
+  <h2>Em Portugal vivemos mais anos</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">81,75</div><p>anos de esperança de vida à nascença (total)</p></div>
+    <div class="card"><div class="n">78,99</div><p>anos para os homens</p></div>
+    <div class="card"><div class="n">84,21</div><p>anos para as mulheres</p></div>
+  </div>
+  <p class="strip">Mais anos de vida só valem o esforço se forem anos com qualidade: promover a saúde é acrescentar vida aos anos.</p>
+  <p class="muted small">Fonte: INE, tábuas de mortalidade 2023–2025.</p>
+  
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="O que é a saúde" data-title="Síntese da parte 1">
+  <span class="tag">Síntese</span>
+  <h2>O que retemos</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Saúde é bem-estar</h3><p>Físico, mental e social: vai além da ausência de doença.</p></div>
+    <div class="card"><h3>É um contínuo</h3><p>Move-se ao longo da vida e podemos influenciá-lo.</p></div>
+    <div class="card"><h3>Risco e proteção</h3><p>Fatores que aumentam ou diminuem a probabilidade de doença.</p></div>
+  </div>
+  <p class="strip">Se a saúde é mais do que doença, também a sua promoção é mais do que tratar doentes.</p>
+  
+</section>
+
+<!-- 14 -->
+<section class="slide sep" data-sec="O que determina a saúde" data-title="Separador: o que determina a saúde">
+  <span class="tag">Parte 2</span>
+  <h1>De que depende a nossa saúde?</h1>
+  <p class="lead">Genes, hábitos, ambiente, serviços de saúde, dinheiro, educação… quem pesa mais?</p>
+  
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="O que determina a saúde" data-title="Modelo de Lalonde">
+  <span class="tag">Marc Lalonde · Canadá, 1974</span>
+  <h2>Quatro campos da saúde</h2>
+  <div class="grid">
+    <div class="card"><h3>Biologia humana</h3><p>Genética, idade, sexo, envelhecimento.</p></div>
+    <div class="card"><h3>Ambiente</h3><p>Ar, água, habitação, local de trabalho, ruído, segurança.</p></div>
+    <div class="card"><h3>Estilo de vida</h3><p>Alimentação, atividade física, tabaco, álcool, sono, comportamentos sexuais.</p></div>
+    <div class="card"><h3>Organização dos cuidados de saúde</h3><p>Acesso a médicos, enfermeiros, vacinação, rastreios, urgências.</p></div>
+  </div>
+  <p class="strip">O relatório de Lalonde foi dos primeiros a defender que não basta investir em hospitais: é preciso agir nos outros três campos.</p>
+  
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="O que determina a saúde" data-title="Classificar nos quatro campos">
+  <span class="tag">Atividade · toca no cartão · 8 minutos</span>
+  <h2>A que campo pertence?</h2>
+  <div class="grid g3">
+    <button class="flip">Fumar um maço por dia.<span class="back">Estilo de vida.</span></button>
+    <button class="flip">Viver numa casa com humidade e mofo.<span class="back">Ambiente.</span></button>
+    <button class="flip">Ter história familiar de diabetes.<span class="back">Biologia humana (hereditariedade).</span></button>
+    <button class="flip">Demorar meses a conseguir consulta de especialidade.<span class="back">Organização dos cuidados de saúde.</span></button>
+    <button class="flip">Trabalhar em local com muito ruído, sem proteção auditiva.<span class="back">Ambiente (laboral).</span></button>
+    <button class="flip">Fazer caminhadas três vezes por semana.<span class="back">Estilo de vida.</span></button>
+  </div>
+  
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="O que determina a saúde" data-title="Modelo de Dahlgren e Whitehead">
+  <span class="tag">Dahlgren e Whitehead · 1991 · determinantes sociais</span>
+  <h2>Camadas à volta da pessoa</h2>
+  <div class="cam" style="--m:5%"><b>Condições socioeconómicas, culturais e ambientais gerais</b>
+    <div class="cam" style="--m:10%"><b>Condições de vida e de trabalho</b> <span class="muted small">(habitação, emprego, educação, serviços de saúde, saneamento…)</span>
+      <div class="cam" style="--m:16%"><b>Redes sociais e comunitárias</b>
+        <div class="cam" style="--m:24%"><b>Estilos de vida individuais</b> <span class="muted small">(alimentação, atividade física, tabaco, álcool…)</span>
+          <div class="cam core"><b>Idade, sexo e fatores hereditários</b></div>
+        </div></div></div></div>
+  
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="O que determina a saúde" data-title="Desigualdades em saúde">
+  <span class="tag">Determinantes sociais · equidade</span>
+  <h2>Nem todos partem do mesmo ponto</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O que muda entre pessoas</h3><ul class="l"><li>Rendimento e tipo de emprego</li><li>Nível de escolaridade e literacia</li><li>Zona onde se vive e acesso a serviços</li><li>Apoio familiar e comunitário</li></ul></div>
+    <div class="card"><h3>O que isso significa</h3><p>Duas pessoas com a mesma vontade podem ter oportunidades muito diferentes de ter hábitos saudáveis. Por isso, a promoção da saúde também é uma responsabilidade coletiva: das famílias, escolas, empresas, autarquias e do Estado.</p></div>
+  </div>
+  <p class="alerta">Cuidado com a ideia de «culpa»: quem adoece não é, por defeito, «culpado». Promover a saúde é criar condições para escolhas saudáveis serem possíveis.</p>
+  
+</section>
+
+<!-- 19 -->
+<section class="slide" data-sec="O que determina a saúde" data-title="Comportamentos e saúde">
+  <span class="tag">Resultado de aprendizagem · peso dos comportamentos</span>
+  <h2>Os comportamentos que mais pesam</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Comportamentos de risco mais comuns</h3><ul class="l"><li>Consumo de tabaco</li><li>Consumo excessivo de álcool</li><li>Alimentação desequilibrada</li><li>Sedentarismo</li><li>Comportamentos sexuais sem proteção</li><li>Consumo de substâncias ilícitas</li></ul></div>
+    <div class="card"><h3>Comportamentos positivos</h3><ul class="l"><li>Alimentação variada e equilibrada</li><li>Atividade física regular</li><li>Sono e repouso adequados</li><li>Não fumar; moderar ou evitar o álcool</li><li>Sexo seguro e planeamento familiar</li><li>Vacinação e consultas de vigilância</li></ul></div>
+  </div>
+  <p class="strip">Estes comportamentos estão entre os principais fatores de risco para as doenças crónicas, como doenças cardiovasculares, diabetes, cancro e doenças respiratórias.</p>
+  
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="O que determina a saúde" data-title="O que controlo e o que não controlo">
+  <span class="tag">Discutir · 5 minutos</span>
+  <h2>Posso mudar? Posso influenciar? Não posso mudar?</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Posso mudar</h3><ul class="l"><li>Fumar ou não</li><li>Quanto me movo por dia</li><li>Se vou às consultas</li></ul></div>
+    <div class="card"><h3>Posso influenciar</h3><ul class="l"><li>O ambiente da minha casa e do trabalho</li><li>O que se serve na cantina</li><li>O apoio de quem está à minha volta</li></ul></div>
+    <div class="card"><h3>Não posso mudar</h3><ul class="l"><li>A minha idade</li><li>Fatores hereditários</li><li>O meu sexo biológico</li></ul></div>
+  </div>
+  <p class="strip">Concentrar a energia no que podemos mudar e influenciar é o primeiro passo para promover a saúde.</p>
+  
+</section>
+
+<!-- 21 -->
+<section class="slide" data-sec="O que determina a saúde" data-title="Autoavaliação anónima">
+  <span class="tag">Autoavaliação anónima · não se partilha</span>
+  <h2>O meu ponto de partida</h2>
+  <div data-check="chk1" class="grid g2">
+    <label class="chk"><input type="checkbox"><span>Faço pelo menos 30 minutos de atividade física na maioria dos dias.</span></label>
+    <label class="chk"><input type="checkbox"><span>Como fruta e hortícolas diariamente.</span></label>
+    <label class="chk"><input type="checkbox"><span>Durmo o suficiente para acordar com energia.</span></label>
+    <label class="chk"><input type="checkbox"><span>Não fumo.</span></label>
+    <label class="chk"><input type="checkbox"><span>Moderei (ou evito) o consumo de álcool.</span></label>
+    <label class="chk"><input type="checkbox"><span>Tenho as vacinas e as consultas de rotina em dia.</span></label>
+  </div>
+  <p id="chk1" class="ans"></p>
+  <p class="muted small">Isto serve só para ti. Não é um teste, e ninguém precisa de dizer o resultado em voz alta.</p>
+  
+</section>
+
+<!-- 22 -->
+<section class="slide" data-sec="O que determina a saúde" data-title="Mitos e factos">
+  <span class="tag">Mitos e factos · toca no cartão</span>
+  <h2>O que dizem por aí</h2>
+  <div class="grid g3">
+    <button class="flip">«Quem é magro é sempre saudável.»<span class="back">Mito. O peso não diz tudo: alimentação, atividade e outros fatores contam.</span></button>
+    <button class="flip">«Só se vai ao médico quando se está doente.»<span class="back">Mito. Consultas de vigilância e rastreios servem para prevenir ou detetar cedo.</span></button>
+    <button class="flip">«Um pequeno hábito, repetido todos os dias, conta.»<span class="back">Facto. Pequenas mudanças mantidas ao longo do tempo têm efeito acumulado.</span></button>
+    <button class="flip">«Se os meus pais têm uma doença, vou ter de certeza.»<span class="back">Mito. Há maior probabilidade, mas os hábitos e a vigilância podem reduzir o risco.</span></button>
+    <button class="flip">«Os antibióticos curam gripes e constipações.»<span class="back">Mito. Os antibióticos atuam em bactérias e não em vírus; só devem ser tomados com indicação médica.</span></button>
+    <button class="flip">«A saúde mental também faz parte da saúde.»<span class="back">Facto. Cuidar da mente é tão importante como cuidar do corpo.</span></button>
+  </div>
+  
+</section>
+
+<!-- 23 -->
+<section class="slide" data-sec="O que determina a saúde" data-title="Síntese da parte 2">
+  <span class="tag">Síntese</span>
+  <h2>O que retemos</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Muitos determinantes</h3><p>Biologia, ambiente, estilo de vida e serviços de saúde (Lalonde); e as camadas sociais de Dahlgren e Whitehead.</p></div>
+    <div class="card"><h3>Hábitos contam</h3><p>Tabaco, álcool, alimentação e sedentarismo estão entre os principais fatores de risco.</p></div>
+    <div class="card"><h3>O contexto também</h3><p>Escolher bem é mais fácil quando as condições o permitem.</p></div>
+  </div>
+  <p class="strip">A saúde constrói-se com escolhas individuais e com condições coletivas.</p>
+  
+</section>
+
+<!-- 24 -->
+<section class="slide sep" data-sec="Intervalo" data-title="Intervalo">
+  <span class="tag">Intervalo · 15 minutos</span>
+  <h1>Pausa</h1>
+  <p class="lead">Água, alongamentos e uns minutos longe do ecrã.</p>
+  
+</section>
+
+<!-- 25 -->
+<section class="slide sep" data-sec="Promoção e prevenção" data-title="Separador: promoção e prevenção">
+  <span class="tag">Parte 3</span>
+  <h1>Promover e prevenir</h1>
+  <p class="lead">Duas formas complementares de cuidar da saúde: construir bem-estar e evitar a doença.</p>
+  
+</section>
+
+<!-- 26 -->
+<section class="slide" data-sec="Promoção e prevenção" data-title="Carta de Ottawa">
+  <span class="tag">OMS · Ottawa, Canadá · novembro de 1986</span>
+  <h2>O que é promover a saúde?</h2>
+  <p class="quote">Promoção da saúde é o processo que capacita as pessoas e as comunidades para terem mais controlo sobre a sua saúde e para a melhorarem.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Capacitar</h3><p>Dar às pessoas conhecimentos, competências e condições para decidirem melhor.</p></div>
+    <div class="card"><h3>Para todos, não só para doentes</h3><p>Dirige-se a toda a população e atua nos locais onde vivemos, estudamos, trabalhamos e nos divertimos.</p></div>
+  </div>
+  
+</section>
+
+<!-- 27 -->
+<section class="slide" data-sec="Promoção e prevenção" data-title="Cinco áreas de ação">
+  <span class="tag">Carta de Ottawa · cinco áreas de ação</span>
+  <h2>Cinco formas de agir</h2>
+  <div class="grid">
+    <div class="card"><div class="n">1</div><h3>Políticas públicas saudáveis</h3><p>Leis e decisões que favorecem a saúde (ex.: proibição de fumar em locais fechados).</p></div>
+    <div class="card"><div class="n">2</div><h3>Ambientes favoráveis</h3><p>Espaços verdes, ciclovias, cantinas com opções saudáveis, locais de trabalho seguros.</p></div>
+    <div class="card"><div class="n">3</div><h3>Ação comunitária</h3><p>Associações, grupos e vizinhos a organizar atividades e a apoiar-se.</p></div>
+    <div class="card"><div class="n">4</div><h3>Competências pessoais</h3><p>Educação para a saúde: aprender a escolher, a pedir ajuda, a avaliar informação.</p></div>
+    <div class="card"><div class="n">5</div><h3>Reorientar os serviços</h3><p>Serviços de saúde que não só tratam, mas também previnem e promovem.</p></div>
+  </div>
+  
+</section>
+
+<!-- 28 -->
+<section class="slide" data-sec="Promoção e prevenção" data-title="Promoção versus prevenção">
+  <span class="tag">Duas ideias que se complementam</span>
+  <h2>Promoção da saúde e prevenção da doença</h2>
+  <div class="tw"><table class="t">
+    <tr><th></th><th>Promoção da saúde</th><th>Prevenção da doença</th></tr>
+    <tr><td><b>Pergunta</b></td><td>Como podemos aumentar a saúde e o bem-estar?</td><td>Como evitamos uma doença ou as suas complicações?</td></tr>
+    <tr><td><b>Foco</b></td><td>Saúde positiva e determinantes; toda a população</td><td>Doenças e riscos específicos; grupos em risco</td></tr>
+    <tr><td><b>Exemplos</b></td><td>Cantinas saudáveis, espaços para exercício, educação para a saúde</td><td>Vacinação, rastreios, deixar de fumar</td></tr>
+    <tr><td><b>Quem atua</b></td><td>Todos os setores (escola, autarquia, empresa, saúde…)</td><td>Sobretudo os serviços de saúde</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 29 -->
+<section class="slide" data-sec="Promoção e prevenção" data-title="Níveis de prevenção">
+  <span class="tag">Prevenir em três momentos</span>
+  <h2>Primária, secundária e terciária</h2>
+  <div class="grid g3">
+    <div class="card"><span class="pill">Primária</span><h3>Antes de a doença surgir</h3><p>Evitar o aparecimento: vacinação, alimentação equilibrada, não fumar, usar cinto de segurança, usar preservativo.</p></div>
+    <div class="card"><span class="pill">Secundária</span><h3>Detetar cedo</h3><p>Encontrar a doença numa fase inicial para tratar melhor: rastreios, medição da tensão arterial, análises de rotina.</p></div>
+    <div class="card"><span class="pill">Terciária</span><h3>Reduzir consequências</h3><p>Evitar complicações e recaídas e reabilitar: reabilitação após um AVC, controlo da diabetes, apoio a doentes crónicos.</p></div>
+  </div>
+  <p class="muted small">Prevenção quaternária: proteger as pessoas de exames e tratamentos desnecessários, que podem fazer mais mal do que bem.</p>
+  
+</section>
+
+<!-- 30 -->
+<section class="slide" data-sec="Promoção e prevenção" data-title="Classificar a prevenção">
+  <span class="tag">Atividade · toca no cartão · 6 minutos</span>
+  <h2>Que nível de prevenção?</h2>
+  <div class="grid g3">
+    <button class="flip">Tomar a vacina contra a gripe.<span class="back">Primária.</span></button>
+    <button class="flip">Fazer um rastreio do cancro do colo do útero.<span class="back">Secundária (deteção precoce).</span></button>
+    <button class="flip">Fisioterapia depois de um AVC.<span class="back">Terciária (reabilitação).</span></button>
+    <button class="flip">Medir a tensão arterial no centro de saúde.<span class="back">Secundária.</span></button>
+    <button class="flip">Aprender e usar bons hábitos de higiene oral.<span class="back">Primária.</span></button>
+    <button class="flip">Uma pessoa com diabetes que mantém as consultas e o controlo regular.<span class="back">Terciária.</span></button>
+  </div>
+  
+</section>
+
+<!-- 31 -->
+<section class="slide" data-sec="Promoção e prevenção" data-title="Vacinação e rastreios em Portugal">
+  <span class="tag">Na prática · serviços de saúde</span>
+  <h2>Vacinas e rastreios: prevenir no SNS</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Programa Nacional de Vacinação</h3><p>Conjunto de vacinas recomendadas para todas as idades, administradas no Serviço Nacional de Saúde. Manter o boletim de vacinas em dia protege cada pessoa e a comunidade.</p></div>
+    <div class="card"><h3>Rastreios organizados</h3><p>Em Portugal existem rastreios de base populacional para alguns cancros, como o da mama, o do colo do útero e o do cólon e reto. Os convites e as idades-alvo dependem das orientações da Direção-Geral da Saúde e da região.</p></div>
+  </div>
+  <p class="ans">Dúvidas sobre a tua situação: fala com o teu médico de família ou com a unidade de saúde do teu concelho.</p>
+  
+</section>
+
+<!-- 32 -->
+<section class="slide" data-sec="Promoção e prevenção" data-title="Quem promove a saúde">
+  <span class="tag">Responsabilidade partilhada</span>
+  <h2>Quem promove a saúde?</h2>
+  <div class="grid">
+    <div class="card"><h3>A família</h3><p>Hábitos, rotinas, afeto.</p></div>
+    <div class="card"><h3>A escola</h3><p>Educação para a saúde, recreios ativos, refeições.</p></div>
+    <div class="card"><h3>O local de trabalho</h3><p>Segurança, pausas, medicina do trabalho.</p></div>
+    <div class="card"><h3>A autarquia</h3><p>Espaços verdes, desporto, transportes.</p></div>
+    <div class="card"><h3>O SNS</h3><p>Cuidados, vacinas, rastreios, informação.</p></div>
+    <div class="card"><h3>A sociedade civil</h3><p>Associações e organizações de apoio (tema da sessão 8).</p></div>
+  </div>
+  
+</section>
+
+<!-- 33 -->
+<section class="slide sep" data-sec="Literacia e ajuda" data-title="Separador: literacia e ajuda">
+  <span class="tag">Parte 4</span>
+  <h1>Informar-se bem, pedir ajuda a tempo</h1>
+  <p class="lead">Saber distinguir informação fiável de boatos e saber a quem recorrer.</p>
+  
+</section>
+
+<!-- 34 -->
+<section class="slide" data-sec="Literacia e ajuda" data-title="Literacia em saúde">
+  <span class="tag">Competências pessoais</span>
+  <h2>Literacia em saúde</h2>
+  <p class="lead">Capacidade de aceder, compreender, avaliar e usar informação para tomar boas decisões sobre a própria saúde.</p>
+  <div class="grid">
+    <div class="card"><div class="n">1</div><h3>Aceder</h3><p>Saber onde procurar.</p></div>
+    <div class="card"><div class="n">2</div><h3>Compreender</h3><p>Perceber termos e instruções (receitas, folhetos).</p></div>
+    <div class="card"><div class="n">3</div><h3>Avaliar</h3><p>Distinguir fontes fiáveis de boatos.</p></div>
+    <div class="card"><div class="n">4</div><h3>Usar</h3><p>Decidir e agir com base na informação.</p></div>
+  </div>
+  
+</section>
+
+<!-- 35 -->
+<section class="slide" data-sec="Literacia e ajuda" data-title="Sinais de alerta">
+  <span class="tag">Antes de partilhar</span>
+  <h2>Cinco perguntas sobre uma informação</h2>
+  <div class="grid g2">
+    <div class="card"><ul class="l"><li><b>Quem</b> escreve? Há autor e instituição identificados?</li><li><b>Com base em quê?</b> Cita estudos, dados, entidades oficiais?</li><li><b>Quando?</b> Está atualizada?</li></ul></div>
+    <div class="card"><ul class="l"><li><b>Quem ganha?</b> Quer vender-me um produto?</li><li><b>Como soa?</b> Promete curas milagrosas ou apela ao medo?</li></ul></div>
+  </div>
+  <p class="alerta"><b>Sinais de alerta:</b> «cura milagrosa», «os médicos escondem isto», «partilha urgente», sem fonte, e sobretudo qualquer mensagem que diga para deixar de tomar a medicação.</p>
+  
+</section>
+
+<!-- 36 -->
+<section class="slide" data-sec="Literacia e ajuda" data-title="Mensagem suspeita">
+  <span class="tag">Analisar · 4 minutos</span>
+  <h2>Chegou-te esta mensagem</h2>
+  <p class="quote">«URGENTE! Este chá cura a diabetes em 7 dias! Os médicos não querem que saibas. Deixa de tomar os comprimidos e partilha com 10 pessoas!»</p>
+  <div class="grid g3">
+    <button class="flip">Que sinais de alerta tem?<span class="back">Promete cura milagrosa, apela à urgência, desconfia dos médicos, pede para partilhar e manda deixar a medicação.</span></button>
+    <button class="flip">Que risco existe?<span class="back">Deixar o tratamento pode agravar muito a doença. Deve-se manter a medicação até um médico dizer o contrário.</span></button>
+    <button class="flip">O que fazer?<span class="back">Não partilhar; conversar com o médico, enfermeiro ou farmacêutico; consultar fontes oficiais.</span></button>
+  </div>
+  
+</section>
+
+<!-- 37 -->
+<section class="slide" data-sec="Literacia e ajuda" data-title="Onde pedir ajuda">
+  <span class="tag">Serviços de saúde em Portugal</span>
+  <h2>A quem recorrer</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>112</h3><p>Número europeu de emergência: situações de risco de vida ou de acidente grave.</p></div>
+    <div class="poster"><h3>Linha SNS 24 · 808 24 24 24</h3><p>Triagem, aconselhamento e encaminhamento de saúde, a qualquer hora.</p></div>
+    <div class="card"><h3>Centro de saúde / médico de família</h3><p>Consultas de vigilância, vacinas, doenças crónicas e situações não urgentes.</p></div>
+    <div class="card"><h3>Farmácia</h3><p>Aconselhamento sobre medicamentos e pequenos problemas de saúde.</p></div>
+  </div>
+  
+</section>
+
+<!-- 38 -->
+<section class="slide" data-sec="Literacia e ajuda" data-title="112 ou SNS 24?">
+  <span class="tag">Decidir · toca no cartão · 4 minutos</span>
+  <h2>A quem ligo?</h2>
+  <div class="grid g3">
+    <button class="flip">Uma pessoa desmaiou e não reage.<span class="back">112.</span></button>
+    <button class="flip">Dor súbita e forte no peito com falta de ar.<span class="back">112.</span></button>
+    <button class="flip">Tens febre ligeira há um dia e dúvidas sobre o que fazer.<span class="back">Linha SNS 24 (808 24 24 24).</span></button>
+    <button class="flip">Não sabes se podes tomar dois medicamentos ao mesmo tempo.<span class="back">Farmácia ou Linha SNS 24.</span></button>
+    <button class="flip">Acidente de viação com feridos.<span class="back">112.</span></button>
+    <button class="flip">Precisas de renovar a receita de uma medicação habitual.<span class="back">Centro de saúde / médico de família.</span></button>
+  </div>
+  
+</section>
+
+<!-- 39 -->
+<section class="slide sep" data-sec="Prática e fecho" data-title="Separador: pôr em prática">
+  <span class="tag">Parte 5</span>
+  <h1>Pôr em prática</h1>
+  <p class="lead">Casos para analisar em grupo e uma pequena meta pessoal.</p>
+  
+</section>
+
+<!-- 40 -->
+<section class="slide" data-sec="Prática e fecho" data-title="Estudo de casos: instruções">
+  <span class="tag">Trabalho de grupo · 15 minutos</span>
+  <h2>Quatro casos, quatro perguntas</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como fazer</h3><ul class="l"><li>Grupos de 3 a 4 pessoas; cada grupo recebe um caso.</li><li>10 minutos para analisar e preparar uma resposta.</li><li>Cada grupo apresenta em 1 minuto.</li></ul></div>
+    <div class="card"><h3>Perguntas</h3><ol class="l"><li>Que determinantes (campos de Lalonde ou camadas) estão em jogo?</li><li>Que fatores de risco e de proteção existem?</li><li>Que tipo de prevenção ou de promoção seria útil?</li><li>Quem pode ajudar?</li></ol></div>
+  </div>
+  
+</section>
+
+<!-- 41 -->
+<section class="slide" data-sec="Prática e fecho" data-title="Casos 1 e 2">
+  <span class="tag">Casos fictícios</span>
+  <h2>Caso 1 e caso 2</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Caso 1 · Rui, 45 anos</h3><p>Motorista de longo curso, trabalha por turnos e come sobretudo em estações de serviço. Tem a tensão arterial alta, mas não vai ao médico há quatro anos porque «não tem tempo».</p></div>
+    <div class="card"><h3>Caso 2 · A escola</h3><p>Numa escola secundária, muitos alunos fumam à porta e o bar vende sobretudo refrigerantes e bolos. A direção quer fazer algo, mas não sabe por onde começar.</p></div>
+  </div>
+  
+</section>
+
+<!-- 42 -->
+<section class="slide" data-sec="Prática e fecho" data-title="Casos 3 e 4">
+  <span class="tag">Casos fictícios</span>
+  <h2>Caso 3 e caso 4</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Caso 3 · Dona Lurdes, 72 anos</h3><p>Vive sozinha numa aldeia. O centro de saúde fica a 20 km e não há transporte público regular. Tem dores nas articulações e deixou de sair de casa.</p></div>
+    <div class="card"><h3>Caso 4 · Marta, 28 anos</h3><p>A mãe, diabética, recebeu no grupo de família uma mensagem que garante que um chá substitui a insulina. A Marta tem receio de que a mãe acredite.</p></div>
+  </div>
+  
+</section>
+
+<!-- 43 -->
+<section class="slide" data-sec="Prática e fecho" data-title="Uma meta pequena">
+  <span class="tag">Reflexão pessoal · não se partilha · 3 minutos</span>
+  <h2>Uma meta pequena e concreta</h2>
+  <p class="lead">Escolhe um comportamento positivo e define uma meta para as próximas duas semanas.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Específica</h3><p>«Caminhar 20 minutos» e não «fazer mais exercício».</p></div>
+    <div class="card"><h3>Possível</h3><p>Algo que consigas fazer com o teu horário.</p></div>
+    <div class="card"><h3>Com prazo</h3><p>Quando começas e quando revês?</p></div>
+  </div>
+  <p class="strip">Metas pequenas e mantidas valem mais do que grandes promessas esquecidas.</p>
+  
+</section>
+
+<!-- 44 -->
+<section class="slide" data-sec="Prática e fecho" data-title="Ficha online">
+  <span class="tag">Avaliação formativa · 20 minutos</span>
+  <h2>Ficha de trabalho online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como funciona</h3><ul class="l"><li>Abre a ligação dada pelo formador</li><li>Responde aos três grupos de questões</li><li>Não saias da página: as saídas ficam registadas</li><li>No fim, submete</li></ul></div>
+    <div class="poster"><h3>O que sai</h3><p>I. Saúde e doença<br>II. Determinantes e prevenção<br>III. Promoção da saúde e como agir</p></div>
+  </div>
+  <p class="ans">Ligação da ficha: <a href="https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S01" target="_blank" rel="noopener"><b>abrir a ficha UC6670-S01</b></a><br><span class="small muted" style="word-break:break-all">https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S01</span></p>
+  
+</section>
+
+<!-- 45 -->
+<section class="slide" data-sec="Prática e fecho" data-title="Regresso ao barómetro">
+  <span class="tag">Regresso ao início · 5 minutos</span>
+  <h2>Mudou alguma resposta?</h2>
+  <ol class="order done">
+    <li>«Estar saudável é não estar doente.»</li>
+    <li>«A saúde depende sobretudo da sorte e dos genes.»</li>
+    <li>«Se me sinto bem, não preciso de ir ao médico.»</li>
+    <li>«Cuidar da saúde é só responsabilidade de cada pessoa.»</li>
+    <li>«Se vi na internet, deve ser verdade.»</li>
+  </ol>
+  
+</section>
+
+<!-- 46 -->
+<section class="slide" data-sec="Prática e fecho" data-title="Síntese final">
+  <span class="tag">Três ideias para levar</span>
+  <h2>O que levamos hoje</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">1</div><h3>Saúde é bem-estar</h3><p>Físico, mental e social; não é só ausência de doença.</p></div>
+    <div class="card"><div class="n">2</div><h3>Depende de muitos fatores</h3><p>Biologia, ambiente, estilos de vida, serviços e condições sociais.</p></div>
+    <div class="card"><div class="n">3</div><h3>Promove-se e previne-se</h3><p>Com informação fiável, hábitos positivos, vacinas, rastreios e ajuda a tempo.</p></div>
+  </div>
+  <p class="strip">Próxima sessão: alimentação racional e desvios alimentares.</p>
+  
+</section>
+
+<!-- 47 -->
+<section class="slide" data-sec="Prática e fecho" data-title="Tarefa para a sessão 2">
+  <span class="tag">Para a próxima sessão</span>
+  <h2>Tarefa</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Observar o que como</h3><p>Durante dois dias (um de semana e um de fim de semana), anota o que comes e bebes ao longo do dia. É só para ti; não vais mostrar a ninguém.</p></div>
+    <div class="card"><h3>Traz também</h3><ul class="l"><li>O rótulo de um alimento embalado que comas muitas vezes</li><li>Uma pergunta sobre alimentação</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 48 -->
+<section class="slide" data-sec="Prática e fecho" data-title="Sumário">
+  <span class="tag">Sumário · sessão 1</span>
+  <h2>Sumário</h2>
+  <p class="quote">Conceito de saúde segundo a OMS e dimensões da saúde. Fatores de risco e de proteção. Determinantes da saúde: modelo de Lalonde e determinantes sociais. Comportamentos positivos para a saúde. Promoção da saúde (Carta de Ottawa) e níveis de prevenção. Literacia em saúde e onde pedir ajuda (112 e Linha SNS 24). Resolução da ficha de trabalho n.º 1.</p>
+  
+</section>
+
+
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — posto de trabalho em ordem.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

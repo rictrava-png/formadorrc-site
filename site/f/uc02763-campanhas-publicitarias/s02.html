@@ -1,0 +1,754 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Campanhas em Análise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:ital,wght@0,400;0,600;0,700;1,400&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* Conceito: mesa de planeamento de meios — títulos largos e firmes, etiquetas em mono como códigos de plano, violeta como cor da agência e laranja para o que pede ação */
+:root{
+  --paper:#F5F3FA; --card:#FFFFFF; --ink:#1E1633; --muted:#625A78; --line:#DAD3EA;
+  --cobalt:#6A3FD1; --sun:#FF8A3D; --rose:#D63B5C; --ok:#1E8C5A; --cobalt-soft:#ECE6FB; --sun-soft:#FFEBDD; --blk:#5A30C2;
+  --f-display:"Unbounded","Arial Black",system-ui,sans-serif;
+  --f-body:"Figtree","Segoe UI",system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#120E1F; --card:#1D1730; --ink:#ECE8F7; --muted:#A69DBF; --line:#342B4E;
+  --cobalt:#A78BFF; --sun:#FF9F5C; --rose:#FF7A97; --ok:#5BD69A; --cobalt-soft:#2A2048; --sun-soft:#3A2617; --blk:#4F2AB0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#120E1F; --card:#1D1730; --ink:#ECE8F7; --muted:#A69DBF; --line:#342B4E;
+  --cobalt:#A78BFF; --sun:#FF9F5C; --rose:#FF7A97; --ok:#5BD69A; --cobalt-soft:#2A2048; --sun-soft:#3A2617; --blk:#4F2AB0; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.25vw + .45vh,21px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);font-weight:600}
+h1,h2{font-family:var(--f-display);font-weight:400;line-height:1.02;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7.2vw,6.4rem)}
+h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+h3{font-size:1.08em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.18em;max-width:60ch}
+.muted{color:var(--muted)}
+mark{background:var(--sun);color:#121833;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--cobalt)}
+.small{font-size:.86em}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:1em 1.1em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.2em;line-height:1;color:var(--cobalt)}
+.poster{background:var(--blk);color:#fff;padding:1.1em 1.3em}
+.poster h3,.poster p{color:#fff}
+.quote{border-left:6px solid var(--sun);padding:.4em 0 .4em 1em;font-size:1.15em;max-width:62ch}
+.strip{background:var(--sun);color:#121833;padding:.6em 1em;font-weight:600}
+.strip *{color:#121833}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.6em .8em;vertical-align:top}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-size:clamp(3rem,10vw,9rem);line-height:.92;text-transform:uppercase}
+.cover .big span{color:var(--cobalt)}
+.sep{justify-content:center;background:var(--blk);color:#fff}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#fff}
+.sep p{color:#E4E9FF}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:5px solid var(--sun);padding:.7em 1em}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.45em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 14%,var(--card))}
+.fb{font-weight:600;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--cobalt);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--cobalt);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.6em .8em}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--cobalt)}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl div{padding:.7em .7em 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-11px;left:0;width:14px;height:14px;background:var(--sun);border:3px solid var(--ink)}
+.tl b{font-family:var(--f-display);font-weight:400;font-size:1.6em;display:block;color:var(--cobalt);margin-top:.2em}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);color:var(--cobalt);font-size:1.3em;width:1.3em}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--cobalt);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--cobalt);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+/* ajustes desta sessão: títulos em caixa normal, peso firme */
+h1,h2{text-transform:none;font-weight:700;letter-spacing:-.01em;line-height:1.08}
+h1{font-size:clamp(2.1rem,5.2vw,4.6rem)}
+h2{font-size:clamp(1.5rem,2.9vw,2.6rem)}
+.cover .big{font-family:var(--f-display);font-weight:700;text-transform:none;font-size:clamp(2.4rem,7vw,6.2rem);line-height:1}
+.card .n{font-family:var(--f-display);font-weight:700;font-size:1.5em}
+.tl b{font-family:var(--f-display);font-weight:700;font-size:1.15em}
+.card{border-radius:0;border-top:4px solid var(--cobalt)}
+.strip{background:var(--sun)}
+.order.done li::before{font-family:var(--f-display);font-weight:700;font-size:1em}
+
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+</style>
+
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<!-- 1 -->
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <span class="tag">UC02763 · Sessão 2 de 15 · 3h20</span>
+  <div class="big">Campanhas<br><span>em análise</span></div>
+  <p class="lead">Tipos e objetivos de campanhas publicitárias. Recolher e analisar campanhas reais.</p>
+  <p class="muted small">Criar, implementar e avaliar campanhas publicitárias · Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 200 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 100 min</h3><ul class="l">
+      <li>Recordar a sessão 1 e ver os anúncios trazidos — 15′</li>
+      <li>O que é uma campanha — 20′</li>
+      <li>Tipos de campanha — 40′</li>
+      <li>Objetivos da campanha — 25′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 100 min</h3><ul class="l">
+      <li>Recolher e analisar campanhas — 20′</li>
+      <li>Análise guiada de um caso — 15′</li>
+      <li>Agência: analisar o setor do cliente — 40′</li>
+      <li>Ficha online — 15′ · Síntese — 10′</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="Abertura" data-title="Recordar a sessão 1">
+  <span class="tag">Quiz relâmpago · sessão 1</span>
+  <h2>O que ficou da última sessão?</h2>
+  <div class="quiz" data-ok="Certo: paga, não pessoal e com patrocinador identificado." data-ko="Ainda não. Lembra-te da definição de Kotler.">
+    <p><b>1.</b> Qual destas é uma característica da publicidade?</p>
+    <div class="opts"><button class="opt">É feita cara a cara</button><button class="opt" data-ok>Tem um patrocinador identificado</button><button class="opt">É sempre gratuita</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: a publicidade está no P da comunicação." data-ko="Ainda não. Qual dos 4 P trata de dar a conhecer?">
+    <p><b>2.</b> Em que P do marketing-mix está a publicidade?</p>
+    <div class="opts"><button class="opt">Preço</button><button class="opt">Distribuição</button><button class="opt" data-ok>Comunicação</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  <div class="quiz" data-ok="Certo: numa fase de maturidade, a publicidade serve para lembrar." data-ko="Ainda não. Toda a gente já conhece o produto.">
+    <p><b>3.</b> Produto maduro, que toda a gente conhece: a publicidade serve sobretudo para…</p>
+    <div class="opts"><button class="opt">Informar</button><button class="opt" data-ok>Lembrar</button><button class="opt">Persuadir pela comparação</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="Abertura" data-title="Os anúncios que trouxeram">
+  <span class="tag">Tarefa da sessão 1</span>
+  <h2>Os anúncios que trouxeram</h2>
+  <p class="lead">Cada agência mostra os dois anúncios do setor do seu cliente em 1 minuto.</p>
+  <div class="grid">
+    <div class="card"><h3>Onde o viram?</h3><p>Rua, rádio, TV, Instagram, Google, folheto…</p></div>
+    <div class="card"><h3>É um anúncio ou faz parte de algo maior?</h3><p>Há outras peças com a mesma ideia?</p></div>
+    <div class="card"><h3>O que queria conseguir?</h3><p>Dar a conhecer, convencer, lembrar, vender já?</p></div>
+  </div>
+  
+</section>
+
+<!-- 5 -->
+<section class="slide sep" data-sec="O que é uma campanha" data-title="Separador: o que é uma campanha">
+  <span class="tag">Parte 1</span>
+  <h1>Do anúncio à campanha</h1>
+  <p class="lead">Um anúncio é uma peça. Uma campanha é um conjunto de peças que trabalham juntas para o mesmo objetivo.</p>
+  
+</section>
+
+<!-- 6 -->
+<section class="slide" data-sec="O que é uma campanha" data-title="Anúncio e campanha">
+  <span class="tag">Definição</span>
+  <h2>O que é uma campanha publicitária</h2>
+  <p class="quote">Conjunto de ações publicitárias coordenadas, difundidas durante um período definido, em um ou mais meios, para atingir um objetivo junto de um público-alvo, com uma mensagem e uma identidade comuns.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Anúncio</h3><p>Uma peça: um cartaz, um spot, uma publicação patrocinada.</p></div>
+    <div class="card"><h3>Campanha</h3><p>Várias peças adaptadas a cada meio, todas com a mesma ideia, durante um período.</p></div>
+  </div>
+  
+</section>
+
+<!-- 7 -->
+<section class="slide" data-sec="O que é uma campanha" data-title="Elementos de uma campanha">
+  <span class="tag">Oito perguntas</span>
+  <h2>Os elementos de uma campanha</h2>
+  <div class="grid">
+    <div class="card"><h3>Anunciante</h3><p>Quem comunica e paga?</p></div>
+    <div class="card"><h3>Objetivo</h3><p>O que queremos conseguir?</p></div>
+    <div class="card"><h3>Público-alvo</h3><p>A quem nos dirigimos?</p></div>
+    <div class="card"><h3>Mensagem</h3><p>Qual é a ideia central?</p></div>
+    <div class="card"><h3>Meios</h3><p>Onde vamos aparecer?</p></div>
+    <div class="card"><h3>Calendário</h3><p>Quando e quanto tempo?</p></div>
+    <div class="card"><h3>Orçamento</h3><p>Quanto investimos?</p></div>
+    <div class="card"><h3>Avaliação</h3><p>Como sabemos se resultou?</p></div>
+  </div>
+  
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="O que é uma campanha" data-title="Fases de uma campanha">
+  <span class="tag">Do pedido do cliente à avaliação</span>
+  <h2>As fases de uma campanha</h2>
+  <div class="tl">
+    <div><span class="tag">1</span><b>Briefing</b>O cliente explica o que precisa.</div>
+    <div><span class="tag">2</span><b>Estratégia</b>Objetivos, público, posicionamento.</div>
+    <div><span class="tag">3</span><b>Criação</b>Conceito, textos, imagens.</div>
+    <div><span class="tag">4</span><b>Meios</b>Canais, calendário, orçamento.</div>
+    <div><span class="tag">5</span><b>Produção</b>Aprovação e produção das peças.</div>
+    <div><span class="tag">6</span><b>Difusão</b>A campanha está no ar.</div>
+    <div><span class="tag">7</span><b>Avaliação</b>Medir e aprender.</div>
+  </div>
+  <p class="strip">É o mesmo caminho que as vossas agências vão fazer até à sessão 15.</p>
+  
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="O que é uma campanha" data-title="Exemplo: Doce Vale">
+  <span class="tag">Exemplo · campanha de Natal</span>
+  <h2>A campanha da Pastelaria Doce Vale</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Elemento</th><th>Na campanha</th></tr>
+    <tr><td><b>Anunciante</b></td><td>Pastelaria Doce Vale</td></tr>
+    <tr><td><b>Objetivo</b></td><td>Vender 400 bolos-rei por encomenda entre 1 e 24 de dezembro</td></tr>
+    <tr><td><b>Público-alvo</b></td><td>Famílias da cidade que organizam a ceia de Natal</td></tr>
+    <tr><td><b>Mensagem</b></td><td>«O Natal da nossa terra começa aqui»</td></tr>
+    <tr><td><b>Meios</b></td><td>Rádio local, Instagram, cartaz na montra, folheto no balcão</td></tr>
+    <tr><td><b>Calendário</b></td><td>25 de novembro a 24 de dezembro</td></tr>
+    <tr><td><b>Orçamento</b></td><td>Valor definido com o cliente</td></tr>
+    <tr><td><b>Avaliação</b></td><td>Encomendas registadas; código «NATAL» usado no site</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 10 -->
+<section class="slide sep" data-sec="Tipos de campanha" data-title="Separador: tipos de campanha">
+  <span class="tag">Parte 2</span>
+  <h1>Que tipo de campanha é?</h1>
+  <p class="lead">Não há uma classificação única. Usamos cinco critérios, e a mesma campanha pode ter vários rótulos ao mesmo tempo.</p>
+  <div class="grid">
+    <div class="card"><h3>Objeto</h3><p class="muted">O que se promove</p></div>
+    <div class="card"><h3>Momento</h3><p class="muted">Quando acontece</p></div>
+    <div class="card"><h3>Abordagem</h3><p class="muted">Como convence</p></div>
+    <div class="card"><h3>Âmbito</h3><p class="muted">Onde é difundida</p></div>
+    <div class="card"><h3>Meios</h3><p class="muted">Que canais usa</p></div>
+  </div>
+  
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="Tipos de campanha" data-title="Pelo objeto">
+  <span class="tag">Critério 1 · objeto</span>
+  <h2>O que se está a promover?</h2>
+  <div class="grid">
+    <div class="card"><h3>Produto ou serviço</h3><p>Promove um bem ou serviço concreto.</p><p class="muted small">Ex.: um novo telemóvel; um plano de ginásio.</p></div>
+    <div class="card"><h3>Institucional (de marca)</h3><p>Promove a empresa, a história, os valores. Não vende um produto concreto.</p><p class="muted small">Ex.: um banco que comunica o apoio ao desporto.</p></div>
+    <div class="card"><h3>Causa social</h3><p>Promove um comportamento de interesse público.</p><p class="muted small">Ex.: doação de sangue, segurança rodoviária.</p></div>
+  </div>
+  <p class="muted small">A propaganda política também faz campanhas, mas fica fora do Código da Publicidade.</p>
+  
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="Tipos de campanha" data-title="Pelo momento: lançamento">
+  <span class="tag">Critério 2 · momento</span>
+  <h2>Antes, durante e depois do lançamento</h2>
+  <div class="tl">
+    <div><span class="tag">Antes</span><b>Teaser</b>Cria curiosidade sem revelar tudo — às vezes nem a marca.</div>
+    <div><span class="tag">Arranque</span><b>Lançamento</b>Apresenta o produto: o que é, para que serve, onde comprar.</div>
+    <div><span class="tag">Depois</span><b>Sustentação</b>Mantém a marca presente, com menos intensidade.</div>
+    <div><span class="tag">Mais tarde</span><b>Relançamento</b>Nova fórmula, embalagem ou utilização.</div>
+  </div>
+  
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="Tipos de campanha" data-title="Sazonal e promocional">
+  <span class="tag">Critério 2 · momento</span>
+  <h2>Campanhas sazonais e promocionais</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Sazonal</h3><p>Ligada a uma época do ano.</p><ul class="l small"><li>Natal, Páscoa, Dia da Mãe</li><li>Verão, regresso às aulas</li><li>Black Friday, saldos</li></ul></div>
+    <div class="card"><h3>Promocional</h3><p>Comunica um incentivo de curto prazo.</p><ul class="l small"><li>Descontos e «leve 2, pague 1»</li><li>Ofertas e amostras</li><li>Concursos e passatempos</li></ul></div>
+  </div>
+  <p class="strip">Uma campanha pode ser sazonal e promocional ao mesmo tempo: «Regresso às aulas com 20% em mochilas».</p>
+  
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="Tipos de campanha" data-title="Comparativa">
+  <span class="tag">Critério 3 · abordagem</span>
+  <h2>Campanha comparativa</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O que é</h3><p>O anunciante compara-se, de forma explícita ou implícita, com concorrentes identificáveis.</p></div>
+    <div class="card"><h3>Em Portugal</h3><p>O Código da Publicidade admite-a com condições: comparar características objetivas e verificáveis, sem enganar, sem denegrir e sem confundir as marcas.</p></div>
+  </div>
+  <p class="muted small">As regras completas vão ser estudadas na sessão de ética (sessão 14).</p>
+  
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="Tipos de campanha" data-title="Testemunhal">
+  <span class="tag">Critério 3 · abordagem</span>
+  <h2>Campanha testemunhal</h2>
+  <div class="grid">
+    <div class="card"><h3>Cliente real</h3><p>«Perdi 8 kg com o plano do ginásio». Gera identificação.</p></div>
+    <div class="card"><h3>Especialista</h3><p>Um dentista recomenda uma pasta de dentes. Gera confiança técnica.</p></div>
+    <div class="card"><h3>Figura conhecida</h3><p>Um atleta ou ator associa-se à marca. Gera atenção e notoriedade.</p></div>
+    <div class="card"><h3>Influenciador</h3><p>Recomenda a marca aos seus seguidores. A publicidade tem de ser identificada.</p></div>
+  </div>
+  
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="Tipos de campanha" data-title="Cooperativa">
+  <span class="tag">Critério 3 · abordagem</span>
+  <h2>Campanha cooperativa</h2>
+  <div class="grid g2">
+    <div class="poster"><h3>Fabricante + retalhista</h3><p>A marca de iogurtes paga parte do folheto do supermercado onde os seus produtos aparecem em destaque.</p></div>
+    <div class="card"><h3>Marca + marca (co-branding)</h3><p>Duas marcas complementares assinam juntas: uma marca de café e uma marca de bolachas, por exemplo.</p></div>
+  </div>
+  <p class="lead">Vantagem: os custos dividem-se e cada marca chega ao público da outra.</p>
+  
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="Tipos de campanha" data-title="Âmbito e meios">
+  <span class="tag">Critérios 4 e 5 · âmbito geográfico e meios</span>
+  <h2>Onde e por que canais?</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Âmbito geográfico</h3><ul class="l"><li><b>Local</b> — uma cidade ou um bairro</li><li><b>Regional</b> — uma região (ex.: Norte)</li><li><b>Nacional</b> — todo o país</li><li><b>Internacional / global</b> — vários países</li></ul></div>
+    <div class="card"><h3>Meios</h3><ul class="l"><li><b>Offline</b> — imprensa, rádio, TV, exterior, marketing direto</li><li><b>Online</b> — pesquisa, redes sociais, email, display</li><li><b>Multicanal (360°)</b> — combina vários com a mesma ideia</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 18 -->
+<section class="slide" data-sec="Tipos de campanha" data-title="Vários rótulos">
+  <span class="tag">Na prática</span>
+  <h2>Uma campanha, vários rótulos</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Campanha</th><th>Objeto</th><th>Momento</th><th>Abordagem</th><th>Âmbito</th><th>Meios</th></tr>
+    <tr><td>Natal da Doce Vale</td><td>Produto</td><td>Sazonal</td><td>—</td><td>Local</td><td>Multicanal</td></tr>
+    <tr><td>Nova app de um banco com atleta olímpico</td><td>Serviço</td><td>Lançamento</td><td>Testemunhal</td><td>Nacional</td><td>Multicanal</td></tr>
+    <tr><td>Campanha da Dove «Real Beauty» (2004)</td><td>Institucional / marca</td><td>—</td><td>Pessoas reais</td><td>Global</td><td>Multicanal</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 19 -->
+<section class="slide" data-sec="Tipos de campanha" data-title="Atividade 1: classifica">
+  <span class="tag">Atividade 1 · a pares · 10 minutos</span>
+  <h2>Classifica as campanhas</h2>
+  <p class="lead">Discutam a classificação e depois toquem no cartão para comparar.</p>
+  <div class="grid g3">
+    <button class="flip">Cartazes pretos com a frase «Dia 15 tudo muda» e nenhuma marca<span class="back">Teaser</span></button>
+    <button class="flip">Associação de bombeiros pede donativos para uma nova ambulância<span class="back">Causa social / interesse público</span></button>
+    <button class="flip">Marca de café apresenta cápsulas compostáveis que chegam às lojas este mês<span class="back">Lançamento (de produto)</span></button>
+    <button class="flip">Loja de brinquedos anuncia só em novembro e dezembro<span class="back">Sazonal</span></button>
+    <button class="flip">Marca de chocolates e cadeia de supermercados assinam juntas um folheto<span class="back">Cooperativa</span></button>
+    <button class="flip">Antiga atleta olímpica recomenda uma marca de sapatilhas<span class="back">Testemunhal</span></button>
+  </div>
+  
+</section>
+<!-- 20 -->
+<section class="slide sep" data-sec="Objetivos" data-title="Separador: objetivos">
+  <span class="tag">Parte 3</span>
+  <h1>O que queremos conseguir?</h1>
+  <p class="lead">Sem objetivo não há forma de saber se a campanha resultou. O objetivo escolhe-se antes de criar qualquer anúncio.</p>
+  
+</section>
+
+<!-- 21 -->
+<section class="slide" data-sec="Objetivos" data-title="Marketing e publicidade">
+  <span class="tag">Do plano de marketing à campanha</span>
+  <h2>Objetivos de marketing e objetivos de publicidade</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Objetivo de marketing</h3><p>Resultado do negócio: vendas, quota de mercado, novos clientes.</p><p class="muted small">Ex.: aumentar a quota do iogurte X na região Norte.</p></div>
+    <div class="card"><h3>Objetivo de publicidade</h3><p>O que a comunicação deve mudar no público: conhecer, perceber, preferir, agir.</p><p class="muted small">Ex.: tornar a marca X conhecida por 40% dos jovens adultos da região.</p></div>
+  </div>
+  <p class="strip">A publicidade influencia o que o público conhece, pensa e sente. As vendas dependem também do produto, do preço e da distribuição.</p>
+  
+</section>
+
+<!-- 22 -->
+<section class="slide" data-sec="Objetivos" data-title="AIDA">
+  <span class="tag">Modelo AIDA · E. St. Elmo Lewis, final do séc. XIX</span>
+  <h2>AIDA: o caminho do público</h2>
+  <div class="tl">
+    <div><span class="tag">A</span><b>Atenção</b>Captar o olhar: imagem forte, título, som.</div>
+    <div><span class="tag">I</span><b>Interesse</b>Mostrar que o tema diz respeito ao público.</div>
+    <div><span class="tag">D</span><b>Desejo</b>Fazer querer o produto pelos benefícios.</div>
+    <div><span class="tag">A</span><b>Ação</b>Levar a agir: comprar, ligar, clicar, visitar.</div>
+  </div>
+  
+</section>
+
+<!-- 23 -->
+<section class="slide" data-sec="Objetivos" data-title="AIDA num anúncio">
+  <span class="tag">Exemplo · publicação patrocinada de um ginásio</span>
+  <h2>AIDA num anúncio real</h2>
+  <div class="grid g2">
+    <div class="card"><h3>A · Atenção</h3><p>Imagem de uma pessoa a sorrir no fim de uma aula de grupo; título «Setembro é o novo janeiro».</p></div>
+    <div class="card"><h3>I · Interesse</h3><p>«Aulas de 30 minutos para quem tem pouco tempo, das 7h às 22h.»</p></div>
+    <div class="card"><h3>D · Desejo</h3><p>«Primeira semana grátis e um plano feito à tua medida.»</p></div>
+    <div class="card"><h3>A · Ação</h3><p>Botão «Marcar aula experimental».</p></div>
+  </div>
+  
+</section>
+
+<!-- 24 -->
+<section class="slide" data-sec="Objetivos" data-title="DAGMAR">
+  <span class="tag">DAGMAR · Russell Colley, 1961</span>
+  <h2>DAGMAR: objetivos que se podem medir</h2>
+  <p class="lead">«Defining Advertising Goals for Measured Advertising Results»: definir os objetivos da publicidade para medir os resultados.</p>
+  <div class="grid">
+    <div class="card"><div class="n">A</div><h3>Awareness</h3><p>Notoriedade: conhecer a marca.</p></div>
+    <div class="card"><div class="n">C</div><h3>Comprehension</h3><p>Compreensão: perceber o que oferece.</p></div>
+    <div class="card"><div class="n">C</div><h3>Conviction</h3><p>Convicção: preferir e querer comprar.</p></div>
+    <div class="card"><div class="n">A</div><h3>Action</h3><p>Ação: comprar ou contactar.</p></div>
+  </div>
+  
+</section>
+
+<!-- 25 -->
+<section class="slide" data-sec="Objetivos" data-title="Objetivos e medição">
+  <span class="tag">Objetivos típicos</span>
+  <h2>Cada objetivo mede-se de uma forma</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Objetivo</th><th>Exemplo</th><th>Como se mede</th></tr>
+    <tr><td><b>Notoriedade</b></td><td>Dar a conhecer uma marca nova na região</td><td>Inquérito «que marcas conhece?»; alcance</td></tr>
+    <tr><td><b>Informar</b></td><td>Explicar um serviço novo</td><td>Visitas à página; pedidos de informação</td></tr>
+    <tr><td><b>Imagem</b></td><td>Associar a marca à sustentabilidade</td><td>Inquérito de imagem antes e depois</td></tr>
+    <tr><td><b>Tráfego e contactos</b></td><td>Levar pessoas à loja ou ao site</td><td>Visitas, cliques, formulários</td></tr>
+    <tr><td><b>Vendas</b></td><td>Vender mais no Natal</td><td>Vendas no período; códigos promocionais</td></tr>
+    <tr><td><b>Fidelização</b></td><td>Trazer de volta clientes antigos</td><td>Taxa de recompra; cartão de cliente</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 26 -->
+<section class="slide" data-sec="Objetivos" data-title="SMART">
+  <span class="tag">Critérios SMART</span>
+  <h2>Um objetivo bem escrito é SMART</h2>
+  <div class="grid">
+    <div class="card"><div class="n">S</div><h3>Específico</h3><p>Diz exatamente o quê.</p></div>
+    <div class="card"><div class="n">M</div><h3>Mensurável</h3><p>Tem um número.</p></div>
+    <div class="card"><div class="n">A</div><h3>Atingível</h3><p>É realista com os recursos.</p></div>
+    <div class="card"><div class="n">R</div><h3>Relevante</h3><p>Serve o negócio do cliente.</p></div>
+    <div class="card"><div class="n">T</div><h3>Temporal</h3><p>Tem prazo.</p></div>
+  </div>
+  <p class="quote">Aumentar em 15% as inscrições online do ginásio até 31 de março, face ao mesmo período do ano anterior.</p>
+  
+</section>
+
+<!-- 27 -->
+<section class="slide" data-sec="Objetivos" data-title="Bem e mal formulados">
+  <span class="tag">Mini-quiz · toca para ver a reformulação</span>
+  <h2>Torna estes objetivos SMART</h2>
+  <div class="grid g3">
+    <button class="flip">«Aumentar as vendas.»<span class="back">Aumentar em 10% as vendas de bolo-rei entre 1 e 24 de dezembro, face ao ano anterior.</span></button>
+    <button class="flip">«Ser conhecidos.»<span class="back">Levar a notoriedade da marca na cidade de 10% para 25% até junho, medida por inquérito.</span></button>
+    <button class="flip">«Ter mais seguidores.»<span class="back">Ganhar 500 seguidores no Instagram da região até ao fim do trimestre.</span></button>
+  </div>
+  
+</section>
+
+<!-- 28 -->
+<section class="slide" data-sec="Objetivos" data-title="Síntese do bloco 1">
+  <span class="tag">Síntese do bloco 1</span>
+  <h2>Antes do intervalo</h2>
+  <div class="grid">
+    <div class="card"><h3>Campanha</h3><p>Peças coordenadas, com objetivo, público, período e mensagem comuns.</p></div>
+    <div class="card"><h3>Tipos</h3><p>Classificam-se por objeto, momento, abordagem, âmbito e meios.</p></div>
+    <div class="card"><h3>Objetivos</h3><p>Vêm do plano de marketing, seguem o AIDA/DAGMAR e escrevem-se em SMART.</p></div>
+  </div>
+  <p class="strip">Intervalo.</p>
+  
+</section>
+
+<!-- 29 -->
+<section class="slide sep" data-sec="Analisar campanhas" data-title="Separador: analisar campanhas">
+  <span class="tag">Bloco 2</span>
+  <h1>Recolher e analisar campanhas</h1>
+  <p class="lead">Antes de criar, uma boa agência estuda o que já existe no setor do cliente.</p>
+  
+</section>
+
+<!-- 30 -->
+<section class="slide" data-sec="Analisar campanhas" data-title="Porque analisar">
+  <span class="tag">Benchmarking</span>
+  <h2>Porque analisar outras campanhas</h2>
+  <div class="grid">
+    <div class="card"><h3>Conhecer a concorrência</h3><p>O que dizem, a quem e onde.</p></div>
+    <div class="card"><h3>Encontrar espaço livre</h3><p>O que ninguém está a dizer pode ser a nossa oportunidade.</p></div>
+    <div class="card"><h3>Aprender com o que resulta</h3><p>Formatos, tons e meios que funcionam no setor.</p></div>
+  </div>
+  <p class="strip">Inspirar-se não é copiar. Textos, imagens e ideias de outras marcas estão protegidos.</p>
+  
+</section>
+
+<!-- 31 -->
+<section class="slide" data-sec="Analisar campanhas" data-title="Onde recolher">
+  <span class="tag">Fontes</span>
+  <h2>Onde encontrar campanhas</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Biblioteca de Anúncios da Meta</h3><p>Anúncios ativos de uma página no Facebook e no Instagram.</p><p class="muted small">facebook.com/ads/library</p></div>
+    <div class="card"><h3>Centro de Transparência de Anúncios da Google</h3><p>Anúncios de um anunciante na Pesquisa, no YouTube e no display (desde 2023).</p><p class="muted small">adstransparency.google.com</p></div>
+    <div class="card"><h3>Imprensa especializada e prémios</h3><p>Sites e revistas de marketing e publicidade; prémios de criatividade e de eficácia.</p></div>
+    <div class="card"><h3>Marca e rua</h3><p>Site e redes da marca; fotografias de cartazes, montras e folhetos, com local e data.</p></div>
+  </div>
+  
+</section>
+
+<!-- 32 -->
+<section class="slide" data-sec="Analisar campanhas" data-title="Grelha de análise">
+  <span class="tag">Ferramenta</span>
+  <h2>A grelha de análise</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Elemento</th><th>O que observar</th></tr>
+    <tr><td><b>Anunciante e produto</b></td><td>Quem anuncia e o quê</td></tr>
+    <tr><td><b>Tipo de campanha</b></td><td>Objeto, momento, abordagem, âmbito, meios</td></tr>
+    <tr><td><b>Objetivo provável</b></td><td>Notoriedade, informar, imagem, tráfego, vendas, fidelização</td></tr>
+    <tr><td><b>Público-alvo</b></td><td>Quem aparece, que linguagem, onde passa</td></tr>
+    <tr><td><b>Mensagem e slogan</b></td><td>A ideia central numa frase</td></tr>
+    <tr><td><b>Apelo</b></td><td>Racional ou emocional</td></tr>
+    <tr><td><b>Meios e formatos</b></td><td>Onde aparece e com que formatos</td></tr>
+    <tr><td><b>Apelo à ação</b></td><td>O que pede ao público para fazer</td></tr>
+    <tr><td><b>Pontos fortes e fracos</b></td><td>O que funciona e o que mudaríamos</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 33 -->
+<section class="slide" data-sec="Analisar campanhas" data-title="Grelha preenchida">
+  <span class="tag">Exemplo preenchido</span>
+  <h2>A grelha na campanha Doce Vale</h2>
+  <div class="grid">
+    <div class="card"><h3>Slogan</h3><p>«Doce Vale: o sabor da nossa terra»</p></div>
+    <div class="card"><h3>Público-alvo</h3><p>Famílias da região com filhos pequenos</p></div>
+    <div class="card"><h3>Apelo à ação</h3><p>«Encomende já em docevale.pt»</p></div>
+    <div class="card"><h3>Meios</h3><p>Rádio local e Instagram</p></div>
+    <div class="card"><h3>Tipo</h3><p>Produto · sazonal · local · multicanal</p></div>
+    <div class="card"><h3>Apelo</h3><p>Emocional: tradição, família, terra</p></div>
+  </div>
+  
+</section>
+
+<!-- 34 -->
+<section class="slide" data-sec="Analisar campanhas" data-title="Apelos">
+  <span class="tag">Apelo da mensagem</span>
+  <h2>Racional ou emocional?</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Apelo racional</h3><p>Usa factos e argumentos: preço, características, consumo, garantia, comparação.</p><p class="muted small">Ex.: automóvel com consumo de 4,5 l/100 km e garantia de 7 anos.</p></div>
+    <div class="card"><h3>Apelo emocional</h3><p>Usa sentimentos: alegria, humor, afeto, nostalgia, orgulho, medo.</p><p class="muted small">Ex.: anúncio de Natal com uma família reunida.</p></div>
+  </div>
+  <div class="quiz" data-ok="Certo: preço e características são argumentos racionais." data-ko="Ainda não. Repara que só há factos e números.">
+    <p><b>Teste:</b> «Portátil com 16 GB de RAM, bateria de 12 horas, por 699 €.» Que apelo?</p>
+    <div class="opts"><button class="opt" data-ok>Racional</button><button class="opt">Emocional</button></div><p class="fb" aria-live="polite"></p>
+  </div>
+  
+</section>
+
+<!-- 35 -->
+<section class="slide" data-sec="Analisar campanhas" data-title="Caso Dove: contexto">
+  <span class="tag">Análise guiada · Dove · 2004</span>
+  <h2>«Campaign for Real Beauty»</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Contexto</h3><p>Campanha da marca Dove (Unilever), criada pela Ogilvy e lançada em 2004.</p><p>Partiu de um estudo segundo o qual apenas 4% das mulheres se consideravam bonitas.</p></div>
+    <div class="poster"><h3>A ideia</h3><p>Em vez de modelos profissionais, mulheres reais de várias idades e corpos, e uma discussão sobre os padrões de beleza.</p></div>
+  </div>
+  <p class="muted small">Peças conhecidas: o filme «Evolution» (2006), premiado com dois Grand Prix em Cannes, e «Real Beauty Sketches» (2013).</p>
+  
+</section>
+
+<!-- 36 -->
+<section class="slide" data-sec="Analisar campanhas" data-title="Caso Dove: grelha">
+  <span class="tag">Análise guiada · grelha</span>
+  <h2>A grelha da campanha Dove</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Elemento</th><th>Análise</th></tr>
+    <tr><td><b>Tipo</b></td><td>Institucional / de marca · global · multicanal</td></tr>
+    <tr><td><b>Objetivo provável</b></td><td>Imagem e diferenciação face às outras marcas de cosmética</td></tr>
+    <tr><td><b>Público-alvo</b></td><td>Mulheres adultas</td></tr>
+    <tr><td><b>Mensagem</b></td><td>A beleza real está em todas as mulheres; autoestima</td></tr>
+    <tr><td><b>Apelo</b></td><td>Emocional</td></tr>
+    <tr><td><b>Ponto forte</b></td><td>Uma ideia clara e diferente, que gerou conversa e partilha</td></tr>
+    <tr><td><b>Ponto de discussão</b></td><td>Coerência entre a mensagem e o resto da comunicação da empresa</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 37 -->
+<section class="slide sep" data-sec="Projeto da agência" data-title="Separador: projeto">
+  <span class="tag">Projeto da agência · 40 minutos</span>
+  <h1>Analisar o setor do cliente</h1>
+  <p class="lead">Cada agência escolhe duas campanhas do setor do seu cliente — concorrentes diretos ou marcas de referência — e analisa-as com a grelha.</p>
+  
+</section>
+
+<!-- 38 -->
+<section class="slide" data-sec="Projeto da agência" data-title="Entregável de hoje">
+  <span class="tag">Entregável da sessão 2</span>
+  <h2>O que entregar hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>1. Grelha de duas campanhas</h3><ul class="l"><li>Fonte e data da recolha</li><li>Todos os elementos da grelha preenchidos</li><li>Capturas de ecrã ou fotografias</li></ul></div>
+    <div class="card"><h3>2. Três conclusões para o cliente</h3><ul class="l"><li>O que a concorrência faz bem</li><li>O que ninguém está a dizer</li><li>Uma ideia a explorar na nossa campanha</li></ul></div>
+  </div>
+  <p class="strip">Distribuição de papéis: o planeador de meios procura nas bibliotecas de anúncios; o copywriter analisa mensagens e slogans; o diretor de arte analisa o visual.</p>
+  
+</section>
+
+<!-- 39 -->
+<section class="slide" data-sec="Fecho" data-title="Ficha online">
+  <span class="tag">Ficha UC02763-S02 · 15 minutos · individual</span>
+  <h2>Ficha de trabalho online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como funciona</h3><ul class="l"><li>Abre a ligação dada pelo formador</li><li>Responde aos três grupos de questões</li><li>Não saias da página: as saídas ficam registadas</li><li>No fim, submete</li></ul></div>
+    <div class="poster"><h3>O que sai</h3><p>I. Campanhas e tipos de campanha<br>II. Objetivos da campanha<br>III. Recolher e analisar campanhas</p></div>
+  </div>
+  <p class="ans">Ligação da ficha: <a href="https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC02763-S02" target="_blank" rel="noopener"><b>abrir a ficha UC02763-S02</b></a><br><span class="small muted" style="word-break:break-all">https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC02763-S02</span></p>
+  
+</section>
+
+<!-- 40 -->
+<section class="slide" data-sec="Fecho" data-title="Síntese da sessão">
+  <span class="tag">Síntese</span>
+  <h2>Três ideias para levar</h2>
+  <div class="grid">
+    <div class="card"><div class="n">1</div><p>Uma campanha é um <b>conjunto coordenado</b> de peças com objetivo, público, período e mensagem comuns.</p></div>
+    <div class="card"><div class="n">2</div><p>Os objetivos vêm do plano de marketing e escrevem-se de forma <b>SMART</b>, para poderem ser medidos.</p></div>
+    <div class="card"><div class="n">3</div><p>Analisar campanhas do setor ajuda a <b>diferenciar</b> o cliente. Inspirar-se não é copiar.</p></div>
+  </div>
+  
+</section>
+
+<!-- 41 -->
+<section class="slide" data-sec="Fecho" data-title="Próxima sessão">
+  <span class="tag">Sessão 3</span>
+  <h2>Na próxima sessão</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Tema</h3><p>Segmentação de mercado e público-alvo: porque é que não falamos para toda a gente.</p></div>
+    <div class="poster"><h3>Tarefa da agência</h3><p>Descobrir quem são os clientes atuais do vosso cliente: idade, onde vivem, porque compram. Se possível, falem com o cliente ou observem a loja.</p></div>
+  </div>
+  
+</section>
+
+<!-- 42 -->
+<section class="slide" data-sec="Fecho" data-title="Sumário">
+  <span class="tag">Sumário · sessão 2</span>
+  <h2>Sumário</h2>
+  <p class="quote">Campanha publicitária: conceito, elementos e fases. Tipos de campanha segundo o objeto, o momento, a abordagem, o âmbito geográfico e os meios. Objetivos de campanha: relação com o plano de marketing, modelos AIDA e DAGMAR, objetivos SMART. Fontes para recolher campanhas e grelha de análise; apelos racionais e emocionais. Análise guiada de uma campanha. Projeto da agência: análise de campanhas do setor do cliente. Resolução da ficha de trabalho n.º 2.</p>
+  
+</section>
+
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — posto de trabalho em ordem.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

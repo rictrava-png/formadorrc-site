@@ -1,0 +1,9 @@
+{
+  // Site estático: o Cloudflare publica a pasta «site» tal como está (sem compilação).
+  "name": "ricardocarvalho-formacao",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page"
+  }
+}

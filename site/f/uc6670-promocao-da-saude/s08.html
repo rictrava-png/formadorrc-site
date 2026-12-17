@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ninguém se salva sozinho</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--paper:#F1F7F6;--card:#FFFFFF;--ink:#10302C;--muted:#4D6A66;--line:#CFE3DF;--cobalt:#0F766E;--sun:#F59E0B;--rose:#DC2626;--ok:#15803D;--cobalt-soft:#D5EFEB;--sun-soft:#FEF0D2;--blk:#134E4A;--f-display:"Outfit","Segoe UI",sans-serif;--f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--paper:#0B1716;--card:#12221F;--ink:#E4F2EF;--muted:#94B5AF;--line:#22403B;--cobalt:#4FD1C5;--sun:#FBBF24;--rose:#F87171;--ok:#4ADE80;--cobalt-soft:#123A35;--sun-soft:#3A2D0E;--blk:#0A2E2B;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0B1716;--card:#12221F;--ink:#E4F2EF;--muted:#94B5AF;--line:#22403B;--cobalt:#4FD1C5;--sun:#FBBF24;--rose:#F87171;--ok:#4ADE80;--cobalt-soft:#123A35;--sun-soft:#3A2D0E;--blk:#0A2E2B;color-scheme:dark}
+
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.25vw + .45vh,21px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);font-weight:600}
+h1,h2{font-family:var(--f-display);font-weight:400;line-height:1.02;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7.2vw,6.4rem)}
+h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+h3{font-size:1.08em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.18em;max-width:60ch}
+.muted{color:var(--muted)}
+mark{background:var(--sun);color:#121833;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--cobalt)}
+.small{font-size:.86em}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:1em 1.1em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.2em;line-height:1;color:var(--cobalt)}
+.poster{background:var(--blk);color:#fff;padding:1.1em 1.3em}
+.poster h3,.poster p{color:#fff}
+.quote{border-left:6px solid var(--sun);padding:.4em 0 .4em 1em;font-size:1.15em;max-width:62ch}
+.strip{background:var(--sun);color:#121833;padding:.6em 1em;font-weight:600}
+.strip *{color:#121833}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.6em .8em;vertical-align:top}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-size:clamp(3rem,10vw,9rem);line-height:.92;text-transform:uppercase}
+.cover .big span{color:var(--cobalt)}
+.sep{justify-content:center;background:var(--blk);color:#fff}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#fff}
+.sep p{color:#E4E9FF}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:5px solid var(--sun);padding:.7em 1em}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.45em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 14%,var(--card))}
+.fb{font-weight:600;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--cobalt);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--cobalt);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.6em .8em}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--cobalt)}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl div{padding:.7em .7em 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-11px;left:0;width:14px;height:14px;background:var(--sun);border:3px solid var(--ink)}
+.tl b{font-family:var(--f-display);font-weight:400;font-size:1.6em;display:block;color:var(--cobalt);margin-top:.2em}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);color:var(--cobalt);font-size:1.3em;width:1.3em}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--cobalt);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--cobalt);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+
+/* componentes comuns */
+.card .n,.tl b{font-family:var(--f-display);font-size:1.7em}
+.card{border-radius:16px}
+.quote{font-family:var(--f-display);font-size:1.35em;line-height:1.3}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--card));padding:.7em 1em}
+.tl{row-gap:26px}
+.cont{display:grid;gap:.5em}
+.cont .bar{height:22px;border-radius:11px;background:linear-gradient(90deg,var(--rose),var(--sun),var(--cobalt))}
+.cont .ends{display:flex;justify-content:space-between;gap:1em;font-family:var(--f-mono);font-size:.74em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.cam{border:2px solid var(--cobalt);border-radius:18px;padding:.6em .8em .8em;background:color-mix(in srgb,var(--cobalt) var(--m,6%),var(--card));font-size:.95em}
+.cam>b{display:block;margin-bottom:.45em;font-size:.95em}
+.cam.core{background:var(--cobalt);color:#fff;border-color:var(--cobalt);text-align:center;padding:.8em}
+.cam.core b{color:#fff;margin:0}
+.rk{display:grid;gap:.5em}
+.rk div{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:.8em;align-items:center}
+.rk i{display:block;height:1.1em;background:var(--rose);border-radius:6px;width:var(--w)}
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.72em;letter-spacing:.06em;text-transform:uppercase;padding:.15em .6em;border-radius:99px;background:var(--cobalt-soft);color:var(--cobalt);font-weight:600}
+.pill.r{background:color-mix(in srgb,var(--rose) 14%,var(--card));color:var(--rose)}
+
+/* tema desta sessão */
+
+h1,h2{font-family:var(--f-display);font-weight:800;letter-spacing:-.01em;line-height:1.04;text-transform:none}
+h1{font-size:clamp(2.3rem,5.6vw,4.8rem)} h2{font-size:clamp(1.7rem,3.2vw,2.8rem)}
+.cover{background:linear-gradient(120deg,var(--paper) 50%,var(--cobalt-soft))}
+.cover .big{font-family:var(--f-display);font-weight:800;font-size:clamp(3rem,8.6vw,7.6rem);line-height:.94}
+.cover .big span{color:var(--cobalt)}
+.card{border-radius:14px;border:1px solid var(--line);border-left:6px solid var(--sun)}
+.poster{border-radius:14px}
+.sep{background:var(--blk);background-image:radial-gradient(circle at 15% 85%,rgba(245,158,11,.22),transparent 40%)}
+.sep .tag{color:var(--sun)}
+.org{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.org div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:.75em .9em}
+.org b{display:block;font-family:var(--f-display);font-size:1.05em;color:var(--cobalt)}
+.org span{font-size:.9em}
+.axes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.axes>div{border-radius:16px;padding:1em;color:#fff}
+.axes h3{color:#fff;font-family:var(--f-display);font-size:1.3em}
+.axes p{color:#effaf8}
+
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <span class="tag">UC 6670 · Promoção da saúde · Sessão 8 de 8 · 4h</span>
+  <div class="big">Ninguém se salva <span>sozinho</span></div>
+  <p class="lead">Organizações da sociedade civil na prevenção, no combate à doença e no apoio às pessoas — e síntese final da UC.</p>
+  <p class="muted small">Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 240 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 110 min · Organizações</h3><ul class="l">
+      <li>Revisão da sessão 7 — 10′</li>
+      <li>Sociedade civil, terceiro setor e voluntariado — 30′</li>
+      <li>Organizações por área — 45′</li>
+      <li>Para onde encaminhar? (casos) — 25′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 115 min · Projeto e síntese</h3><ul class="l">
+      <li>Trabalho de grupo: ficha de uma organização — 30′</li>
+      <li>Apresentações — 25′</li>
+      <li>Revisão da UC — 25′</li>
+      <li>Ficha final online — 30′ · Balanço e sumário — 5′</li></ul></div>
+  </div>
+  <p class="muted small">Intervalo de 15 minutos entre os blocos (total: 240 minutos).</p>
+  
+</section>
+
+<section class="slide" data-sec="Abertura" data-title="Revisão da sessão 7">
+  <span class="tag">Revisão · toca no cartão</span>
+  <h2>Lembras-te da sessão 7?</h2>
+  <div class="grid g3">
+    <button class="flip"><b>I=I</b><span class="back">Indetetável = Intransmissível: com carga viral indetetável, o VIH não se transmite por via sexual.</span></button>
+    <button class="flip"><b>Os 3 F do AVC</b><span class="back">Face, Força, Fala — e ligar 112.</span></button>
+    <button class="flip"><b>Fatores de risco comuns às doenças crónicas</b><span class="back">Tabaco, álcool, alimentação inadequada e inatividade física.</span></button>
+  </div>
+  <p class="strip">Hoje: quem, para além dos serviços públicos, ajuda a prevenir e a enfrentar estas doenças?</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Sociedade civil" data-title="Separador: sociedade civil">
+  <span class="tag">Parte 1</span>
+  <h1>O que é a sociedade civil?</h1>
+  <p class="lead">Organizações, terceiro setor e voluntariado.</p>
+  
+</section>
+
+<section class="slide" data-sec="Sociedade civil" data-title="Três setores">
+  <span class="tag">Quem atua na saúde</span>
+  <h2>Estado, mercado e sociedade civil</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Setor público</h3><p>Estado: SNS, DGS, ICAD, autarquias. Garante o acesso universal à saúde.</p></div>
+    <div class="card"><h3>Setor privado</h3><p>Empresas com fins lucrativos: hospitais e clínicas privadas, farmácias, laboratórios.</p></div>
+    <div class="card" style="border-left-color:var(--cobalt)"><h3>Terceiro setor (sociedade civil)</h3><p>Organizações <b>sem fins lucrativos</b>, criadas por cidadãos: associações, fundações, IPSS, misericórdias, cooperativas, grupos de ajuda mútua.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Sociedade civil" data-title="Tipos de organizações">
+  <span class="tag">Formas jurídicas mais comuns · toca no cartão</span>
+  <h2>Tipos de organizações</h2>
+  <div class="grid g3">
+    <button class="flip"><b>Associação</b><span class="back">Pessoas que se juntam com um objetivo comum (ex.: associações de doentes, de familiares, de moradores).</span></button>
+    <button class="flip"><b>IPSS</b><span class="back">Instituição Particular de Solidariedade Social: sem fins lucrativos, com objetivos de solidariedade social; pode ter acordos de cooperação com o Estado.</span></button>
+    <button class="flip"><b>Misericórdia</b><span class="back">Santas Casas da Misericórdia: instituições centenárias com respostas sociais e de saúde (lares, cuidados continuados, hospitais).</span></button>
+    <button class="flip"><b>Fundação</b><span class="back">Património afeto a um fim de interesse social (ex.: investigação, prevenção).</span></button>
+    <button class="flip"><b>ONG</b><span class="back">Organização não governamental, muitas vezes com atuação nacional e internacional (ex.: saúde, ajuda humanitária).</span></button>
+    <button class="flip"><b>Grupo de ajuda mútua</b><span class="back">Pessoas com o mesmo problema que se apoiam umas às outras (ex.: Alcoólicos Anónimos).</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Sociedade civil" data-title="Três papéis">
+  <span class="tag">O que diz o referencial da UC</span>
+  <h2>Três papéis da sociedade civil na saúde</h2>
+  <div class="axes">
+    <div style="background:#0F766E"><h3>Prevenir riscos</h3><p>Campanhas, educação para a saúde, rastreios, distribuição de preservativos, programas nas escolas.</p></div>
+    <div style="background:#B45309"><h3>Combater a doença</h3><p>Apoio à investigação, testes, encaminhamento, advocacia por melhores tratamentos e políticas.</p></div>
+    <div style="background:#1E3A8A"><h3>Apoiar as pessoas</h3><p>Apoio psicológico, social, jurídico e económico a doentes, pessoas com dependências e famílias.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Sociedade civil" data-title="Porque são importantes">
+  <span class="tag">Valor acrescentado</span>
+  <h2>Porque são importantes?</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Chegam onde o Estado não chega</h3><p>Proximidade, equipas de rua, horários alargados, linguagem próxima das pessoas.</p></div>
+    <div class="card"><h3>Dão voz aos doentes</h3><p>Defendem direitos, combatem o estigma e influenciam as políticas de saúde.</p></div>
+    <div class="card"><h3>Experiência partilhada</h3><p>Quem já passou pelo problema ajuda quem está a passar (pares).</p></div>
+    <div class="card"><h3>Parceria com o SNS</h3><p>Trabalham em rede com centros de saúde, hospitais, escolas e autarquias.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Sociedade civil" data-title="Voluntariado">
+  <span class="tag">Lei n.º 71/98 · Bases do enquadramento jurídico do voluntariado</span>
+  <h2>Voluntariado: também posso ajudar</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O que é</h3><p>Conjunto de ações de interesse social e comunitário, realizadas de forma <b>desinteressada</b> (sem remuneração), no âmbito de projetos de organizações.</p></div>
+    <div class="card"><h3>Exemplos na saúde</h3><ul class="l"><li>Acompanhar doentes em hospitais</li><li>Campanhas de recolha de fundos e de sensibilização</li><li>Apoio a idosos isolados</li><li>Equipas de prevenção em festivais</li></ul></div>
+  </div>
+  <p class="ans">O voluntário tem direitos (formação, seguro, cartão de identificação) e deveres (respeito, sigilo, assiduidade).</p>
+  
+</section>
+
+<section class="slide" data-sec="Sociedade civil" data-title="Como colaborar">
+  <span class="tag">Participação cidadã</span>
+  <h2>Como posso colaborar?</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Tempo</h3><p>Voluntariado regular ou pontual (campanhas, eventos, acompanhamento).</p></div>
+    <div class="card"><h3>Recursos</h3><p>Donativos; quotas de associado; <b>consignação de 1% do IRS</b> a uma instituição elegível, sem custo para o contribuinte.</p></div>
+    <div class="card"><h3>Voz</h3><p>Divulgar campanhas fiáveis, combater o estigma, participar em associações de doentes ou de moradores.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Sociedade civil" data-title="Direitos dos utentes">
+  <span class="tag">Lei n.º 15/2014 · direitos e deveres do utente dos serviços de saúde</span>
+  <h2>As associações e os direitos dos doentes</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Alguns direitos do utente</h3><ul class="l"><li>Escolher e ser informado</li><li>Consentimento informado para tratamentos</li><li>Confidencialidade dos dados de saúde</li><li>Acompanhamento (ex.: nas urgências e no internamento)</li><li>Apresentar reclamações e sugestões</li></ul></div>
+    <div class="card"><h3>O papel das associações</h3><p>Informam os doentes sobre os seus direitos, representam-nos junto das entidades de saúde e participam na definição de políticas.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Sociedade civil" data-title="Quiz: público, privado ou terceiro setor">
+  <span class="tag">Mini-quiz · em que setor?</span>
+  <h2>Público, privado ou terceiro setor?</h2>
+  <div class="grid g2">
+    <div class="quiz" data-ok="Certo: o centro de saúde é do SNS." data-ko="Pertence ao Serviço Nacional de Saúde."><p><b>1.</b> Centro de saúde</p><div class="opts"><button class="opt" data-ok>Público</button><button class="opt">Privado</button><button class="opt">Terceiro setor</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: é uma associação sem fins lucrativos." data-ko="É uma organização de cidadãos sem fins lucrativos."><p><b>2.</b> Associação de doentes com diabetes</p><div class="opts"><button class="opt">Público</button><button class="opt">Privado</button><button class="opt" data-ok>Terceiro setor</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo." data-ko="É uma empresa com fins lucrativos."><p><b>3.</b> Clínica privada</p><div class="opts"><button class="opt">Público</button><button class="opt" data-ok>Privado</button><button class="opt">Terceiro setor</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: as misericórdias são instituições de solidariedade social." data-ko="É uma instituição sem fins lucrativos."><p><b>4.</b> Santa Casa da Misericórdia</p><div class="opts"><button class="opt">Público</button><button class="opt">Privado</button><button class="opt" data-ok>Terceiro setor</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Organizações por área" data-title="Separador: organizações por área">
+  <span class="tag">Parte 2</span>
+  <h1>Quem faz o quê em Portugal</h1>
+  <p class="lead">Organizações por área, ligadas às sessões da UC.</p>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Cancro">
+  <span class="tag">Ligação à sessão 7 · cancro</span>
+  <h2>Cancro</h2>
+  <div class="org">
+    <div><b>Liga Portuguesa Contra o Cancro (LPCC)</b><span>Prevenção e educação para a saúde, rastreios em parceria com o SNS, apoio social e emocional a doentes e famílias, voluntariado hospitalar, apoio à investigação. Linha Cancro.</span></div>
+    <div><b>Associações de doentes</b><span>Associações dedicadas a tipos específicos de cancro (mama, próstata, leucemias…): informação, grupos de apoio, defesa de direitos.</span></div>
+  </div>
+  <p class="ans">Papéis: prevenir (campanhas, rastreios) · combater (investigação) · apoiar (doentes e famílias).</p>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="VIH, hepatites e IST">
+  <span class="tag">Ligação à sessão 7 · VIH, hepatites e IST</span>
+  <h2>VIH, hepatites e IST</h2>
+  <div class="org">
+    <div><b>Abraço</b><span>Associação de apoio a pessoas com VIH/sida: apoio psicossocial, testes rápidos, prevenção e combate ao estigma.</span></div>
+    <div><b>GAT — Grupo de Ativistas em Tratamentos</b><span>Organização de base comunitária: centros de rastreio (ex.: CheckpointLX), acesso à PrEP, defesa de direitos.</span></div>
+    <div><b>Médicos do Mundo e outras ONG</b><span>Saúde junto de populações vulneráveis: pessoas sem-abrigo, migrantes, trabalhadores do sexo.</span></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Dependências">
+  <span class="tag">Ligação às sessões 4 e 5 · dependências</span>
+  <h2>Álcool, drogas e jogo</h2>
+  <div class="org">
+    <div><b>Alcoólicos Anónimos</b><span>Grupos de ajuda mútua para quem quer deixar de beber. Gratuito e anónimo.</span></div>
+    <div><b>Al-Anon</b><span>Grupos para familiares e amigos de pessoas com problemas de álcool.</span></div>
+    <div><b>Narcóticos Anónimos</b><span>Ajuda mútua para pessoas com dependência de drogas.</span></div>
+    <div><b>Jogadores Anónimos</b><span>Ajuda mútua para pessoas com problemas de jogo.</span></div>
+    <div><b>IPSS e associações de redução de riscos</b><span>Equipas de rua, programas de consumo vigiado, comunidades terapêuticas (muitas com acordos com o ICAD).</span></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Doenças crónicas">
+  <span class="tag">Ligação às sessões 2, 3 e 7 · doenças crónicas</span>
+  <h2>Diabetes, coração, AVC, demências</h2>
+  <div class="org">
+    <div><b>APDP — Associação Protectora dos Diabéticos de Portugal</b><span>Fundada em 1926: consultas, educação terapêutica, formação e defesa das pessoas com diabetes.</span></div>
+    <div><b>Fundação Portuguesa de Cardiologia</b><span>Prevenção das doenças cardiovasculares: campanhas, rastreios de tensão e colesterol, educação.</span></div>
+    <div><b>Associações de sobreviventes de AVC</b><span>Apoio a doentes e cuidadores, reabilitação, sensibilização para os sinais de AVC.</span></div>
+    <div><b>Alzheimer Portugal</b><span>Apoio a pessoas com demência e aos seus cuidadores; informação e formação.</span></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Sexualidade e violência">
+  <span class="tag">Ligação à sessão 6 · sexualidade, planeamento familiar e violência</span>
+  <h2>Saúde sexual e reprodutiva e apoio à vítima</h2>
+  <div class="org">
+    <div><b>APF — Associação para o Planeamento da Família</b><span>Desde 1967: educação sexual, formação, projetos com jovens, defesa dos direitos sexuais e reprodutivos.</span></div>
+    <div><b>APAV — Associação Portuguesa de Apoio à Vítima</b><span>Apoio gratuito e confidencial a vítimas de crime, incluindo violência doméstica e sexual.</span></div>
+    <div><b>Casas de abrigo e associações de mulheres</b><span>Acolhimento e apoio a vítimas de violência doméstica, em rede com a CIG.</span></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Apoio social e humanitário">
+  <span class="tag">Ligação à sessão 1 · determinantes sociais</span>
+  <h2>Apoio social, alimentar e humanitário</h2>
+  <div class="org">
+    <div><b>Cruz Vermelha Portuguesa</b><span>Desde 1865: emergência e socorro, formação em primeiros socorros, apoio social e humanitário.</span></div>
+    <div><b>AMI — Assistência Médica Internacional</b><span>Ação médica e social em Portugal e no estrangeiro; centros sociais e apoio a pessoas sem-abrigo.</span></div>
+    <div><b>Banco Alimentar Contra a Fome</b><span>Recolha e distribuição de alimentos a instituições que apoiam pessoas carenciadas.</span></div>
+    <div><b>Misericórdias e IPSS locais</b><span>Lares, apoio domiciliário, cuidados continuados, cantinas sociais.</span></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Saúde mental">
+  <span class="tag">Ligação às sessões 3 e 7 · saúde mental</span>
+  <h2>Saúde mental</h2>
+  <div class="org">
+    <div><b>Associações de pessoas com doença mental e familiares</b><span>Grupos de apoio, reabilitação psicossocial, combate ao estigma (ex.: ENCONTRAR+SE).</span></div>
+    <div><b>Linhas de apoio emocional</b><span>Linhas telefónicas de escuta, geridas por voluntários formados.</span></div>
+    <div><b>Serviço público</b><span>Linha SNS 24 (808 24 24 24) com aconselhamento psicológico; médico de família; 112 em perigo imediato.</span></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Cuidadores informais">
+  <span class="tag">Lei n.º 100/2019 · Estatuto do Cuidador Informal</span>
+  <h2>Quem cuida também precisa de apoio</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Quem são</h3><p>Familiares ou pessoas próximas que cuidam, sem remuneração, de alguém em situação de dependência (doença crónica, demência, deficiência, idade avançada).</p></div>
+    <div class="card"><h3>Apoios</h3><ul class="l"><li>Reconhecimento do estatuto (Segurança Social)</li><li>Medidas de apoio e descanso do cuidador</li><li>Associações de cuidadores e de doentes: informação, formação, grupos de apoio</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Redes locais">
+  <span class="tag">Trabalho em rede no concelho</span>
+  <h2>A rede local de apoio</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Rede Social</h3><p>Em cada concelho, o Conselho Local de Ação Social junta câmara, juntas, Segurança Social, centro de saúde, escolas e IPSS.</p></div>
+    <div class="card"><h3>Unidades de saúde</h3><p>Centros de saúde e unidades de cuidados na comunidade trabalham com as associações locais.</p></div>
+    <div class="card"><h3>Escolas e empresas</h3><p>Parcerias para educação para a saúde e voluntariado.</p></div>
+  </div>
+  <p class="ans">Atividade: no quadro, construir o mapa de recursos do concelho onde decorre a formação.</p>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Encontrar organizações">
+  <span class="tag">Literacia em saúde</span>
+  <h2>Como encontrar e avaliar uma organização</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Onde procurar</h3><ul class="l"><li>Centro de saúde e assistente social</li><li>Câmara municipal e junta de freguesia (redes sociais locais)</li><li>Sítios do SNS 24, da DGS e do ICAD</li><li>Carta Social (respostas sociais registadas)</li></ul></div>
+    <div class="card"><h3>Sinais de confiança</h3><ul class="l"><li>Estatuto legal conhecido (associação, IPSS…)</li><li>Contactos e morada identificados</li><li>Não promete curas nem pede pagamentos abusivos</li><li>Trabalha em articulação com os serviços de saúde</li></ul></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Classificar os papéis">
+  <span class="tag">Mini-quiz · que papel?</span>
+  <h2>Prevenir, combater ou apoiar?</h2>
+  <div class="grid g2">
+    <div class="quiz" data-ok="Certo: é prevenção." data-ko="Quer evitar que o problema aconteça."><p><b>1.</b> Campanha de sensibilização sobre o sal numa escola</p><div class="opts"><button class="opt" data-ok>Prevenir</button><button class="opt">Combater</button><button class="opt">Apoiar</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: apoio a quem já está doente e à família." data-ko="Dirige-se a quem já vive com a doença."><p><b>2.</b> Grupo de apoio para cuidadores de pessoas com demência</p><div class="opts"><button class="opt">Prevenir</button><button class="opt">Combater</button><button class="opt" data-ok>Apoiar</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: financiar investigação é combater a doença." data-ko="Procura novos tratamentos."><p><b>3.</b> Bolsa para investigação de um novo tratamento</p><div class="opts"><button class="opt">Prevenir</button><button class="opt" data-ok>Combater</button><button class="opt">Apoiar</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: é prevenção de riscos." data-ko="Quer evitar infeções."><p><b>4.</b> Distribuição de preservativos num festival</p><div class="opts"><button class="opt" data-ok>Prevenir</button><button class="opt">Combater</button><button class="opt">Apoiar</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Para onde encaminhar">
+  <span class="tag">Estudo de casos · em pares · 15 minutos</span>
+  <h2>Para onde encaminhar?</h2>
+  <div class="grid g3">
+    <div class="poster"><h3>Caso 1</h3><p>A D. Fátima, 66 anos, foi diagnosticada com diabetes tipo 2 e sente-se perdida com a alimentação e a medicação.</p></div>
+    <div class="poster"><h3>Caso 2</h3><p>O Hugo, 29 anos, teve uma relação sem preservativo há 2 dias e está preocupado com o VIH.</p></div>
+    <div class="poster"><h3>Caso 3</h3><p>A família do Sr. Manuel, 58 anos, está preocupada: ele bebe todos os dias e já perdeu o emprego.</p></div>
+    <div class="poster"><h3>Caso 4</h3><p>A Joana, 35 anos, terminou os tratamentos de um cancro e quer apoio para regressar ao trabalho e falar com quem passou pelo mesmo.</p></div>
+    <div class="poster"><h3>Caso 5</h3><p>O Sr. Armindo, 80 anos, vive sozinho numa aldeia, come mal e tem dificuldade em ir às consultas.</p></div>
+    <div class="poster"><h3>Caso 6</h3><p>A Marta, 22 anos, está numa relação em que é controlada e ameaçada.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Organizações por área" data-title="Soluções dos casos">
+  <span class="tag">Uma proposta de encaminhamento</span>
+  <h2>Soluções possíveis</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Caso</th><th>Serviço público</th><th>Sociedade civil</th></tr>
+    <tr><td>1. D. Fátima (diabetes)</td><td>Médico e enfermeiro de família</td><td>APDP (educação terapêutica)</td></tr>
+    <tr><td>2. Hugo (exposição ao VIH)</td><td><b>Urgência hospitalar já (PEP até 72 h)</b>; SNS 24</td><td>GAT, Abraço (teste e aconselhamento depois)</td></tr>
+    <tr><td>3. Sr. Manuel (álcool)</td><td>Médico de família; ICAD</td><td>Alcoólicos Anónimos; Al-Anon para a família</td></tr>
+    <tr><td>4. Joana (pós-cancro)</td><td>Hospital; médico de família</td><td>LPCC; associações de doentes</td></tr>
+    <tr><td>5. Sr. Armindo (isolamento)</td><td>Centro de saúde; Segurança Social; junta</td><td>Misericórdia ou IPSS local (apoio domiciliário)</td></tr>
+    <tr><td>6. Marta (violência)</td><td>112; 800 202 148</td><td>APAV; associações de apoio à vítima</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide sep" data-sec="Intervalo" data-title="Intervalo">
+  <span class="tag">Pausa · 15 minutos</span>
+  <h1>Intervalo</h1>
+  <p class="lead">No regresso: trabalho de grupo sobre as organizações que pesquisaram.</p>
+  
+</section>
+
+<section class="slide sep" data-sec="Projeto" data-title="Separador: projeto">
+  <span class="tag">Parte 3</span>
+  <h1>Ficha de uma organização</h1>
+  <p class="lead">Trabalho de grupo e apresentações.</p>
+  
+</section>
+
+<section class="slide" data-sec="Projeto" data-title="Instruções do projeto">
+  <span class="tag">Trabalho de grupo · 30 minutos</span>
+  <h2>A ficha da organização</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Conteúdo (um diapositivo, cartaz ou folha A4)</h3><ol class="order done"><li><span>Nome, tipo de organização e ano de criação</span></li><li><span>Área de saúde e público a quem se dirige</span></li><li><span>O que faz: prevenir, combater, apoiar (exemplos)</span></li><li><span>Como se contacta e onde atua</span></li><li><span>Como se pode colaborar (voluntariado, doações)</span></li><li><span>Fonte consultada e data</span></li></ol></div>
+    <div class="poster"><h3>Apresentação</h3><p>3 minutos por grupo. Terminar com uma frase: «Recomendávamos esta organização a…»</p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Projeto" data-title="Exemplo de ficha">
+  <span class="tag">Exemplo de ficha (para orientar)</span>
+  <h2>Exemplo: Cruz Vermelha Portuguesa</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Campo</th><th>Exemplo</th></tr>
+    <tr><td>Tipo e ano</td><td>Instituição humanitária, sem fins lucrativos; fundada em 1865</td></tr>
+    <tr><td>Área e público</td><td>Socorro e emergência, saúde, apoio social; toda a população, sobretudo pessoas vulneráveis</td></tr>
+    <tr><td>Prevenir · combater · apoiar</td><td>Formação em primeiros socorros · emergência pré-hospitalar · apoio social e humanitário</td></tr>
+    <tr><td>Contacto e onde atua</td><td>Sítio oficial; delegações em todo o país</td></tr>
+    <tr><td>Como colaborar</td><td>Voluntariado, donativos, formação</td></tr>
+    <tr><td>Fonte</td><td>Sítio oficial da Cruz Vermelha Portuguesa (data da consulta)</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="Projeto" data-title="Critérios de avaliação">
+  <span class="tag">Grelha de avaliação do projeto</span>
+  <h2>Como vai ser avaliado</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Critério</th><th>O que se espera</th></tr>
+    <tr><td>Rigor da informação</td><td>Dados corretos, confirmados em fonte oficial</td></tr>
+    <tr><td>Papéis da organização</td><td>Identifica ações de prevenção, combate à doença e/ou apoio</td></tr>
+    <tr><td>Utilidade</td><td>Explica a quem se dirige e como se contacta</td></tr>
+    <tr><td>Comunicação</td><td>Apresentação clara, no tempo previsto, com participação de todos</td></tr>
+    <tr><td>Trabalho em equipa</td><td>Divisão de tarefas e cooperação</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="Projeto" data-title="Apresentações">
+  <span class="tag">Apresentações · 25 minutos</span>
+  <h2>Os grupos apresentam</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Quem apresenta</h3><p>3 minutos por grupo; todos os elementos participam.</p></div>
+    <div class="card"><h3>Quem ouve</h3><p>Anota uma organização que não conhecia e uma situação em que a recomendaria.</p></div>
+    <div class="card"><h3>Feedback</h3><p>Uma coisa forte e uma sugestão, de forma construtiva.</p></div>
+  </div>
+  
+</section>
+
+<section class="slide sep" data-sec="Revisão da UC" data-title="Separador: revisão da UC">
+  <span class="tag">Parte 4</span>
+  <h1>A UC em oito sessões</h1>
+  <p class="lead">Revisão, ficha final e balanço.</p>
+  
+</section>
+
+<section class="slide" data-sec="Revisão da UC" data-title="O percurso da UC">
+  <span class="tag">Referencial da UFCD 6670 · 25 horas</span>
+  <h2>O nosso percurso</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Sessão</th><th>Tema</th><th>Ideia-chave</th></tr>
+    <tr><td>1</td><td>Saúde, promoção e prevenção</td><td>Saúde é bem-estar; depende de muitos determinantes</td></tr>
+    <tr><td>2</td><td>Alimentação racional e desvios</td><td>Completa, equilibrada e variada: a Roda dos Alimentos</td></tr>
+    <tr><td>3</td><td>Atividade física e repouso</td><td>150 minutos por semana; 7–9 horas de sono</td></tr>
+    <tr><td>4</td><td>Tabaco e álcool</td><td>Legal não é inofensivo; deixar de fumar compensa sempre</td></tr>
+    <tr><td>5</td><td>Toxicodependências</td><td>A dependência é uma doença; tratar em vez de punir</td></tr>
+    <tr><td>6</td><td>Sexualidade e planeamento familiar</td><td>Consentimento e dupla proteção</td></tr>
+    <tr><td>7</td><td>IST, sida e doenças da atualidade</td><td>Testar, tratar, prevenir; reconhecer o AVC</td></tr>
+    <tr><td>8</td><td>Organizações da sociedade civil</td><td>Ninguém se salva sozinho</td></tr>
+  </table></div>
+  
+</section>
+
+<section class="slide" data-sec="Revisão da UC" data-title="Cartões de revisão">
+  <span class="tag">Revisão · toca no cartão</span>
+  <h2>Perguntas rápidas</h2>
+  <div class="grid g3">
+    <button class="flip"><b>Os quatro campos de Lalonde</b><span class="back">Biologia humana, ambiente, estilo de vida, organização dos cuidados de saúde.</span></button>
+    <button class="flip"><b>Os 3 maiores grupos da Roda</b><span class="back">Cereais e derivados, tubérculos (28%); hortícolas (23%); fruta (20%).</span></button>
+    <button class="flip"><b>Bebida-padrão</b><span class="back">Cerca de 10 g de álcool puro (imperial, copo de vinho, dose de destilada).</span></button>
+    <button class="flip"><b>Três grupos de drogas</b><span class="back">Depressoras, estimulantes e perturbadoras.</span></button>
+    <button class="flip"><b>Contraceção de emergência</b><span class="back">Pílula (sem receita na farmácia, o mais cedo possível) ou DIU de cobre até 5 dias.</span></button>
+    <button class="flip"><b>PEP</b><span class="back">Profilaxia pós-exposição ao VIH: urgência hospitalar até 72 horas.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Revisão da UC" data-title="Quiz de revisão">
+  <span class="tag">Quiz de revisão</span>
+  <h2>Mais quatro</h2>
+  <div class="grid g2">
+    <div class="quiz" data-ok="Certo: prevenção primária." data-ko="Evita que a doença apareça."><p><b>1.</b> Vacinar é prevenção…</p><div class="opts"><button class="opt" data-ok>Primária</button><button class="opt">Secundária</button><button class="opt">Terciária</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo." data-ko="A OMS recomenda menos de 5 g."><p><b>2.</b> Sal por dia (OMS, adulto)</p><div class="opts"><button class="opt" data-ok>&lt; 5 g</button><button class="opt">&lt; 15 g</button><button class="opt">&lt; 25 g</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: é crime a partir de 1,2 g/l." data-ko="Revê a sessão 4."><p><b>3.</b> Conduzir com alcoolemia a partir de… é crime</p><div class="opts"><button class="opt">0,5 g/l</button><button class="opt">0,8 g/l</button><button class="opt" data-ok>1,2 g/l</button></div><p class="fb"></p></div>
+    <div class="quiz" data-ok="Certo: o preservativo." data-ko="Só um método protege das IST."><p><b>4.</b> Método que protege da gravidez e das IST</p><div class="opts"><button class="opt">Pílula</button><button class="opt" data-ok>Preservativo</button><button class="opt">DIU</button></div><p class="fb"></p></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Revisão da UC" data-title="Mitos e factos da UC">
+  <span class="tag">Revisão · verdade ou mito?</span>
+  <h2>Mitos de toda a UC</h2>
+  <div class="grid g2">
+    <button class="flip"><b>«A fruta à noite engorda.»</b><span class="back">Mito (sessão 2). O valor energético não muda com a hora.</span></button>
+    <button class="flip"><b>«O álcool ajuda a dormir.»</b><span class="back">Mito (sessões 3 e 4). Fragmenta o sono.</span></button>
+    <button class="flip"><b>«Descriminalizar é legalizar.»</b><span class="back">Mito (sessão 5). O consumo continua proibido; o tráfico é crime.</span></button>
+    <button class="flip"><b>«Na primeira vez não se engravida.»</b><span class="back">Mito (sessão 6).</span></button>
+    <button class="flip"><b>«Percebe-se pela cara quem tem uma IST.»</b><span class="back">Mito (sessão 7). Só o teste diz.</span></button>
+    <button class="flip"><b>«As associações substituem o SNS.»</b><span class="back">Mito (sessão 8). Complementam os serviços públicos e trabalham em rede.</span></button>
+  </div>
+  
+</section>
+
+<section class="slide" data-sec="Revisão da UC" data-title="O meu plano de saúde">
+  <span class="tag">Reflexão individual · privada</span>
+  <h2>O meu plano de saúde para os próximos meses</h2>
+  <div data-check="chk8" class="grid g2">
+    <label class="chk"><input type="checkbox"><span>Comer mais hortícolas, fruta e leguminosas; menos sal e açúcar.</span></label>
+    <label class="chk"><input type="checkbox"><span>Chegar aos 150 minutos de atividade física por semana.</span></label>
+    <label class="chk"><input type="checkbox"><span>Dormir 7 a 9 horas, com horários regulares.</span></label>
+    <label class="chk"><input type="checkbox"><span>Reduzir ou deixar o tabaco e o álcool (com ajuda, se precisar).</span></label>
+    <label class="chk"><input type="checkbox"><span>Pôr as vacinas, os rastreios e os testes em dia.</span></label>
+    <label class="chk"><input type="checkbox"><span>Guardar os contactos: 112, SNS 24 e uma organização de apoio.</span></label>
+  </div>
+  <p id="chk8" class="ans"></p>
+  
+</section>
+
+<section class="slide" data-sec="Revisão da UC" data-title="Regresso ao barómetro">
+  <span class="tag">Regresso à sessão 1</span>
+  <h2>Concordo, discordo… e agora?</h2>
+  <ol class="order done">
+    <li><span>«Estar saudável é não estar doente.»</span></li>
+    <li><span>«A saúde depende sobretudo da sorte e dos genes.»</span></li>
+    <li><span>«Se me sinto bem, não preciso de ir ao médico.»</span></li>
+    <li><span>«Cuidar da saúde é só responsabilidade de cada pessoa.»</span></li>
+    <li><span>«Se vi na internet, deve ser verdade.»</span></li>
+  </ol>
+  
+</section>
+
+<section class="slide" data-sec="Revisão da UC" data-title="Ficha online">
+  <span class="tag">Avaliação formativa · 30 minutos</span>
+  <h2>Ficha de trabalho online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como funciona</h3><ul class="l"><li>Abre a ligação dada pelo formador</li><li>Responde a todos os grupos de questões</li><li>Não saias da página: as saídas ficam registadas</li><li>No fim, submete</li></ul></div>
+    <div class="poster"><h3>O que sai</h3><p>I. Organizações da sociedade civil<br>II. Comportamentos e prevenção (sessões 1 a 5)<br>III. Sexualidade, IST e doenças da atualidade (sessões 6 e 7)</p></div>
+  </div>
+  <p class="ans">Ligação da ficha: <a href="https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S08" target="_blank" rel="noopener"><b>abrir a ficha UC6670-S08</b></a><br><span class="small muted" style="word-break:break-all">https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UC6670-S08</span></p>
+  
+</section>
+
+<section class="slide" data-sec="Revisão da UC" data-title="Balanço da UC">
+  <span class="tag">Autoavaliação e balanço · 5 minutos</span>
+  <h2>O que levo desta UC</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Uma coisa que aprendi</h3><p class="muted">e que não sabia antes da sessão 1.</p></div>
+    <div class="card"><h3>Uma mudança</h3><p class="muted">que já fiz ou que quero fazer na minha saúde.</p></div>
+    <div class="card"><h3>Um recurso</h3><p class="muted">que vou guardar (contacto, organização, linha).</p></div>
+  </div>
+  <p class="strip">Obrigado pela participação. Cuidem de vós e uns dos outros.</p>
+  
+</section>
+
+<section class="slide" data-sec="Revisão da UC" data-title="Sumário">
+  <span class="tag">Sumário · sessão 8</span>
+  <h2>Sumário</h2>
+  <p class="quote">Sociedade civil e terceiro setor: tipos de organizações, papéis na prevenção de riscos, no combate à doença e no apoio a pessoas com patologias ou dependências; voluntariado. Organizações por área (cancro; VIH, hepatites e IST; dependências; doenças crónicas; saúde sexual e reprodutiva e apoio à vítima; apoio social; saúde mental). Encaminhamento de casos. Trabalho de grupo e apresentações. Revisão da UC. Ficha de trabalho final. Balanço da UC.</p>
+  
+</section>
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — tudo assinalado.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>

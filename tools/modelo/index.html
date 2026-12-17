@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ricardo Carvalho">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/portal.css">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+<script type="module" src="assets/js/portal.js"></script>
+<title>Ricardo Carvalho · Formação</title>
+<meta name="description" content="Materiais de apoio às sessões de formação de Ricardo Carvalho: apresentações interativas e documentos.">
+</head>
+<body data-pagina="inicio">
+<header class="topo"><div class="envolve">
+  <a class="marca" href="index.html"><span class="marca__mono">RC</span><span class="marca__nome"><span data-formador>Ricardo Carvalho</span><small>Formação</small></span></a>
+  <nav><a href="index.html#formacoes"><i data-lucide="library"></i><span class="txt">Formações</span></a></nav>
+</div></header>
+<main>
+  <section class="destaque"><div class="envolve">
+    <span class="destaque__etiqueta">Portal de formação</span>
+    <h1>Aprender fazendo, sessão a sessão.</h1>
+    <p class="destaque__sub"><span id="formador-nome"></span> · <span id="formador-titulo"></span></p>
+    <p class="lead" id="formador-resumo"></p>
+    <div class="numeros" id="numeros"></div>
+  </div></section>
+  <section class="seccao" id="formacoes"><div class="envolve">
+    <div class="seccao__cab"><h2>Formações</h2><p>Escolha a formação para ver as sessões, as fichas e os materiais.</p></div>
+    <div class="ferramentas">
+      <label class="busca"><i data-lucide="search"></i><input id="busca" type="search" placeholder="Procurar formação, código ou entidade" aria-label="Procurar formação"></label>
+      <div class="filtros" id="filtros" role="group" aria-label="Filtrar por área"></div>
+    </div>
+    <div class="cursos" id="lista-cursos"></div>
+    <p class="vazio" id="sem-resultados" hidden>Nenhuma formação corresponde à pesquisa.</p>
+  </div></section>
+</main>
+<footer class="rodape"><div class="envolve">
+  <span>© <span id="ano">2026</span> <span data-formador>Ricardo Carvalho</span>. Todos os direitos reservados.</span>
+  <span>Materiais de apoio às sessões de formação.</span>
+</div></footer>
+</body>
+</html>

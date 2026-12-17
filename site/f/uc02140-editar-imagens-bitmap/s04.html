@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cor com critério</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,700;1,400&family=DM+Mono:wght@400;500&display=swap">
+<style>/* Conceito: «catálogo de amostras» — papel quente, cartões tipo amostra de cor com faixa superior, tinta quase preta; acentos CMY e RGB. Títulos em Syne. */
+:root{
+  --paper:#F6F3EC; --card:#FFFFFF; --ink:#16151A; --muted:#6A6670; --line:#D9D3C6;
+  --m:#E6007E; --c:#009FDA; --y:#FFD400; --r:#E63B2E; --g:#1FA35B; --b:#2B49D8;
+  --acc:var(--m); --ok:#1FA35B; --bad:#D8362B; --soft:#FBE3EF; --soft2:#E1F3FB; --soft3:#FFF5C2;
+  --f-display:"Syne","Trebuchet MS","Segoe UI",system-ui,sans-serif;
+  --f-body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"DM Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.15vw + .45vh,20px);line-height:1.5;overflow:hidden;margin:0}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1160px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.1vh,20px)}
+.slide:not(.on){visibility:hidden}
+.slide>*{flex-shrink:0}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+/* barra superior: amostras */
+.top{position:fixed;top:0;left:0;right:0;height:34px;display:flex;align-items:center;gap:14px;padding:0 max(16px,calc((100% - 1160px)/2));z-index:5;background:linear-gradient(var(--paper) 70%,transparent)}
+.segs{flex:1;display:flex;gap:4px}
+.seg{flex:var(--w);height:8px;background:var(--line);border-radius:2px;position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;transform-origin:left;transform:scaleX(var(--p,0));background:var(--ink)}
+.seg:nth-child(3n+1) i{background:var(--m)}.seg:nth-child(3n+2) i{background:var(--c)}.seg:nth-child(3n) i{background:var(--y)}
+.seclabel{font-family:var(--f-mono);font-size:.7em;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.1em;text-transform:uppercase;color:var(--m);font-weight:500}
+h1,h2{font-family:var(--f-display);font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.4rem,6vw,5rem)}
+h2{font-size:clamp(1.7rem,3.2vw,2.8rem)}
+h3{font-family:var(--f-display);font-size:1.1em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:70ch}
+.lead{font-size:1.15em;max-width:60ch}
+.muted{color:var(--muted)}.small{font-size:.86em}
+mark{background:var(--y);color:var(--ink);padding:0 .25em;border-radius:3px}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--m)}
+kbd{font-family:var(--f-mono);font-size:.8em;background:var(--card);border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:5px;padding:.02em .4em;white-space:nowrap}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.5vw,18px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{--band:var(--m);background:var(--card);border:1.5px solid var(--ink);border-radius:4px 4px 8px 8px;padding:1em 1.1em .9em;min-width:0;position:relative;margin-top:14px}
+.card::before{content:"";position:absolute;left:-1.5px;right:-1.5px;top:-14px;height:14px;background:var(--band);border:1.5px solid var(--ink);border-bottom:none;border-radius:4px 4px 0 0}
+.card.c{--band:var(--c)}.card.y{--band:var(--y)}.card.g{--band:var(--g)}.card.r{--band:var(--r)}.card.b{--band:var(--b)}.card.k{--band:var(--ink)}
+.card h3{margin-top:.1em}
+.card .k{font-family:var(--f-mono);font-size:.7em;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.row{display:flex;gap:clamp(12px,2vw,24px);align-items:flex-start;flex-wrap:wrap}
+.row>.demo{flex:1 1 380px;min-width:0}
+.row>.txt{flex:1 1 280px;min-width:0;display:grid;gap:.6em}
+.callout{border-left:6px solid var(--m);background:var(--soft);padding:.7em 1em;border-radius:0 6px 6px 0;max-width:80ch}
+.callout.c{border-color:var(--c);background:var(--soft2)}.callout.y{border-color:var(--y);background:var(--soft3)}
+.callout b:first-child{font-family:var(--f-display)}
+table.t{border-collapse:collapse;width:100%;font-size:.88em;background:var(--card)}
+table.t th{background:var(--ink);color:#fff;text-align:left;padding:.45em .7em;font-family:var(--f-mono);font-weight:500;font-size:.85em;text-transform:uppercase;letter-spacing:.06em}
+table.t td{border-bottom:1px solid var(--line);padding:.45em .7em;vertical-align:top}
+table.t td:first-child{font-weight:700;white-space:nowrap}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:.5em;counter-reset:s}
+.steps li{counter-increment:s;display:flex;gap:.7em;align-items:flex-start}
+.steps li::before{content:counter(s);flex:none;width:1.7em;height:1.7em;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--f-mono);font-size:.85em;display:grid;place-items:center;margin-top:.1em}
+.steps li>span{min-width:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:.5em;border:1.5px solid var(--ink);border-radius:999px;padding:.12em .7em .12em .2em;background:var(--card);font-family:var(--f-mono);font-size:.78em}
+.chip i{width:1.3em;height:1.3em;border-radius:50%;border:1.5px solid var(--ink);display:inline-block}
+/* capa */
+.cover{justify-content:center;gap:20px}
+.cover .big{font-family:var(--f-display);font-weight:800;font-size:clamp(2.8rem,8.5vw,7rem);line-height:.95;letter-spacing:-.03em}
+.cover .big span{background:linear-gradient(90deg,var(--c),var(--m),var(--y));-webkit-background-clip:text;background-clip:text;color:transparent}
+.strip{display:flex;height:34px;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;max-width:520px}
+.strip i{flex:1}
+/* quiz, flip */
+.quiz{display:grid;gap:.5em;max-width:78ch}
+.quiz .q{font-weight:700;font-size:1.05em}
+.opt{text-align:left;font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--ink);border-radius:6px;padding:.5em .8em;cursor:pointer}
+.opt:hover{background:var(--soft3)}
+.opt.certo{background:#D3F1DE;border-color:var(--ok)}
+.opt.errado{background:#FAD7D3;border-color:var(--bad)}
+.fb{min-height:1.4em;font-weight:600}
+.flip{cursor:pointer}
+.flip .back{margin-top:.5em;padding-top:.5em;border-top:1.5px dashed var(--line);color:var(--ink)}
+.flip .hint{font-family:var(--f-mono);font-size:.68em;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+button.btn,.btn{font:inherit;font-family:var(--f-mono);font-size:.8em;text-transform:uppercase;letter-spacing:.06em;background:var(--ink);color:#fff;border:none;border-radius:999px;padding:.5em 1.1em;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1.5px solid var(--ink)}
+.vf{display:grid;gap:.5em}
+.vf li{list-style:none;background:var(--card);border:1.5px solid var(--ink);border-radius:6px;padding:.5em .8em;display:flex;gap:.8em;justify-content:space-between;align-items:center}
+.vf li .a{font-family:var(--f-mono);font-weight:500;padding:.1em .6em;border-radius:999px;color:#fff}
+.vf li .a.v{background:var(--ok)}.vf li .a.f{background:var(--bad)}
+.check{display:grid;gap:.4em}
+.check label{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1.5px solid var(--line);padding:.4em .7em;border-radius:6px;cursor:pointer}
+.check input{margin-top:.3em;accent-color:var(--m)}
+/* demos */
+.demo{background:var(--card);border:1.5px solid var(--ink);border-radius:8px;padding:.9em 1em;display:grid;gap:.6em}
+.demo h4{margin:0;font-family:var(--f-mono);font-size:.72em;text-transform:uppercase;letter-spacing:.1em;color:var(--m);font-weight:500}
+.demo>canvas{max-width:400px}
+.demo canvas{width:100%;height:auto;border:1.5px solid var(--ink);border-radius:4px;background:#fff;touch-action:none}
+.demo label{display:grid;grid-template-columns:5.5em 1fr 3.2em;gap:.6em;align-items:center;font-family:var(--f-mono);font-size:.78em}
+.demo input[type=range]{width:100%;accent-color:var(--m)}
+.demo output{text-align:right}
+.demo .sw{height:64px;border:1.5px solid var(--ink);border-radius:4px}
+.demo .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.demo .read{font-family:var(--f-mono);font-size:.8em;display:grid;gap:.1em}
+.demo .btns{display:flex;gap:6px;flex-wrap:wrap}
+.demo input[type=text]{font-family:var(--f-mono);font-size:1em;border:1.5px solid var(--ink);border-radius:4px;padding:.3em .5em;width:9em}
+.demo input[type=color]{width:2.6em;height:2em;border:1.5px solid var(--ink);padding:0;background:none}
+.venn{position:relative;height:220px;background:#111;border:1.5px solid var(--ink);border-radius:4px;overflow:hidden}
+.venn.sub{background:#fff}
+.venn i{position:absolute;width:130px;height:130px;border-radius:50%}
+.venn.add i{mix-blend-mode:screen}.venn.sub i{mix-blend-mode:multiply}
+.venn i:nth-child(1){left:calc(50% - 100px);top:16px}.venn i:nth-child(2){left:calc(50% - 30px);top:16px}.venn i:nth-child(3){left:calc(50% - 65px);top:80px}
+/* notas, índice, controlos */
+.ctrl{position:fixed;right:max(16px,calc((100% - 1160px)/2));bottom:16px;display:flex;gap:6px;align-items:center;z-index:6}
+.ctrl button{font:inherit;font-family:var(--f-mono);font-size:.72em;letter-spacing:.06em;background:var(--card);border:1.5px solid var(--ink);border-radius:999px;padding:.4em .9em;cursor:pointer;color:var(--ink)}
+.ctrl button:hover{background:var(--y)}
+.count{font-family:var(--f-mono);font-size:.78em;margin-right:8px;color:var(--muted)}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:48vh;overflow:auto;background:var(--ink);color:#F6F3EC;padding:16px max(20px,calc((100% - 1000px)/2)) 70px;z-index:8;border-top:6px solid var(--m)}
+#notas h4{margin:0 0 .5em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.1em;text-transform:uppercase;color:var(--y)}
+#notas p{margin:0 0 .7em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:9;overflow:auto;padding:50px max(20px,calc((100% - 1160px)/2)) 80px}
+#indice .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px}
+#indice h3{font-size:.85em;text-transform:uppercase;letter-spacing:.08em;color:var(--m);border-bottom:2px solid var(--ink);padding-bottom:.2em}
+#indice ol{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+#indice button{font:inherit;font-size:.9em;text-align:left;background:none;border:none;padding:.2em .3em;cursor:pointer;width:100%;color:var(--ink);border-radius:4px}
+#indice button:hover,#indice button.cur{background:var(--y)}
+#indice .num{font-family:var(--f-mono);color:var(--muted);margin-right:.6em}
+aside.notes{display:none}
+.sol{background:var(--soft3);border:1.5px dashed var(--ink);border-radius:6px;padding:.6em .9em}
+.big-n{font-family:var(--f-display);font-weight:800;font-size:2.4em;line-height:1}
+@media print{
+  @page{size:1280px 720px;margin:0}
+  html,body{height:auto;overflow:visible;font-size:16px}
+  #deck{height:auto}
+  .top,.ctrl,#notas,#indice{display:none!important}
+  .slide{position:relative;inset:auto;visibility:visible!important;height:720px;overflow:hidden;break-after:page;page-break-after:always;padding:46px 70px 40px;animation:none!important}
+  .slide.on{animation:none}
+}
+[data-demo=pb]>canvas{max-width:250px}
+[data-demo=pb]{gap:.35em}
+.five{grid-template-columns:repeat(5,1fr)!important}
+@media(max-width:900px){.five{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))!important}}
+</style>
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+<span class="tag">UC02140 · Editar imagens bitmap · Sessão 4 de 7 · 4h</span>
+<div class="strip"><i style="background:#00AEEF"></i><i style="background:#EC008C"></i><i style="background:#FFF200"></i><i style="background:#16151A"></i><i style="background:#E63B2E"></i><i style="background:#1FA35B"></i><i style="background:#2B49D8"></i></div>
+<div class="big">Cor com <span>critério</span></div>
+<p class="lead">Sistemas e modos de cor, perfis, ajustes e alterações de cor para ecrã e para impressão.</p>
+<p class="muted small">Formador: Ricardo Carvalho</p>
+
+</section>
+<section class="slide " data-sec="Abertura" data-title="Plano da sessão">
+<span class="tag">Hoje · 240 minutos</span>
+<h2>O plano de hoje</h2><div class="grid g2">
+<div class="card c"><h3>Bloco 1 · Sistemas de cor (120′)</h3><p><ul class="l"><li>Cor-luz e cor-pigmento: RGB e CMYK</li><li>Modos de cor e conversão</li><li>Definir cor: HSB, hexadecimal, amostras</li><li>Perfis, prova de cor e aviso de gama</li><li>Prática 1</li></ul></p></div>
+<div class="card "><h3>Bloco 2 · Ajustes de cor (105′)</h3><p><ul class="l"><li>Curvas e correção tonal</li><li>Matiz, vibração, equilíbrio, preto e branco…</li><li>Corrigir dominantes de cor</li><li>Prática 2 · ficha online · síntese</li></ul></p></div>
+</div><p class="muted small">Entre os dois blocos, intervalo de 15 minutos.</p>
+
+</section>
+<section class="slide " data-sec="Abertura" data-title="Revisão da sessão 3">
+<span class="tag">Revisão</span>
+<h2>Antes de começar: o que ficou da sessão 3?</h2><div class="grid">
+<div class="card flip "><div class="hint">Clica para ver a resposta</div><p><b>Máscara de camada ou borracha: qual é a vantagem da máscara?</b></p><div class="back">A máscara não elimina píxeis: o que se oculta pode ser revelado outra vez, pintando a branco.</div></div>
+<div class="card flip c"><div class="hint">Clica para ver a resposta</div><p><b>Que atalho cria uma máscara de recorte?</b></p><div class="back"><kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd>: o conteúdo só aparece onde a camada de baixo tem píxeis.</div></div>
+<div class="card flip y"><div class="hint">Clica para ver a resposta</div><p><b>Em que modo de mistura o branco desaparece?</b></p><div class="back">Multiplicar (o branco desaparece; o preto mantém-se).</div></div>
+<div class="card flip g"><div class="hint">Clica para ver a resposta</div><p><b>Diferença entre opacidade e preenchimento?</b></p><div class="back">A opacidade afeta a camada e os estilos; o preenchimento afeta só o conteúdo e mantém os estilos.</div></div>
+</div>
+
+</section>
+<section class="slide " data-sec="Abertura" data-title="Objetivos">
+<span class="tag">Objetivos</span>
+<h2>No final da sessão, serás capaz de…</h2><ol class="steps"><li><span>Explicar a diferença entre síntese aditiva (RGB) e subtrativa (CMYK).</span></li><li><span>Escolher o modo de cor adequado ao destino da imagem e converter com critério.</span></li><li><span>Definir cores em RGB, CMYK, HSB e hexadecimal e guardá-las no painel Amostras.</span></li><li><span>Usar perfis, Prova de cor e Aviso de gama para prever problemas de impressão.</span></li><li><span>Corrigir tons e dominantes com Níveis e Curvas em camadas de ajuste.</span></li><li><span>Alterar a cor com Matiz/Saturação, Vibração, Equilíbrio de cor, Preto e branco e outros ajustes.</span></li></ol>
+
+</section>
+<section class="slide " data-sec="Abertura" data-title="Ligação ao referencial">
+<span class="tag">Referencial</span>
+<h2>O que o referencial pede</h2><div class="grid g3">
+<div class="card "><h3>Aptidões</h3><p>Selecionar os sistemas de cor.<br>Fazer ajustes de cor, brilho, contraste e enquadramento.<br>Efetuar alterações de cor nas imagens.</p></div>
+<div class="card c"><h3>Critério de desempenho</h3><p>«Aplicando a cor em imagens usando as ferramentas de cor e os sistemas de cor, tendo em conta os canais de difusão.»</p></div>
+<div class="card y"><h3>Conhecimentos</h3><p>Ficheiros: formatos, tipologias e finalidades (PSD, JPEG, PNG, TIFF e PDF).<br>Camadas (layers).</p></div>
+</div><div class="callout c"><b>Nota</b> a exportação para impressão e a escolha do formato final são aprofundadas na sessão 7.</div>
+
+</section>
+<section class="slide " data-sec="Abertura" data-title="Diagnóstico">
+<span class="tag">Diagnóstico · 5 minutos</span>
+<h2>Verdadeiro ou falso?</h2><ul class="vf" id="v6" style="padding:0;margin:0"><li><span>Os ecrãs misturam luz; a impressão mistura tintas.</span><span class="a v" hidden>V</span></li><li><span>A conversão de RGB para CMYK pode desfazer-se sem perdas.</span><span class="a f" hidden>F</span></li><li><span>Todas as cores que vemos no ecrã podem ser impressas.</span><span class="a f" hidden>F</span></li><li><span>O perfil sRGB é o indicado para conteúdos da web.</span><span class="a v" hidden>V</span></li><li><span>Aumentar a saturação de toda a imagem é sempre seguro para tons de pele.</span><span class="a f" hidden>F</span></li><li><span>Uma camada de ajuste altera os píxeis originais.</span><span class="a f" hidden>F</span></li></ul><div><button class="btn" data-vfr="v6">Mostrar / esconder respostas</button></div>
+
+</section>
+<section class="slide " data-sec="Luz e pigmento" data-title="Cor é luz">
+<span class="tag">Cor-luz e cor-pigmento</span>
+<h2>Duas maneiras de fazer cor</h2><div class="grid g2">
+<div class="card c"><div class="k">Síntese aditiva · RGB</div><h3>Ecrã: emite luz</h3><p>Combinando luz vermelha (R), verde (G) e azul (B) em diferentes intensidades obtêm-se as restantes cores.</p></div>
+<div class="card "><div class="k">Síntese subtrativa · CMYK</div><h3>Papel: absorve luz</h3><p>As tintas ciano, magenta e amarelo subtraem partes da luz branca refletida pelo papel.</p></div>
+</div><div class="callout "><b>Ideia-chave</b> o mesmo ficheiro é «lido» de forma diferente consoante o canal de difusão. Por isso a cor tem de ser pensada para o destino.</div>
+
+</section>
+<section class="slide " data-sec="Luz e pigmento" data-title="Síntese aditiva">
+<span class="tag">Síntese aditiva · RGB</span>
+<div class="row"><div class="demo" data-demo="add"></div><div class="txt"><ul class="l"><li>Mistura os três cursores e observa a soma.</li><li>Os três no máximo dão <mark>branco</mark>.</li><li>Todos a zero dão preto.</li><li>O ecrã usa 0–255 por canal, em 8 bits.</li></ul><div class="callout c"><b>Experimenta</b> vermelho + verde = amarelo; verde + azul = ciano; vermelho + azul = magenta.</div></div></div>
+
+</section>
+<section class="slide " data-sec="Luz e pigmento" data-title="Primárias e secundárias">
+<span class="tag">Cor-luz e cor-pigmento</span>
+<h2>As primárias de uma são as secundárias da outra</h2><div class="grid g2">
+<div class="card c"><h3>Luz: R, G, B</h3><div class="chips"><span class="chip"><i style="background:#FF0000"></i>Vermelho</span><span class="chip"><i style="background:#00FF00"></i>Verde</span><span class="chip"><i style="background:#0000FF"></i>Azul</span></div><p class="small">Secundárias: <b>amarelo</b> (R+G), <b>ciano</b> (G+B), <b>magenta</b> (R+B).</p></div>
+<div class="card"><h3>Tinta: C, M, Y</h3><div class="chips"><span class="chip"><i style="background:#00AEEF"></i>Ciano</span><span class="chip"><i style="background:#EC008C"></i>Magenta</span><span class="chip"><i style="background:#FFF200"></i>Amarelo</span></div><p class="small">Secundárias: <b>vermelho</b> (M+Y), <b>verde</b> (C+Y), <b>azul</b> (C+M).</p></div>
+</div><div class="callout y"><b>Repara</b> as secundárias da luz são as primárias da tinta, e vice-versa. É por isso que os dois sistemas se completam.</div>
+
+</section>
+<section class="slide " data-sec="Luz e pigmento" data-title="Síntese subtrativa">
+<span class="tag">Síntese subtrativa · CMYK</span>
+<div class="row"><div class="demo" data-demo="sub"></div><div class="txt"><ul class="l"><li>Cada tinta <mark>subtrai</mark> parte da luz branca do papel.</li><li>Quanto mais tinta, mais escuro.</li><li>C+M+Y no máximo tende para um castanho escuro, não para preto.</li><li>Usa o cursor do preto (K) para chegar a um preto verdadeiro.</li></ul><div class="callout y"><b>Atenção</b> a cor de ecrã apresentada é uma aproximação simples; a impressão real depende do papel e do perfil.</div></div></div>
+
+</section>
+<section class="slide " data-sec="Luz e pigmento" data-title="Porquê CMYK">
+<span class="tag">Cor-luz e cor-pigmento</span>
+<h2>Porque é que há um K?</h2><div class="grid g2">
+<div class="card r"><h3>As tintas reais são imperfeitas</h3><p>Misturar ciano, magenta e amarelo não produz um preto perfeito.</p></div>
+<div class="card k"><h3>Junta-se tinta preta</h3><p>O K vem de <i>key</i> (chave): o preto dá definição e densidade ao texto e às sombras.</p></div>
+</div><div class="strip"><i style="background:#00AEEF"></i><i style="background:#EC008C"></i><i style="background:#FFF200"></i><i style="background:#16151A"></i></div><p class="small muted">C · M · Y · K — as quatro tintas da impressão em quadricromia.</p>
+
+</section>
+<section class="slide " data-sec="Luz e pigmento" data-title="Quiz cor-luz">
+<span class="tag">Formativa</span>
+<h2>Quiz rápido</h2><div class="grid g2"><div class="quiz" data-ok="Exatamente: no ecrã a soma das três luzes dá branco." data-ko="Não. Pensa em quem emite luz e quem absorve."><div class="q">Qual destas afirmações é verdadeira?</div><button class="opt">No papel, a soma das três tintas no máximo dá branco</button><button class="opt" data-ok>No ecrã, a soma de R, G e B no máximo dá branco</button><button class="opt">O preto do ecrã é feito com tinta preta</button><button class="opt">O CMYK produz cor emitindo luz</button><div class="fb"></div></div>
+<div class="quiz" data-ok="Certo: a impressão usa tintas, sistema CMYK." data-ko="Pensa no que é aplicado ao papel."><div class="q">Um cartaz vai ser impresso em offset. Que sistema tem mais a ver com o destino?</div><button class="opt">RGB</button><button class="opt" data-ok>CMYK</button><button class="opt">Hexadecimal</button><button class="opt">HSB</button><div class="fb"></div></div></div>
+
+</section>
+<section class="slide " data-sec="Modos de cor" data-title="Panorama dos modos">
+<span class="tag">Modos de cor</span>
+<h2>Os sete modos de cor</h2><div class="grid">
+<div class="card c"><h3>RGB</h3><p>Ecrã, web, redes sociais, vídeo e edição fotográfica.</p></div>
+<div class="card "><h3>CMYK</h3><p>Impressão em gráfica, quando exigido.</p></div>
+<div class="card k"><h3>Escala de cinzentos</h3><p>256 tons de cinzento num só canal.</p></div>
+<div class="card b"><h3>Lab</h3><p>Luminosidade + dois canais de cor, independente do dispositivo.</p></div>
+<div class="card y"><h3>Cor indexada</h3><p>Paleta até 256 cores: GIF e imagens leves.</p></div>
+<div class="card r"><h3>Bitmap</h3><p>Só preto e branco (1 bit): traço e digitalizações de texto.</p></div>
+<div class="card g"><h3>Duotone</h3><p>Cinzentos impressos com 1 a 4 tintas.</p></div>
+</div><p class="muted small">O modo muda-se em <b>Imagem › Modo</b>.</p>
+
+</section>
+<section class="slide " data-sec="Modos de cor" data-title="RGB">
+<span class="tag">Modos de cor</span>
+<h2>RGB: o modo de trabalho</h2><div class="row"><div class="txt"><ul class="l"><li>Três canais: vermelho, verde e azul.</li><li>0–255 em cada canal, em 8 bits.</li><li>Usa-se em ecrã, web, redes sociais, vídeo e na maior parte da edição fotográfica.</li><li>Gama de cor ampla, com filtros e ajustes todos disponíveis.</li></ul><div class="callout c"><b>Regra prática</b> editar em RGB e converter só no fim, se o destino o exigir.</div></div>
+<div class="card c" style="flex:0 1 260px"><div class="k">3 canais × 256 níveis</div><div class="big-n">16 777 216</div><p class="small">combinações possíveis de cor (256 × 256 × 256).</p></div></div>
+
+</section>
+<section class="slide " data-sec="Modos de cor" data-title="CMYK">
+<span class="tag">Modos de cor</span>
+<h2>CMYK: o modo da impressão</h2><div class="row"><div class="txt"><ul class="l"><li>Quatro canais: ciano, magenta, amarelo e preto.</li><li>Cada canal é uma percentagem de tinta (0–100%).</li><li>Usa-se na impressão em gráfica (offset e digital), quando exigido.</li><li>Gama de cor mais reduzida do que o RGB.</li></ul><div class="callout y"><b>Atenção</b> a conversão para CMYK é destrutiva (ver diapositivo 18).</div></div>
+<div class="card" style="flex:0 1 260px"><div class="k">Quatro tintas</div><div class="strip" style="max-width:none;margin:.5em 0"><i style="background:#00AEEF"></i><i style="background:#EC008C"></i><i style="background:#FFF200"></i><i style="background:#16151A"></i></div><p class="small">Alguns filtros e ajustes só funcionam em RGB.</p></div></div>
+
+</section>
+<section class="slide " data-sec="Modos de cor" data-title="Cinzentos, bitmap, duotone, indexada">
+<span class="tag">Modos de cor</span>
+<h2>Os modos «especiais»</h2><div class="grid">
+<div class="card k"><h3>Escala de cinzentos</h3><p>Um canal, 256 tons. Impressão a uma cor e imagens a preto e branco.</p></div>
+<div class="card r"><h3>Bitmap</h3><p>Apenas preto e branco (1 bit). Traço e digitalizações de texto.</p></div>
+<div class="card g"><h3>Duotone</h3><p>Imagem em cinzentos impressa com 1 a 4 tintas. Efeitos gráficos e impressão económica.</p></div>
+<div class="card y"><h3>Cor indexada</h3><p>Paleta limitada até 256 cores. GIF e imagens muito leves.</p></div>
+</div><div class="callout y"><b>Nota</b> estes modos reduzem informação de cor; guarda sempre o original em RGB.</div>
+
+</section>
+<section class="slide " data-sec="Modos de cor" data-title="Lab">
+<span class="tag">Modos de cor</span>
+<h2>Lab: separar luz de cor</h2><div class="row"><div class="txt"><ul class="l"><li><b>L</b>: luminosidade.</li><li><b>a</b> e <b>b</b>: dois canais de cor.</li><li>Independente do dispositivo.</li><li>Usado em correções avançadas e em conversões entre espaços de cor.</li></ul></div><div class="card b"><h3>Quando aparece</h3><p>Raramente se edita em Lab no dia a dia, mas é importante saber que existe: é o «espaço intermédio» em que as conversões se apoiam.</p></div></div>
+
+</section>
+<section class="slide " data-sec="Modos de cor" data-title="Conversão destrutiva">
+<span class="tag">Imagem › Modo</span>
+<h2>Converter para CMYK não tem volta</h2><div class="row"><div class="txt"><div class="callout r"><b>Conversão destrutiva</b> as cores que não podem ser impressas são substituídas pelas mais próximas e não regressam se se voltar a RGB.</div><h3>Boa prática</h3><ol class="steps"><li><span>Editar em RGB.</span></li><li><span>Guardar o original (PSD).</span></li><li><span>Converter para CMYK numa <b>cópia</b>, ou deixar a conversão para a exportação em PDF.</span></li><li><span>Seguir as instruções da gráfica.</span></li></ol></div>
+<div class="card y" style="flex:0 1 300px"><div class="k">Fluxo recomendado</div><p><b>PSD em RGB</b> → cópia em CMYK → PDF para a gráfica</p></div></div>
+
+</section>
+<section class="slide " data-sec="Modos de cor" data-title="Que modo?">
+<span class="tag">Formativa · cartões</span>
+<h2 style="font-size:clamp(1.5rem,2.6vw,2.2rem)">Que modo usarias?</h2><div class="grid five">
+<div class="card flip c"><div class="hint">Clica para ver a resposta</div><p><b>Publicação para o Instagram</b></p><div class="back">RGB (ecrã e redes sociais).</div></div>
+<div class="card flip "><div class="hint">Clica para ver a resposta</div><p><b>Folheto impresso em offset, a cores</b></p><div class="back">CMYK, seguindo as instruções da gráfica.</div></div>
+<div class="card flip k"><div class="hint">Clica para ver a resposta</div><p><b>Digitalização de uma página de texto</b></p><div class="back">Bitmap (só preto e branco) ou escala de cinzentos.</div></div>
+<div class="card flip y"><div class="hint">Clica para ver a resposta</div><p><b>Animação GIF muito leve</b></p><div class="back">Cor indexada (paleta até 256 cores).</div></div>
+<div class="card flip g"><div class="hint">Clica para ver a resposta</div><p><b>Fotografia a preto e branco para impressão a uma cor</b></p><div class="back">Escala de cinzentos.</div></div>
+</div><div class="quiz" data-ok="Certo: editar em RGB e converter só no fim." data-ko="Pensa no modo que preserva mais informação e em que todos os ajustes funcionam."><div class="q">Qual é o modo mais seguro para editar uma fotografia?</div><button class="opt">CMYK</button><button class="opt">Bitmap</button><button class="opt" data-ok>RGB</button><button class="opt">Cor indexada</button><div class="fb"></div></div>
+
+</section>
+<section class="slide " data-sec="Definir cor" data-title="HSB">
+<span class="tag">Definir cor</span>
+<h2>HSB: a forma intuitiva</h2><div class="grid g3">
+<div class="card r"><div class="k">Hue</div><h3>Matiz (H)</h3><p>O ângulo no círculo cromático, de 0 a 360°.</p></div>
+<div class="card m"><div class="k">Saturation</div><h3>Saturação (S)</h3><p>A pureza da cor: de cinzento (0%) a cor plena (100%).</p></div>
+<div class="card k"><div class="k">Brightness</div><h3>Brilho (B)</h3><p>A luminosidade: de escuro (0%) a claro (100%).</p></div>
+</div><p class="lead">Escolher «um azul mais escuro e menos vivo» é mais fácil em HSB do que em RGB.</p>
+
+</section>
+<section class="slide " data-sec="Definir cor" data-title="Conversor">
+<span class="tag">Definir cor</span>
+<div class="row"><div class="demo" data-demo="conv"></div><div class="txt"><ul class="l"><li>Escreve um valor hexadecimal ou escolhe a cor.</li><li>Vê o mesmo valor em RGB, HSB e CMYK.</li><li>Experimenta <code>#D6336C</code>, <code>#FFD400</code> e <code>#009FDA</code>.</li></ul><div class="callout y"><b>Atenção</b> o CMYK desta demonstração usa uma fórmula simples. No Photoshop o valor depende do perfil de cor.</div></div></div>
+
+</section>
+<section class="slide " data-sec="Definir cor" data-title="Hexadecimal">
+<span class="tag">Definir cor</span>
+<h2>Ler um hexadecimal</h2><p class="lead"><code>#RRGGBB</code>: cada par é um canal RGB em base 16.</p>
+<table class="t"><tr><th>Hexadecimal</th><th>Vermelho</th><th>Verde</th><th>Azul</th><th>RGB</th></tr><tr><td>#D6336C</td><td>D6 = 214</td><td>33 = 51</td><td>6C = 108</td><td>214 · 51 · 108</td></tr><tr><td>#2B2D6E</td><td>2B = 43</td><td>2D = 45</td><td>6E = 110</td><td>43 · 45 · 110</td></tr><tr><td>#FFFFFF</td><td>FF = 255</td><td>FF = 255</td><td>FF = 255</td><td>255 · 255 · 255</td></tr></table>
+<div class="callout c"><b>Regra</b> 00 é nenhuma luz; FF (255) é luz máxima. O hexadecimal é a notação usada na web.</div>
+
+</section>
+<section class="slide " data-sec="Definir cor" data-title="Cores diretas">
+<span class="tag">Definir cor</span>
+<h2>Cores diretas (spot): Pantone</h2><div class="row"><div class="txt"><ul class="l"><li>Tintas <b>pré-misturadas</b>, de catálogos como o Pantone.</li><li>Usam-se quando a cor de uma marca tem de ser reproduzida de forma exata.</li><li>Não dependem da mistura de C, M, Y e K.</li></ul></div>
+<div class="card y" style="flex:0 1 300px"><div class="k">Quando usar</div><p>Logótipo com cor institucional que tem de sair sempre igual, em qualquer impressão.</p></div></div>
+
+</section>
+<section class="slide " data-sec="Definir cor" data-title="Ferramentas de cor">
+<span class="tag">Definir cor</span>
+<h2>Escolher e aplicar cor</h2><div class="grid g2">
+<div class="card "><h3>Primeiro plano e fundo</h3><p>Na base da barra de ferramentas. <kbd>D</kbd> repõe preto/branco; <kbd>X</kbd> troca as duas.</p></div>
+<div class="card c"><h3>Seletor de cores</h3><p>Clicar na cor de primeiro plano: valores RGB, CMYK, HSB, Lab ou hexadecimal.</p></div>
+<div class="card y"><h3>Conta-gotas (I)</h3><p>Recolhe uma cor da imagem. Na barra de opções define-se a Amostra: ponto ou média 3 × 3, 5 × 5…</p></div>
+<div class="card g"><h3>Painéis Cor e Harmonias</h3><p>Ajudam a construir paletas coerentes.</p></div>
+</div>
+
+</section>
+<section class="slide " data-sec="Definir cor" data-title="Painel Amostras">
+<span class="tag">Definir cor</span>
+<h2>Guardar as cores do projeto</h2><div class="row"><div class="txt"><ul class="l"><li>O painel <b>Amostras</b> (Swatches) guarda cores em grupos.</li><li>Criar um grupo por projeto ou por marca.</li><li>Reutilizar com rigor: nunca «a olho».</li></ul><div class="callout c"><b>Boa prática</b> as cinco cores de uma marca ficam num grupo com o nome da marca.</div></div>
+<div class="card"><div class="k">Exemplo · grupo «Marca»</div><div class="chips"><span class="chip"><i style="background:#2B2D6E"></i>#2B2D6E</span><span class="chip"><i style="background:#E6007E"></i>#E6007E</span><span class="chip"><i style="background:#009FDA"></i>#009FDA</span><span class="chip"><i style="background:#FFD400"></i>#FFD400</span><span class="chip"><i style="background:#16151A"></i>#16151A</span></div></div></div>
+
+</section>
+<section class="slide " data-sec="Perfis e gestão de cor" data-title="Perfis ICC">
+<span class="tag">Perfis e gestão de cor</span>
+<h2>Cada dispositivo vê a cor à sua maneira</h2><div class="row"><div class="txt"><p>Os <b>perfis ICC</b> descrevem o comportamento de cada dispositivo ou espaço de cor e permitem converter as cores de forma previsível.</p><ul class="l"><li>O ecrã mostra uma cor.</li><li>A impressora imprime outra, ligeiramente diferente.</li><li>O perfil é o «tradutor» entre os dois.</li></ul></div>
+<div class="card r"><h3>Sem perfil</h3><p>Os valores numéricos são os mesmos mas a cor percebida muda de dispositivo para dispositivo.</p></div></div>
+
+</section>
+<section class="slide " data-sec="Perfis e gestão de cor" data-title="Perfis comuns">
+<span class="tag">Perfis e gestão de cor</span>
+<h2>Os perfis mais comuns</h2><table class="t"><tr><th>Perfil</th><th>Para que serve</th></tr><tr><td>sRGB IEC61966-2.1</td><td>Espaço padrão da web e da maioria dos ecrãs. Usar sempre para conteúdos digitais.</td></tr><tr><td>Adobe RGB (1998)</td><td>Gama mais ampla; usado em fotografia para impressão.</td></tr><tr><td>Perfis CMYK</td><td>Dependem do processo de impressão e do papel. Exemplos: Coated FOGRA39 ou PSO Coated v3 (papel couché em offset, na Europa).</td></tr></table><div class="callout y"><b>Regra</b> usar sempre o perfil indicado pela gráfica.</div>
+
+</section>
+<section class="slide " data-sec="Perfis e gestão de cor" data-title="Definições de cor">
+<span class="tag">Editar › Definições de cor</span>
+<h2>Onde se definem os perfis</h2><div class="row"><div class="txt"><ol class="steps"><li><span>Abrir <b>Editar › Definições de cor</b> (Edit › Color Settings).</span></li><li><span>Confirmar o espaço de trabalho RGB (por exemplo, sRGB).</span></li><li><span>Confirmar o perfil CMYK indicado pela gráfica.</span></li></ol></div><div class="card c"><h3>Dica</h3><p>Quando abres um ficheiro com perfil diferente do definido, o programa pergunta o que fazer: converter ou manter. Lê a mensagem antes de responder.</p></div></div>
+
+</section>
+<section class="slide " data-sec="Perfis e gestão de cor" data-title="Prova de cor">
+<span class="tag">Vista › Prova de cor</span>
+<h2>Ver no ecrã o aspeto impresso</h2><div class="row"><div class="txt"><ol class="steps"><li><span><b>Vista › Configuração de prova</b>: escolher o perfil de destino (por exemplo, o perfil CMYK da gráfica).</span></li><li><span><b>Vista › Prova de cor</b> (<kbd>Ctrl</kbd>+<kbd>Y</kbd>) liga e desliga a simulação.</span></li><li><span>Comparar com e sem prova.</span></li></ol></div><div class="card c"><h3>O que faz</h3><p>Simula no ecrã o aspeto que a imagem terá no destino, sem converter o ficheiro.</p></div></div>
+
+</section>
+<section class="slide " data-sec="Perfis e gestão de cor" data-title="Aviso de gama">
+<span class="tag">Vista › Aviso de gama</span>
+<div class="row"><div class="demo" data-demo="gama"></div><div class="txt"><ul class="l"><li><b>Vista › Aviso de gama</b> (<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>Y</kbd>) assinala a cinzento as zonas com cores que a impressão não consegue reproduzir.</li><li>Verdes e cianos vivos são os mais afetados.</li><li>Corrigir essas zonas antes de converter.</li></ul></div></div>
+
+</section>
+<section class="slide " data-sec="Perfis e gestão de cor" data-title="Verde que apaga">
+<span class="tag">Perfis e gestão de cor</span>
+<h2>Porque é que o verde vivo sai «apagado»?</h2><div class="grid g3">
+<div class="card c"><h3>1 · O ecrã emite luz</h3><p>Pode produzir cores muito saturadas, com a luz dos três canais.</p></div>
+<div class="card r"><h3>2 · A tinta tem limites</h3><p>A gama de cores do CMYK é mais reduzida do que a do RGB.</p></div>
+<div class="card y"><h3>3 · A conversão aproxima</h3><p>As cores fora da gama são substituídas pelas mais próximas que a tinta consegue reproduzir.</p></div>
+</div><div class="callout "><b>Resposta ao exercício 1 do manual</b> um verde muito vivo visto no ecrã pode sair mais «apagado» na impressão porque está fora da gama que a impressão consegue reproduzir.</div>
+
+</section>
+<section class="slide " data-sec="Perfis e gestão de cor" data-title="Calibração">
+<span class="tag">Perfis e gestão de cor</span>
+<h2>A gestão de cor só funciona com o monitor calibrado</h2><div class="grid g2">
+<div class="card c"><h3>Em contexto profissional</h3><p>Usa-se um colorímetro (calibrador de hardware).</p></div>
+<div class="card y"><h3>No mínimo</h3><p>Evitar brilho excessivo, desativar modos de cor «vívidos» do monitor e trabalhar com iluminação ambiente estável.</p></div>
+</div><div class="quiz" data-ok="Certo: sRGB é o espaço padrão da web." data-ko="Pensa no espaço padrão da web e dos ecrãs."><div class="q">Para conteúdos digitais, que perfil se deve usar?</div><button class="opt">Coated FOGRA39</button><button class="opt" data-ok>sRGB</button><button class="opt">Bitmap</button><button class="opt">Duotone</button><div class="fb"></div></div>
+
+</section>
+<section class="slide " data-sec="Prática 1" data-title="Prática 1">
+<span class="tag">Trabalho individual no computador</span>
+<h2>Prática 1 · 20 minutos</h2><ol class="steps"><li><span>Define no Seletor de cores a cor <code>#2B2D6E</code> e regista os valores RGB, HSB e CMYK.</span></li><li><span>No painel Amostras, cria um grupo com cinco cores de uma marca à tua escolha.</span></li><li><span>Abre uma fotografia muito colorida, ativa Prova de cor e Aviso de gama e identifica as zonas problemáticas para impressão.</span></li></ol><div class="callout c"><b>Entrega</b> guarda uma captura do Seletor de cores e do aviso de gama na pasta da sessão.</div>
+
+</section>
+<section class="slide " data-sec="Prática 1" data-title="Lista de verificação 1">
+<span class="tag">Autoavaliação</span>
+<h2>Lista de verificação · prática 1</h2><div class="check" data-check="ck1">
+<label><input type="checkbox"> Defini #2B2D6E no Seletor de cores e registei RGB, HSB e CMYK</label>
+<label><input type="checkbox"> Criei um grupo no painel Amostras com cinco cores</label>
+<label><input type="checkbox"> Dei um nome ao grupo de amostras</label>
+<label><input type="checkbox"> Ativei a Prova de cor com o perfil de destino</label>
+<label><input type="checkbox"> Ativei o Aviso de gama e identifiquei zonas problemáticas</label></div><p class="muted" id="ck1"></p>
+
+</section>
+<section class="slide " data-sec="Prática 1" data-title="Valores de referência">
+<span class="tag">Correção da prática 1</span>
+<h2>Valores de referência: #2B2D6E</h2><table class="t"><tr><th>Sistema</th><th>Valor</th></tr><tr><td>Hexadecimal</td><td>#2B2D6E</td></tr><tr><td>RGB</td><td>43 · 45 · 110</td></tr><tr><td>HSB</td><td>≈ 238° · 61% · 43%</td></tr><tr><td>CMYK</td><td>depende do perfil: cada formando verá valores ligeiramente diferentes</td></tr></table><div class="callout y"><b>Porquê?</b> o RGB e o HSB resultam de contas diretas; o CMYK depende do perfil de cor ativo.</div>
+
+</section>
+<section class="slide cover" data-sec="Intervalo" data-title="Intervalo">
+<span class="tag">Pausa</span>
+<h2>Intervalo · 15 minutos</h2><p class="lead">Regra 20-20-20: de 20 em 20 minutos, olhar durante 20 segundos para algo a 20 pés (cerca de 6 metros) de distância.</p><div class="strip"><i style="background:#00AEEF"></i><i style="background:#EC008C"></i><i style="background:#FFF200"></i><i style="background:#16151A"></i></div>
+
+</section>
+<section class="slide " data-sec="Curvas" data-title="Camadas de ajuste">
+<span class="tag">Camadas de ajuste</span>
+<h2>Ajustar sem estragar: camadas de ajuste</h2><div class="grid g2">
+<div class="card r"><h3>Destrutivo</h3><p><b>Imagem › Ajustes</b>: altera diretamente os píxeis da camada.</p></div>
+<div class="card g"><h3>Não destrutivo</h3><p><b>Camada › Nova camada de ajuste</b>, ou o botão do círculo meio preenchido na base do painel Camadas: pode ser editada, ocultada, mascarada ou eliminada.</p></div>
+</div><div class="callout c"><b>Regra profissional</b> usar sempre camadas de ajuste. Para afetar só a camada de baixo: Alt + clique entre as duas camadas, ou <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>G</kbd>.</div>
+
+</section>
+<section class="slide " data-sec="Curvas" data-title="Recapitulação">
+<span class="tag">Revisão da sessão 2</span>
+<h2>Recapitulação: histograma e Níveis</h2><div class="grid g3">
+<div class="card c"><h3>Histograma</h3><p>Mostra quantos píxeis existem em cada nível de luminosidade, das sombras (0) às altas luzes (255).</p></div>
+<div class="card "><h3>Níveis (Ctrl+L)</h3><p>Três cursores: preto, cinzento e branco. Os conta-gotas definem ponto preto, branco ou cinzento neutro.</p></div>
+<div class="card r"><h3>Picos cortados</h3><p>Picos nos extremos significam perda de detalhe: preto ou branco puro.</p></div>
+</div><div class="quiz" data-ok="Certo: dados concentrados nas sombras, imagem escura." data-ko="Pensa onde estão as sombras no histograma."><div class="q">Um histograma encostado à esquerda indica…</div><button class="opt">Uma imagem clara</button><button class="opt" data-ok>Uma imagem escura</button><button class="opt">Uma imagem sem contraste</button><button class="opt">Uma imagem a preto e branco</button><div class="fb"></div></div>
+
+</section>
+<section class="slide " data-sec="Curvas" data-title="Curvas">
+<span class="tag">Curvas</span>
+<h2>Curvas (Ctrl+M): o ajuste tonal mais poderoso</h2><div class="row"><div class="txt"><ul class="l"><li>Eixo horizontal: tons <b>originais</b>.</li><li>Eixo vertical: tons <b>resultantes</b>.</li><li>Diagonal reta: sem alterações.</li><li>Elevar um ponto <mark>clareia</mark> esses tons; baixá-lo escurece-os.</li></ul></div><div class="card b"><h3>Ideia-chave</h3><p>Cada ponto da curva diz: «os píxeis que tinham este tom passam a ter aquele».</p></div></div>
+
+</section>
+<section class="slide " data-sec="Curvas" data-title="Demonstração das curvas">
+<span class="tag">Curvas · demonstração</span>
+<div class="row"><div class="demo" data-demo="curvas"></div><div class="txt"><ul class="l"><li>Carrega em <b>Curva em S</b> e vê o contraste aumentar.</li><li>Experimenta <b>Clarear</b> e <b>Escurecer</b>.</li><li>Muda para o canal R, G ou B e repara na mudança de cor.</li></ul></div></div>
+
+</section>
+<section class="slide " data-sec="Curvas" data-title="Curva em S">
+<span class="tag">Curvas</span>
+<h2>A curva em S: contraste com elegância</h2><div class="row"><div class="txt"><ol class="steps"><li><span>Baixar ligeiramente as sombras.</span></li><li><span>Elevar ligeiramente as altas luzes.</span></li><li><span>Manter os tons médios.</span></li></ol><p>O resultado aumenta o contraste mantendo os tons médios.</p></div><div class="card c"><h3>Curvas ou Brilho/Contraste?</h3><p>O Brilho/Contraste é rápido mas com pouco controlo. As Curvas permitem decidir que zonas tonais mudam.</p></div></div>
+
+</section>
+<section class="slide " data-sec="Curvas" data-title="Curvas por canal">
+<span class="tag">Curvas</span>
+<h2>Cada canal tem a sua curva</h2><div class="grid g3">
+<div class="card r"><h3>Canal R</h3><p>Elevar: mais vermelho. Baixar: mais ciano.</p></div>
+<div class="card g"><h3>Canal G</h3><p>Elevar: mais verde. Baixar: mais magenta.</p></div>
+<div class="card b"><h3>Canal B</h3><p>Elevar: mais azul. Baixar: mais amarelo.</p></div>
+</div><div class="callout y"><b>Corrigir dominantes</b> uma dominante amarela corrige-se elevando o canal azul; uma dominante azul, baixando-o.</div>
+
+</section>
+<section class="slide " data-sec="Curvas" data-title="Exposição e sombras">
+<span class="tag">Correção tonal</span>
+<h2>Exposição e Sombras/Realces</h2><div class="grid g2">
+<div class="card "><h3>Exposição</h3><p>Simula a exposição fotográfica. Útil em imagens de 32 bits e HDR.</p></div>
+<div class="card c"><h3>Sombras/Realces</h3><p>Recupera detalhe em zonas muito escuras ou muito claras, por exemplo num retrato em contraluz. <b>Imagem › Ajustes.</b></p></div>
+</div><div class="grid g2"><div class="callout y"><b>Cuidado</b> o Sombras/Realces não existe como camada de ajuste: aplicar sobre um objeto inteligente para continuar editável (filtro inteligente).</div><div class="quiz" data-ok="Certo: curva em S." data-ko="Pensa na curva que baixa as sombras e eleva as altas luzes."><div class="q">Qual é a forma clássica de aumentar o contraste com Curvas?</div><button class="opt" data-ok>Curva em S</button><button class="opt">Linha reta na diagonal</button><button class="opt">Curva só no canal azul</button><button class="opt">Elevar todos os pontos</button><div class="fb"></div></div></div>
+
+</section>
+<section class="slide " data-sec="Ajustes de cor" data-title="Mapa dos ajustes">
+<span class="tag">Ajustes de cor</span>
+<h2>Os ajustes de cor</h2><table class="t"><tr><th>Ajuste</th><th>Para que serve</th></tr><tr><td>Matiz/Saturação</td><td>Muda matiz, saturação e luminosidade (Ctrl+U)</td></tr><tr><td>Vibração</td><td>Aumenta a saturação das cores menos saturadas, protegendo os tons de pele</td></tr><tr><td>Equilíbrio de cor</td><td>Corrige dominantes nas sombras, tons médios e altas luzes (Ctrl+B)</td></tr><tr><td>Preto e branco</td><td>Converte a cinzentos controlando cada cor</td></tr><tr><td>Filtro fotográfico</td><td>Simula filtros de lente: aquecer ou arrefecer</td></tr><tr><td>Cor seletiva</td><td>C, M, Y e K em cada família de cores</td></tr><tr><td>Substituir cor</td><td>Seleciona uma cor e altera-a</td></tr><tr><td>Mapa de gradiente</td><td>Mapeia os tons para um degradê de cores</td></tr><tr><td>Inverter</td><td>Negativo da imagem (Ctrl+I)</td></tr></table>
+
+</section>
+<section class="slide " data-sec="Ajustes de cor" data-title="Matiz/Saturação">
+<span class="tag">Matiz/Saturação (Ctrl+U)</span>
+<div class="row"><div class="demo" data-demo="matiz"></div><div class="txt"><ul class="l"><li><b>Matiz</b> roda as cores no círculo cromático.</li><li><b>Saturação</b> torna as cores mais ou menos vivas.</li><li><b>Luminosidade</b> clareia ou escurece.</li><li>Pode atuar em toda a imagem ou numa gama (por exemplo, só os vermelhos).</li><li>A opção <b>Colorir</b> tinge a imagem com uma única cor.</li></ul></div></div>
+
+</section>
+<section class="slide " data-sec="Ajustes de cor" data-title="Vibração">
+<span class="tag">Vibração</span>
+<div class="row"><div class="demo" data-demo="matiz" data-nota="Compara: Saturação a +100 e Vibração a +100. Repara no que acontece à pele."></div><div class="txt"><ul class="l"><li><b>Vibração</b> aumenta a saturação das cores <i>menos</i> saturadas.</li><li>Protege os tons de pele e evita cores «berrantes».</li><li>Para cores de marca, limitar o ajuste com uma máscara.</li></ul><div class="callout y"><b>Atenção</b> aumentar a saturação de forma global torna os tons de pele alaranjados e as cores de marca deixam de corresponder às especificações.</div></div></div>
+
+</section>
+<section class="slide " data-sec="Ajustes de cor" data-title="Equilíbrio de cor">
+<span class="tag">Equilíbrio de cor</span>
+<h2>Equilíbrio de cor (Ctrl+B)</h2><div class="row"><div class="txt"><ul class="l"><li>Corrige dominantes nas <b>sombras</b>, nos <b>tons médios</b> e nas <b>altas luzes</b>.</li><li>Três pares: ciano/vermelho, magenta/verde, amarelo/azul.</li><li>Mover o cursor para a cor oposta à dominante.</li></ul></div><div class="card y"><h3>Exemplo</h3><p>Dominante amarela? Mover o cursor amarelo/azul para o azul.</p></div></div>
+
+</section>
+<section class="slide " data-sec="Ajustes de cor" data-title="Preto e branco">
+<span class="tag">Preto e branco</span>
+<div class="row"><div class="demo" data-demo="pb"></div><div class="txt"><ul class="l"><li>Converte para cinzentos <b>controlando o contributo de cada cor</b>.</li><li>Atalho: <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>Ctrl</kbd>+<kbd>B</kbd>.</li><li>Para realçar o céu: baixar os cursores dos azuis e dos cianos.</li><li>Permite também tingir.</li></ul><div class="callout c"><b>Porquê não Imagem › Modo › Cinzentos?</b> o ajuste Preto e branco permite controlar cada cor e é não destrutivo.</div></div></div>
+
+</section>
+<section class="slide " data-sec="Ajustes de cor" data-title="Filtro fotográfico">
+<span class="tag">Filtro fotográfico</span>
+<h2>Filtro fotográfico</h2><div class="row"><div class="txt"><ul class="l"><li>Simula filtros de lente.</li><li>Servem para <b>aquecer</b> (tons alaranjados) ou <b>arrefecer</b> (tons azulados) a imagem.</li><li>Controla-se a cor e a densidade do filtro.</li></ul></div><div class="card y"><h3>Uso típico</h3><p>Dar mais calor a uma fotografia tirada com luz fria, ou arrefecer uma imagem demasiado amarelada.</p></div></div>
+
+</section>
+<section class="slide " data-sec="Ajustes de cor" data-title="Cor seletiva">
+<span class="tag">Cor seletiva</span>
+<h2>Cor seletiva</h2><div class="row"><div class="txt"><ul class="l"><li>Ajusta a quantidade de <b>C, M, Y e K</b> em cada família de cores.</li><li>Muito usado na <b>preparação para impressão</b>.</li><li>Permite, por exemplo, tornar um vermelho menos «agressivo» sem tocar nos restantes.</li></ul></div><div class="card c"><h3>Ligação à impressão</h3><p>Como a impressão é em CMYK, a Cor seletiva fala a «língua» da tinta.</p></div></div>
+
+</section>
+<section class="slide " data-sec="Ajustes de cor" data-title="Substituir cor e Mapa de gradiente">
+<span class="tag">Substituir cor · Mapa de gradiente</span>
+<div class="row"><div class="demo" data-demo="mapa"></div><div class="txt"><p><b>Substituir cor:</b> seleciona uma cor na imagem e altera a sua matiz, saturação e luminosidade.</p><p><b>Mapa de gradiente:</b> mapeia os tons da imagem para um degradê de cores (efeitos gráficos e duotones). Experimenta mudar as três cores.</p><div class="callout c"><b>Dica</b> a unificação de uma fotomontagem pode fazer-se com um Mapa de gradiente de opacidade baixa.</div></div></div>
+
+</section>
+<section class="slide " data-sec="Ajustes de cor" data-title="Inverter e automáticos">
+<span class="tag">Ajustes de cor</span>
+<h2>Inverter e comandos automáticos</h2><div class="grid g2">
+<div class="card "><h3>Inverter (Ctrl+I)</h3><p>Cria o negativo da imagem. Também se usa para inverter máscaras.</p></div>
+<div class="card c"><h3>Automáticos</h3><p>Tom automático <kbd>Shift+Ctrl+L</kbd><br>Contraste automático <kbd>Alt+Shift+Ctrl+L</kbd><br>Cor automática <kbd>Shift+Ctrl+B</kbd></p></div>
+</div><div class="callout y"><b>Critério</b> os automáticos são um bom ponto de partida, mas devem ser sempre avaliados criticamente. O filtro Camera Raw (<kbd>Shift+Ctrl+A</kbd>) reúne exposição, cor, nitidez, ruído e correção de lente.</div>
+
+</section>
+<section class="slide " data-sec="Ajustes de cor" data-title="Qual ajuste?">
+<span class="tag">Formativa · cartões</span>
+<h2>Qual ajuste escolherias?</h2><div class="grid g3">
+<div class="card flip y"><div class="hint">Clica para ver a resposta</div><p><b>Uma fotografia com luz de interior ficou amarelada</b></p><div class="back">Equilíbrio de cor, conta-gotas de cinzento dos Níveis ou curva do canal azul.</div></div>
+<div class="card flip k"><div class="hint">Clica para ver a resposta</div><p><b>Quero uma fotografia a preto e branco com o céu escuro</b></p><div class="back">Preto e branco, baixando azuis e cianos.</div></div>
+<div class="card flip g"><div class="hint">Clica para ver a resposta</div><p><b>Quero mais cor sem estragar a pele</b></p><div class="back">Vibração (ou saturação limitada com máscara).</div></div>
+<div class="card flip r"><div class="hint">Clica para ver a resposta</div><p><b>A cor de um objeto tem de mudar</b></p><div class="back">Matiz/Saturação numa gama de cor, ou Substituir cor, com máscara.</div></div>
+<div class="card flip b"><div class="hint">Clica para ver a resposta</div><p><b>Quero um efeito duotone para um cartaz</b></p><div class="back">Mapa de gradiente.</div></div>
+<div class="card flip c"><div class="hint">Clica para ver a resposta</div><p><b>Quero mais contraste mantendo os tons médios</b></p><div class="back">Curvas: curva em S.</div></div>
+</div>
+
+</section>
+<section class="slide " data-sec="Dominantes" data-title="Dominante de cor">
+<span class="tag">Corrigir dominantes</span>
+<div class="row"><div class="demo" data-demo="dominante"></div><div class="txt"><ul class="l"><li>A dominante surge sobretudo com <b>luz de interior</b> ou luz muito quente ou fria.</li><li>O conta-gotas de <b>cinzento</b> dos Níveis define um ponto neutro na imagem.</li><li>Clica no cartão cinzento e a dominante desaparece.</li></ul></div></div>
+
+</section>
+<section class="slide " data-sec="Dominantes" data-title="Receita">
+<span class="tag">Corrigir dominantes</span>
+<h2>Receita para corrigir uma dominante</h2><ol class="steps"><li><span>Criar uma camada de ajuste (Níveis ou Curvas).</span></li><li><span>Escolher o conta-gotas de cinzento e clicar num ponto que deveria ser neutro.</span></li><li><span>Se não houver ponto neutro, usar Equilíbrio de cor ou a curva de cada canal.</span></li><li><span>Avaliar o resultado com e sem o ajuste (ocultar a camada).</span></li></ol><div class="callout c"><b>Dica</b> mantém sempre a camada de ajuste: poderás afiná-la mais tarde.</div>
+
+</section>
+<section class="slide " data-sec="Dominantes" data-title="Cuidados e equivalências">
+<span class="tag">Cuidados</span>
+<h2>Cuidados e outros editores</h2><div class="grid g2">
+<div class="card r"><h3>Cuidados</h3><p>Tons de pele alaranjados com saturação global. Cores de marca fora das especificações. Usar Vibração ou máscara.</p></div>
+<div class="card c"><h3>GIMP e Photopea</h3><p><b>GIMP:</b> Cores › Níveis, Curvas, Matiz-Saturação, Equilíbrio de cor; não edita nativamente em CMYK.<br><b>Photopea:</b> modo CMYK em Imagem › Modo; camadas de ajuste como no Photoshop.</p></div>
+</div>
+
+</section>
+<section class="slide " data-sec="Prática 2" data-title="Prática 2">
+<span class="tag">Trabalho individual no computador</span>
+<h2>Prática 2 · 20 minutos</h2><ol class="steps"><li><span>Fotografia subexposta: analisa o histograma e corrige com uma camada de ajuste Níveis.</span></li><li><span>Na mesma imagem, aumenta o contraste com uma curva em S e compara com o Brilho/Contraste.</span></li><li><span>Fotografia com dominante amarela: corrige com Equilíbrio de cor ou com o conta-gotas de cinzento.</span></li><li><span>Converte uma fotografia de paisagem a preto e branco, realçando o céu com os cursores de azuis e cianos.</span></li></ol><div class="callout c"><b>Entrega</b> guarda o PSD com as camadas de ajuste e nomes claros.</div>
+
+</section>
+<section class="slide " data-sec="Prática 2" data-title="Lista de verificação 2">
+<span class="tag">Autoavaliação</span>
+<h2>Lista de verificação · prática 2</h2><div class="check" data-check="ck2">
+<label><input type="checkbox"> Usei camadas de ajuste (não Imagem › Ajustes)</label>
+<label><input type="checkbox"> Níveis corrigiu a fotografia subexposta</label>
+<label><input type="checkbox"> Comparei a curva em S com o Brilho/Contraste</label>
+<label><input type="checkbox"> A dominante amarela desapareceu</label>
+<label><input type="checkbox"> O preto e branco realça o céu</label>
+<label><input type="checkbox"> Dei nomes claros às camadas e guardei o PSD</label></div><p class="muted" id="ck2"></p>
+
+</section>
+<section class="slide " data-sec="Síntese" data-title="Ficha online">
+<span class="tag">Avaliação formativa</span>
+<h2>Ficha online · 15 minutos</h2><div class="grid g3">
+<div class="card c"><h3>Ficha UC02140-S04</h3><p>13 questões; correção automática; pontuação em valores (0–20).</p></div>
+<div class="card "><h3>Como fazer</h3><p>Abrir o link indicado pelo formador, identificar-se e responder individualmente.</p></div>
+<div class="card y"><h3>Regras</h3><p>Trabalho individual. Sem consulta. Uma única tentativa.</p></div>
+</div>
+
+</section>
+<section class="slide " data-sec="Síntese" data-title="Regresso ao diagnóstico">
+<span class="tag">Síntese</span>
+<h2>Voltemos ao diagnóstico</h2><ul class="vf" id="v60" style="padding:0;margin:0"><li><span>Os ecrãs misturam luz; a impressão mistura tintas.</span><span class="a v" hidden>V</span></li><li><span>A conversão de RGB para CMYK pode desfazer-se sem perdas.</span><span class="a f" hidden>F</span></li><li><span>Todas as cores que vemos no ecrã podem ser impressas.</span><span class="a f" hidden>F</span></li><li><span>O perfil sRGB é o indicado para conteúdos da web.</span><span class="a v" hidden>V</span></li><li><span>Aumentar a saturação de toda a imagem é sempre seguro para tons de pele.</span><span class="a f" hidden>F</span></li><li><span>Uma camada de ajuste altera os píxeis originais.</span><span class="a f" hidden>F</span></li></ul><div><button class="btn" data-vfr="v60">Mostrar / esconder respostas</button></div>
+
+</section>
+<section class="slide " data-sec="Síntese" data-title="Três ideias-chave">
+<span class="tag">Síntese</span>
+<h2>Três ideias para levar</h2><div class="grid g3">
+<div class="card c"><h3>1 · Pensa no destino</h3><p>Ecrã é RGB; impressão é CMYK. Edita em RGB e converte uma cópia.</p></div>
+<div class="card "><h3>2 · Prova antes de imprimir</h3><p>Perfil certo, Prova de cor e Aviso de gama evitam surpresas.</p></div>
+<div class="card y"><h3>3 · Ajusta sem destruir</h3><p>Camadas de ajuste, Vibração em vez de Saturação e máscaras para proteger pele e marca.</p></div>
+</div><div class="callout c"><b>Para a sessão 5</b> traz uma fotografia de retrato e uma fotografia de rua com um elemento indesejado (pessoa, sinal ou caixote). Revê seleções e camadas.</div>
+
+</section>
+<section class="slide " data-sec="Síntese" data-title="Sumário">
+<span class="tag">Sumário</span>
+<h2>Sumário para a plataforma</h2><div class="sol"><p>Cor: síntese aditiva (RGB) e subtrativa (CMYK); modos de cor e sua utilização; conversão entre modos. Definição de cor em RGB, CMYK, HSB e hexadecimal; Seletor de cores, Conta-gotas e painel Amostras. Perfis de cor e gestão de cor; Prova de cor e Aviso de gama. Camadas de ajuste: Níveis e Curvas. Ajustes de cor: Matiz/Saturação, Vibração, Equilíbrio de cor, Preto e branco, Filtro fotográfico, Cor seletiva, Substituir cor e Mapa de gradiente. Correção de dominantes. Prática de definição de cores e de correção e alteração de cor em fotografias. Ficha de trabalho online.</p></div>
+
+</section>
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+<script>// Demonstrações de cor — simulações didáticas (o resultado no programa depende da versão e do perfil)
+(()=>{
+const $=(s,r=document)=>r.querySelector(s), clamp=(v,a=0,b=255)=>Math.max(a,Math.min(b,v));
+const hex=(r,g,b)=>'#'+[r,g,b].map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
+function rgb2hsb(r,g,b){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;
+  if(d){if(mx===r)h=60*(((g-b)/d)%6);else if(mx===g)h=60*((b-r)/d+2);else h=60*((r-g)/d+4)}if(h<0)h+=360;return[h,mx?d/mx:0,mx]}
+function hsb2rgb(h,s,v){const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r=0,g=0,b=0;
+  if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else[r,g,b]=[c,0,x];
+  return[(r+m)*255,(g+m)*255,(b+m)*255]}
+function slider(box,id,label,min,max,val,fn){const l=document.createElement('label');l.innerHTML=`<span>${label}</span><input type="range" min="${min}" max="${max}" value="${val}"><output>${val}</output>`;
+  const i=l.querySelector('input'),o=l.querySelector('output');i.oninput=()=>{o.textContent=i.value;fn()};box.appendChild(l);return{get v(){return+i.value},set v(x){i.value=x;o.textContent=x}}}
+// cena procedural
+function scene(cv,opt={}){const w=cv.width,h=cv.height,x=cv.getContext('2d');
+  const sky=x.createLinearGradient(0,0,0,h*.6);sky.addColorStop(0,'#2F7BE0');sky.addColorStop(1,'#BFE0FF');x.fillStyle=sky;x.fillRect(0,0,w,h);
+  x.fillStyle='#FFE27A';x.beginPath();x.arc(w*.82,h*.2,h*.09,0,7);x.fill();
+  x.fillStyle='#6B7C8F';x.beginPath();x.moveTo(0,h*.62);x.lineTo(w*.2,h*.3);x.lineTo(w*.38,h*.55);x.lineTo(w*.55,h*.25);x.lineTo(w*.78,h*.62);x.closePath();x.fill();
+  x.fillStyle='#2E9E4F';x.fillRect(0,h*.6,w,h*.4);
+  x.fillStyle='#1F7A3A';x.beginPath();x.ellipse(w*.25,h*.8,w*.3,h*.12,0,0,7);x.fill();
+  x.fillStyle='#D8362B';x.fillRect(w*.58,h*.5,w*.16,h*.2);x.fillStyle='#7A2A20';x.beginPath();x.moveTo(w*.56,h*.5);x.lineTo(w*.66,h*.36);x.lineTo(w*.76,h*.5);x.fill();
+  x.fillStyle='#E8B08C';x.beginPath();x.arc(w*.12,h*.72,h*.1,0,7);x.fill();x.fillStyle='#3B2A20';x.beginPath();x.arc(w*.12,h*.68,h*.1,3.3,6.1);x.fill();
+  x.fillStyle='#E0A82E';x.fillRect(w*.88,h*.7,w*.07,h*.18);
+  if(opt.card){x.fillStyle='#808080';x.fillRect(w*.38,h*.76,w*.1,h*.14)}
+  return x}
+function applyPix(cv,src,fn){const x=cv.getContext('2d'),d=x.createImageData(cv.width,cv.height),s=src.data;
+  for(let i=0;i<s.length;i+=4){const o=fn(s[i],s[i+1],s[i+2]);d.data[i]=o[0];d.data[i+1]=o[1];d.data[i+2]=o[2];d.data[i+3]=255}x.putImageData(d,0,0)}
+function mk(box,title){box.innerHTML='<h4>'+title+'</h4>'}
+const D={};
+// d1 — síntese aditiva
+D.add=box=>{mk(box,'Síntese aditiva · luz');const v=document.createElement('div');v.className='venn add';v.innerHTML='<i></i><i></i><i></i>';box.appendChild(v);
+  const sw=document.createElement('div');sw.className='sw';const rd=document.createElement('div');rd.className='read';
+  const R=slider(box,'r','Vermelho',0,255,255,u),G=slider(box,'g','Verde',0,255,255,u),B=slider(box,'b','Azul',0,255,255,u);box.append(sw,rd);
+  const bt=document.createElement('div');bt.className='btns';[['Branco',255,255,255],['Amarelo',255,255,0],['Ciano',0,255,255],['Magenta',255,0,255],['Preto',0,0,0]].forEach(p=>{const b=document.createElement('button');b.className='btn alt';b.textContent=p[0];b.onclick=()=>{R.v=p[1];G.v=p[2];B.v=p[3];u()};bt.appendChild(b)});box.appendChild(bt);
+  function u(){const c=v.children;c[0].style.background=`rgb(${R.v},0,0)`;c[1].style.background=`rgb(0,${G.v},0)`;c[2].style.background=`rgb(0,0,${B.v})`;
+   sw.style.background=`rgb(${R.v},${G.v},${B.v})`;rd.textContent=`R ${R.v} · G ${G.v} · B ${B.v}  →  ${hex(R.v,G.v,B.v)}`}u()};
+// d2 — síntese subtrativa (aproximação)
+D.sub=box=>{mk(box,'Síntese subtrativa · tinta (aproximação)');const v=document.createElement('div');v.className='venn sub';v.innerHTML='<i style="background:#00AEEF"></i><i style="background:#EC008C"></i><i style="background:#FFF200"></i>';box.appendChild(v);
+  const sw=document.createElement('div');sw.className='sw';const rd=document.createElement('div');rd.className='read';
+  const C=slider(box,'c','Ciano %',0,100,0,u),M=slider(box,'m','Magenta %',0,100,0,u),Y=slider(box,'y','Amarelo %',0,100,0,u),K=slider(box,'k','Preto %',0,100,0,u);box.append(sw,rd);
+  function u(){const k=1-K.v/100;const r=255*(1-C.v/100)*k,g=255*(1-M.v/100)*k,b=255*(1-Y.v/100)*k;sw.style.background=`rgb(${r},${g},${b})`;
+   rd.textContent=`C ${C.v}% · M ${M.v}% · Y ${Y.v}% · K ${K.v}%  →  cor de ecrã aproximada ${hex(r,g,b)}`}u()};
+// d3 — conversor
+D.conv=box=>{mk(box,'Conversor de cor · hexadecimal, RGB, HSB');const t=document.createElement('input');t.type='text';t.value='#2B2D6E';t.maxLength=7;const p=document.createElement('input');p.type='color';p.value='#2b2d6e';
+  const row=document.createElement('div');row.className='btns';row.append(t,p);const sw=document.createElement('div');sw.className='sw';const rd=document.createElement('div');rd.className='read';box.append(row,sw,rd);
+  function set(h){if(!/^#[0-9a-f]{6}$/i.test(h))return;const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);const[hh,s,v]=rgb2hsb(r,g,b);
+   const k=1-Math.max(r,g,b)/255,c=k<1?(1-r/255-k)/(1-k):0,m=k<1?(1-g/255-k)/(1-k):0,y=k<1?(1-b/255-k)/(1-k):0;
+   sw.style.background=h;rd.innerHTML=`RGB &nbsp;${r} · ${g} · ${b}<br>HSB &nbsp;${Math.round(hh)}° · ${Math.round(s*100)}% · ${Math.round(v*100)}%<br>CMYK (fórmula simples) ${Math.round(c*100)} · ${Math.round(m*100)} · ${Math.round(y*100)} · ${Math.round(k*100)}<br><span class="muted">No Photoshop o CMYK depende do perfil — os valores serão ligeiramente diferentes.</span>`}
+  t.oninput=()=>{set(t.value);if(/^#[0-9a-f]{6}$/i.test(t.value))p.value=t.value.toLowerCase()};p.oninput=()=>{t.value=p.value.toUpperCase();set(t.value)};set(t.value)};
+// d4 — gama (valores ilustrativos)
+D.gama=box=>{mk(box,'Ecrã versus impressão · valores ilustrativos');
+  const pal=[['Verde vivo','#00E04A','#4FB36B'],['Ciano elétrico','#00D8FF','#27A9D9'],['Laranja','#FF7A00','#EE7A2B'],['Magenta','#FF1493','#D23C86'],['Azul puro','#0033FF','#3A4FA8'],['Vermelho','#E8112D','#D2322F']];
+  const g=document.createElement('div');g.className='grid';g.style.gridTemplateColumns='repeat(auto-fit,minmax(110px,1fr))';
+  pal.forEach(p=>{const d=document.createElement('div');d.innerHTML=`<div class="two"><div class="sw" style="background:${p[1]}"></div><div class="sw" style="background:${p[2]}"></div></div><div class="small">${p[0]}</div>`;g.appendChild(d)});box.appendChild(g);
+  const n=document.createElement('p');n.className='small muted';n.textContent='Esquerda: no ecrã (RGB). Direita: aproximação de como poderá sair em papel (CMYK). Os verdes e os ciano vivos são os que mais perdem. Valores ilustrativos, não medidos.';box.appendChild(n)};
+// d5 — curvas
+D.curvas=box=>{mk(box,'Curvas · arrasta os pontos');const cv=document.createElement('canvas');cv.width=480;cv.height=300;const cc=document.createElement('canvas');cc.width=300;cc.height=300;
+  const two=document.createElement('div');two.className='two';two.append(cv,cc);box.appendChild(two);
+  const src=document.createElement('canvas');src.width=480;src.height=300;scene(src,{});const base=src.getContext('2d').getImageData(0,0,480,300);
+  // escurecer (subexposta) para demonstração
+  let ch='rgb';const pts={rgb:[[0,0],[255,255]],r:[[0,0],[255,255]],g:[[0,0],[255,255]],b:[[0,0],[255,255]]};
+  const btns=document.createElement('div');btns.className='btns';
+  [['RGB','rgb'],['R','r'],['G','g'],['B','b']].forEach(a=>{const b=document.createElement('button');b.className='btn alt';b.textContent='Canal '+a[0];b.onclick=()=>{ch=a[1];draw()};btns.appendChild(b)});
+  [['Linear',[[0,0],[255,255]]],['Curva em S',[[0,0],[64,48],[192,208],[255,255]]],['Clarear',[[0,0],[128,170],[255,255]]],['Escurecer',[[0,0],[128,90],[255,255]]]].forEach(a=>{const b=document.createElement('button');b.className='btn';b.textContent=a[0];b.onclick=()=>{pts[ch]=a[1].map(p=>p.slice());draw()};btns.appendChild(b)});
+  box.appendChild(btns);const rd=document.createElement('div');rd.className='read';rd.textContent='Clica na curva para criar um ponto; arrasta para mover; duplo clique num ponto remove-o.';box.appendChild(rd);
+  function lut(p){const s=[...p].sort((a,b)=>a[0]-b[0]),L=new Array(256);const n=s.length;
+    // interpolação monótona (Fritsch–Carlson)
+    const dx=[],m=[],t=[];for(let i=0;i<n-1;i++){dx.push(s[i+1][0]-s[i][0]||1e-6);m.push((s[i+1][1]-s[i][1])/dx[i])}
+    t[0]=m[0];t[n-1]=m[n-2];for(let i=1;i<n-1;i++)t[i]=m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2;
+    for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0}else{const a=t[i]/m[i],b=t[i+1]/m[i],q=a*a+b*b;if(q>9){const k=3/Math.sqrt(q);t[i]=k*a*m[i];t[i+1]=k*b*m[i]}}}
+    for(let v=0;v<256;v++){let i=0;while(i<n-2&&v>s[i+1][0])i++;const h=dx[i],u=(v-s[i][0])/h;const h00=2*u**3-3*u**2+1,h10=u**3-2*u**2+u,h01=-2*u**3+3*u**2,h11=u**3-u**2;
+      L[v]=clamp(Math.round(h00*s[i][1]+h10*h*t[i]+h01*s[i+1][1]+h11*h*t[i+1]))}return L}
+  function draw(){const Lm=lut(pts.rgb),Lr=lut(pts.r),Lg=lut(pts.g),Lb=lut(pts.b);
+    applyPix(cv,base,(r,g,b)=>[Lr[Lm[r]],Lg[Lm[g]],Lb[Lm[b]]]);
+    const x=cc.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,300,300);x.strokeStyle='#e3ddd0';x.lineWidth=1;for(let i=1;i<4;i++){x.beginPath();x.moveTo(i*75,0);x.lineTo(i*75,300);x.moveTo(0,i*75);x.lineTo(300,i*75);x.stroke()}
+    x.strokeStyle='#999';x.setLineDash([4,4]);x.beginPath();x.moveTo(0,300);x.lineTo(300,0);x.stroke();x.setLineDash([]);
+    const col={rgb:'#16151A',r:'#E63B2E',g:'#1FA35B',b:'#2B49D8'}[ch],L=lut(pts[ch]);x.strokeStyle=col;x.lineWidth=2.5;x.beginPath();for(let v=0;v<256;v++){const X=v/255*300,Y=300-L[v]/255*300;v?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke();
+    pts[ch].forEach(p=>{x.fillStyle='#fff';x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.arc(p[0]/255*300,300-p[1]/255*300,6,0,7);x.fill();x.stroke()})}
+  let drag=null;const pos=e=>{const r=cc.getBoundingClientRect();return[clamp((e.clientX-r.left)/r.width*255),clamp(255-(e.clientY-r.top)/r.height*255)]};
+  cc.onpointerdown=e=>{const p=pos(e),a=pts[ch];let i=a.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<14);if(i<0){a.push(p);i=a.length-1}drag=i;cc.setPointerCapture(e.pointerId);draw()};
+  cc.onpointermove=e=>{if(drag===null)return;const p=pos(e),a=pts[ch];const e0=a[drag][0];a[drag]=[(e0<=0||e0>=255)?e0:p[0],p[1]];draw()};
+  cc.onpointerup=()=>{drag=null;pts[ch].sort((a,b)=>a[0]-b[0]);dedupe();draw()};
+  cc.ondblclick=e=>{const p=pos(e),a=pts[ch];const i=a.findIndex(q=>Math.hypot(q[0]-p[0],q[1]-p[1])<14);if(i>0&&i<a.length-1){a.splice(i,1);draw()}};
+  function dedupe(){const a=pts[ch];for(let i=a.length-1;i>0;i--)if(Math.abs(a[i][0]-a[i-1][0])<3)a.splice(i,1)}
+  draw()};
+// d6 — matiz / saturação / vibração
+D.matiz=box=>{mk(box,'Matiz, saturação e vibração');const cv=document.createElement('canvas');cv.width=480;cv.height=300;box.appendChild(cv);
+  const src=document.createElement('canvas');src.width=480;src.height=300;scene(src);const base=src.getContext('2d').getImageData(0,0,480,300);
+  const H=slider(box,'h','Matiz',-180,180,0,u),S=slider(box,'s','Saturação',-100,100,0,u),V=slider(box,'v','Vibração',-100,100,0,u);
+  const b=document.createElement('button');b.className='btn alt';b.textContent='Repor';b.onclick=()=>{H.v=0;S.v=0;V.v=0;u()};box.appendChild(b);
+  const n=document.createElement('p');n.className='small muted';n.textContent=(box.dataset.nota||'Experimenta Saturação a +100 e repara na pele (círculo à esquerda). Depois repõe e experimenta Vibração a +100.');box.appendChild(n);
+  function u(){applyPix(cv,base,(r,g,b)=>{let[h,s,v]=rgb2hsb(r,g,b);h=(h+H.v+360)%360;
+    s=s*(1+S.v/100);if(S.v<0)s=rgb2hsb(r,g,b)[1]*(1+S.v/100);
+    if(V.v){const f=V.v/100;s=s+(f>0?(1-s)*f*(1-s)*1.6*(isSkin(h)?.15:1):s*f*.8)}
+    s=Math.max(0,Math.min(1,s));return hsb2rgb(h,s,v)})}
+  function isSkin(h){return h>8&&h<45}u()};
+// d7 — dominante de cor
+D.dominante=box=>{mk(box,'Dominante de cor · clica no cartão cinzento');const cv=document.createElement('canvas');cv.width=480;cv.height=300;box.appendChild(cv);
+  const src=document.createElement('canvas');src.width=480;src.height=300;scene(src,{card:true});const base0=src.getContext('2d').getImageData(0,0,480,300);
+  const cast=[1.18,1.02,.7];const base=new ImageData(new Uint8ClampedArray(base0.data),480,300);for(let i=0;i<base.data.length;i+=4){for(let k=0;k<3;k++)base.data[i+k]=clamp(base.data[i+k]*cast[k])}
+  let gain=[1,1,1];const rd=document.createElement('div');rd.className='read';rd.textContent='Imagem com dominante amarela (luz de interior). O conta-gotas de cinzento dos Níveis usa um ponto que devia ser neutro.';
+  const bt=document.createElement('div');bt.className='btns';const b1=document.createElement('button');b1.className='btn alt';b1.textContent='Repor';b1.onclick=()=>{gain=[1,1,1];u()};bt.appendChild(b1);box.append(bt,rd);
+  function u(){applyPix(cv,base,(r,g,b)=>[clamp(r*gain[0]),clamp(g*gain[1]),clamp(b*gain[2])])}
+  cv.onclick=e=>{const r=cv.getBoundingClientRect(),x=Math.round((e.clientX-r.left)/r.width*480),y=Math.round((e.clientY-r.top)/r.height*300);const i=(y*480+x)*4,d=base.data;const m=(d[i]+d[i+1]+d[i+2])/3;
+    gain=[m/d[i],m/d[i+1],m/d[i+2]];rd.textContent=`Ponto escolhido: R ${d[i]} · G ${d[i+1]} · B ${d[i+2]}. O programa iguala os três canais — a dominante desaparece nesse ponto e em toda a imagem.`;u()};u()};
+// d8 — preto e branco
+D.pb=box=>{mk(box,'Preto e branco · cursores por cor');const cv=document.createElement('canvas');cv.width=480;cv.height=300;box.appendChild(cv);
+  const src=document.createElement('canvas');src.width=480;src.height=300;scene(src);const base=src.getContext('2d').getImageData(0,0,480,300);
+  const names=['Vermelhos','Amarelos','Verdes','Cianos','Azuis','Magentas'],def=[40,60,40,60,20,80],S=names.map((n,i)=>slider(box,n,n,-200,300,def[i],u));
+  const b=document.createElement('button');b.className='btn alt';b.textContent='Realçar o céu (azuis a -100)';b.onclick=()=>{S[4].v=-100;S[3].v=-60;u()};box.appendChild(b);
+  const b2=document.createElement('button');b2.className='btn alt';b2.textContent='Repor';b2.onclick=()=>{S.forEach((s,i)=>s.v=def[i]);u()};box.appendChild(b2);
+  function u(){applyPix(cv,base,(r,g,b)=>{const[h,s,v]=rgb2hsb(r,g,b);const f=h/60,i=Math.floor(f)%6,t=f-Math.floor(f);const w=(S[i].v*(1-t)+S[(i+1)%6].v*t)/100;
+    const gr=255*(v*(1-s)+v*s*w);const y=clamp(gr);return[y,y,y]})}u()};
+// d9 — mapa de gradiente
+D.mapa=box=>{mk(box,'Mapa de gradiente · duas cores');const cv=document.createElement('canvas');cv.width=480;cv.height=300;box.appendChild(cv);
+  const src=document.createElement('canvas');src.width=480;src.height=300;scene(src);const base=src.getContext('2d').getImageData(0,0,480,300);
+  const a=document.createElement('input');a.type='color';a.value='#2b2d6e';const m=document.createElement('input');m.type='color';m.value='#e6007e';const z=document.createElement('input');z.type='color';z.value='#ffd400';
+  const row=document.createElement('div');row.className='btns';row.innerHTML='<span class="small">Sombras</span>';row.append(a,Object.assign(document.createElement('span'),{className:'small',textContent:'Tons médios'}),m,Object.assign(document.createElement('span'),{className:'small',textContent:'Luzes'}),z);box.appendChild(row);
+  const c=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+  function u(){const A=c(a.value),M=c(m.value),Z=c(z.value);applyPix(cv,base,(r,g,b)=>{const l=(.299*r+.587*g+.114*b)/255;const p=l<.5?[A,M,l*2]:[M,Z,(l-.5)*2];return p[0].map((v,k)=>v+(p[1][k]-v)*p[2])})}
+  a.oninput=m.oninput=z.oninput=u;u()};
+document.querySelectorAll('[data-vfr]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#'+b.dataset.vfr+' .a').forEach(a=>a.hidden=!a.hidden)});
+document.querySelectorAll('[data-demo]').forEach(b=>{try{D[b.dataset.demo](b)}catch(e){console.error(b.dataset.demo,e)}});
+})();
+</script>
+<script>const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — posto de trabalho em ordem.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);</script>
+</body>
+</html>

@@ -1,0 +1,766 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nós e os Outros</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Nunito+Sans:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Conceito: mosaico de vozes — títulos em serifa editorial, como num ensaio; azul-petróleo como tom de fundo calmo, açafrão para o que pede atenção e magenta para o que fere */
+:root{
+  --paper:#F1F5F4; --card:#FFFFFF; --ink:#10292B; --muted:#4F6466; --line:#CFDCDA;
+  --cobalt:#0E7271; --sun:#E3A21A; --rose:#B8325F; --ok:#1E7F4E; --cobalt-soft:#DCEDEC; --sun-soft:#FBEFD2; --blk:#0E5857;
+  --f-display:"DM Serif Display",Georgia,"Times New Roman",serif;
+  --f-body:"Nunito Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0B1A1B; --card:#122526; --ink:#E4EFEE; --muted:#9BB3B2; --line:#264143;
+  --cobalt:#5CC7C3; --sun:#F2BD4E; --rose:#F07EA6; --ok:#62D49C; --cobalt-soft:#173537; --sun-soft:#3A2E10; --blk:#0F4F4E; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0B1A1B; --card:#122526; --ink:#E4EFEE; --muted:#9BB3B2; --line:#264143;
+  --cobalt:#5CC7C3; --sun:#F2BD4E; --rose:#F07EA6; --ok:#62D49C; --cobalt-soft:#173537; --sun-soft:#3A2E10; --blk:#0F4F4E; color-scheme:dark}
+
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:clamp(15px,1.25vw + .45vh,21px);line-height:1.45;overflow:hidden}
+#deck{position:relative;height:100%}
+.slide{position:absolute;inset:0;padding-block:clamp(56px,8vh,84px) clamp(76px,11vh,104px);padding-inline:max(clamp(16px,5vw,80px),calc((100% - 1180px)/2));overflow-y:auto;display:flex;flex-direction:column;gap:clamp(12px,2.2vh,24px)}
+.slide:not(.on){visibility:hidden}
+.slide.on{animation:entra .35s ease-out}
+@keyframes entra{from{transform:translateY(10px)}to{transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}}
+
+/* tipografia */
+.tag{font-family:var(--f-mono);font-size:.72em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);font-weight:600}
+h1,h2{font-family:var(--f-display);font-weight:400;line-height:1.02;letter-spacing:.01em;text-wrap:balance;margin:0;text-transform:uppercase}
+h1{font-size:clamp(2.6rem,7.2vw,6.4rem)}
+h2{font-size:clamp(1.9rem,3.9vw,3.4rem)}
+h3{font-size:1.08em;margin:0 0 .3em;font-weight:700}
+p{margin:0;max-width:68ch}
+.lead{font-size:1.18em;max-width:60ch}
+.muted{color:var(--muted)}
+mark{background:var(--sun);color:#121833;padding:0 .2em}
+ul.l{margin:0;padding-left:1.1em;display:grid;gap:.35em}
+ul.l li::marker{color:var(--cobalt)}
+.small{font-size:.86em}
+
+/* blocos */
+.grid{display:grid;gap:clamp(10px,1.6vw,20px);grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);padding:1em 1.1em;min-width:0}
+.card .n{font-family:var(--f-display);font-size:2.2em;line-height:1;color:var(--cobalt)}
+.poster{background:var(--blk);color:#fff;padding:1.1em 1.3em}
+.poster h3,.poster p{color:#fff}
+.quote{border-left:6px solid var(--sun);padding:.4em 0 .4em 1em;font-size:1.15em;max-width:62ch}
+.strip{background:var(--sun);color:#121833;padding:.6em 1em;font-weight:600}
+.strip *{color:#121833}
+table.t{border-collapse:collapse;width:100%;background:var(--card)}
+.tw{overflow-x:auto}
+table.t th{background:var(--ink);color:var(--paper);text-align:left;font-family:var(--f-mono);font-size:.74em;letter-spacing:.08em;text-transform:uppercase;padding:.6em .8em}
+table.t td{border-bottom:1px solid var(--line);padding:.6em .8em;vertical-align:top}
+
+/* capa e separadores */
+.cover{justify-content:center}
+.cover .big{font-family:var(--f-display);font-size:clamp(3rem,10vw,9rem);line-height:.92;text-transform:uppercase}
+.cover .big span{color:var(--cobalt)}
+.sep{justify-content:center;background:var(--blk);color:#fff}
+.sep .tag{color:var(--sun)}
+.sep h1{color:#fff}
+.sep p{color:#E4E9FF}
+
+/* interação */
+button{font:inherit;cursor:pointer}
+.btn{background:var(--ink);color:var(--paper);border:0;padding:.5em 1em;font-weight:600}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,.opt:focus-visible,.ctrl button:focus-visible,.flip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.ans{background:var(--sun-soft);border-left:5px solid var(--sun);padding:.7em 1em}
+.quiz{display:grid;gap:.6em}
+.opts{display:flex;flex-wrap:wrap;gap:.5em}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:.45em .9em;text-align:left}
+.opt.certo{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.errado{border-color:var(--rose);background:color-mix(in srgb,var(--rose) 14%,var(--card))}
+.fb{font-weight:600;min-height:1.4em}
+.flip{background:var(--card);border:2px dashed var(--cobalt);color:var(--ink);padding:.9em 1em;text-align:left;width:100%;min-width:0}
+.flip .back{display:block;margin-top:.4em;color:var(--cobalt);font-weight:700}
+.chk{display:flex;gap:.6em;align-items:flex-start;background:var(--card);border:1px solid var(--line);padding:.6em .8em}
+.chk input{width:1.2em;height:1.2em;margin-top:.15em;accent-color:var(--cobalt)}
+
+/* linha do tempo */
+.tl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:0;border-top:4px solid var(--ink)}
+.tl div{padding:.7em .7em 0 0;position:relative}
+.tl div::before{content:"";position:absolute;top:-11px;left:0;width:14px;height:14px;background:var(--sun);border:3px solid var(--ink)}
+.tl b{font-family:var(--f-display);font-weight:400;font-size:1.6em;display:block;color:var(--cobalt);margin-top:.2em}
+.order{display:grid;gap:.45em;counter-reset:o;padding:0;margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr))}
+.order li{list-style:none;background:var(--card);border:1px solid var(--line);padding:.5em .8em;display:flex;gap:.8em;align-items:center}
+.order.done li::before{counter-increment:o;content:counter(o);font-family:var(--f-display);color:var(--cobalt);font-size:1.3em;width:1.3em}
+
+/* barra superior e controlos */
+.top{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top,0px)) clamp(16px,3vw,32px) 8px;display:flex;align-items:center;gap:14px;background:var(--paper);z-index:5}
+.segs{display:flex;gap:4px;flex:1;min-width:0}
+.seg{flex:var(--w);height:6px;background:var(--line);position:relative;overflow:hidden}
+.seg i{position:absolute;inset:0;background:var(--cobalt);transform-origin:left;transform:scaleX(var(--p,0))}
+.seclabel{font-family:var(--f-mono);font-size:.7em;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctrl{position:fixed;left:0;right:0;bottom:0;padding:8px clamp(16px,3vw,32px) calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;align-items:center;justify-content:flex-end;background:linear-gradient(transparent,var(--paper) 35%);z-index:5}
+.ctrl button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:.35em .75em;font-family:var(--f-mono);font-size:.74em}
+.count{font-family:var(--f-mono);font-size:.78em;color:var(--muted);margin-right:auto;font-variant-numeric:tabular-nums}
+.notes{display:none}
+#notas{position:fixed;left:0;right:0;bottom:0;max-height:42vh;overflow:auto;background:var(--ink);color:var(--paper);padding:18px clamp(16px,4vw,48px) calc(60px + env(safe-area-inset-bottom,0px));z-index:6;font-size:.95em}
+#notas h4{margin:0 0 .4em;font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;color:var(--sun);text-transform:uppercase}
+#notas p{margin:0 0 .6em;max-width:90ch}
+#indice{position:fixed;inset:0;background:var(--paper);z-index:7;overflow:auto;padding:calc(24px + env(safe-area-inset-top,0px)) clamp(16px,5vw,64px) 40px}
+#indice .cols{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));max-width:1180px;margin:auto}
+#indice h3{font-family:var(--f-mono);font-size:.75em;letter-spacing:.12em;text-transform:uppercase;color:var(--cobalt);margin:0 0 .4em}
+#indice ol{margin:0;padding:0;list-style:none;display:grid;gap:2px}
+#indice button{background:none;border:0;color:var(--ink);text-align:left;padding:.25em 0;width:100%}
+#indice button:hover,#indice button.cur{color:var(--cobalt);font-weight:700}
+#indice .num{font-family:var(--f-mono);color:var(--muted);display:inline-block;width:2.4em;font-variant-numeric:tabular-nums}
+
+/* ajustes desta sessão: serifa editorial em caixa normal */
+h1,h2{text-transform:none;font-weight:400;letter-spacing:0;line-height:1.08}
+h1{font-size:clamp(2.3rem,5.8vw,5rem)}
+h2{font-size:clamp(1.7rem,3.2vw,2.9rem)}
+.cover .big{font-family:var(--f-display);text-transform:none;font-size:clamp(2.8rem,8vw,7rem);line-height:1}
+.cover .big span{font-style:italic}
+.card .n,.tl b{font-family:var(--f-display);font-size:1.7em}
+.card{border-radius:14px}
+.quote{font-family:var(--f-display);font-size:1.35em;line-height:1.3}
+.alerta{border-left:6px solid var(--rose);background:color-mix(in srgb,var(--rose) 10%,var(--card));padding:.7em 1em}
+.tl{row-gap:26px}
+.escala{display:grid;gap:6px}
+.escala div{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:.6em;align-items:center;background:var(--card);border:1px solid var(--line);padding:.55em .8em;border-left:8px solid color-mix(in srgb,var(--rose) var(--p),var(--sun))}
+.escala b{font-family:var(--f-display);font-size:1.5em;color:var(--rose)}
+
+.sep .card,.sep .card h3,.sep .card p{color:var(--ink)}
+.sep .card .muted{color:var(--muted)}
+</style>
+
+<style id="formando">.notes,aside.notes,#notes,#notas,#bNotes,#bnotes,#bNot,button[title*="Notas do formador"]{display:none!important}body.shownotes .notes{display:none!important}</style></head>
+<body>
+<div class="top" aria-hidden="false"><div class="segs" id="segs"></div><span class="seclabel" id="seclabel"></span></div>
+<main id="deck">
+<!-- 1 -->
+<section class="slide cover" data-sec="Abertura" data-title="Capa">
+  <span class="tag">UFCD 6671 · Culturas, etnias e diversidades · Sessão 5 de 7 · 3h</span>
+  <div class="big">Nós e <span>os outros</span></div>
+  <p class="lead">Preconceito, racismo, xenofobia e formas de discriminação.</p>
+  <p class="muted small">Formador: Ricardo Carvalho</p>
+  
+</section>
+
+<!-- 2 -->
+<section class="slide" data-sec="Abertura" data-title="Plano da sessão">
+  <span class="tag">Hoje · 180 minutos</span>
+  <h2>O plano de hoje</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Bloco 1 · 90 min</h3><ul class="l">
+      <li>Recordar e barómetro de opiniões — 25′</li>
+      <li>Do estereótipo à discriminação — 30′</li>
+      <li>Racismo e xenofobia — 35′</li></ul></div>
+    <div class="card"><h3>Bloco 2 · 90 min</h3><ul class="l">
+      <li>Formas de discriminação — 30′</li>
+      <li>Estudo de casos em grupo — 25′</li>
+      <li>Como agir e onde pedir ajuda — 10′</li>
+      <li>Ficha online — 15′ · Síntese — 10′</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 3 -->
+<section class="slide" data-sec="Abertura" data-title="Onde estamos no referencial">
+  <span class="tag">Referencial da UFCD 6671 · 25 horas</span>
+  <h2>Onde estamos</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Conteúdos do referencial</th><th>Hoje</th></tr>
+    <tr><td>Conceitos de cultura, raça e etnia</td><td class="muted">recordar</td></tr>
+    <tr><td>Fenómenos de emigração e de imigração na atualidade</td><td class="muted">recordar</td></tr>
+    <tr><td>Identidade cultural das comunidades emigrantes</td><td></td></tr>
+    <tr><td>Contributos de diferentes culturas para a vida de um país</td><td></td></tr>
+    <tr><td><b>Racismo e xenofobia associados à imigração</b></td><td><b>✔</b></td></tr>
+    <tr><td><b>Formas de discriminação: nacionalidade, cor, género, religião, orientação sexual</b></td><td><b>✔</b></td></tr>
+    <tr><td>Momentos históricos, personalidades e organizações na luta contra a discriminação</td><td class="muted">sessão 6</td></tr>
+    <tr><td>Legislação de promoção da igualdade entre grupos sociais e étnicos</td><td class="muted">sessão 6–7</td></tr>
+  </table></div>
+  <p class="muted small">Resultados de aprendizagem de hoje: identificar tipos e situações de racismo e discriminação; compreender como o desconhecimento gera preconceitos e medo.</p>
+  
+</section>
+
+<!-- 4 -->
+<section class="slide" data-sec="Abertura" data-title="Recordar conceitos">
+  <span class="tag">Recordar · toca no cartão</span>
+  <h2>Três palavras que já trabalhámos</h2>
+  <div class="grid g3">
+    <button class="flip"><b>Cultura</b><span class="back">Conjunto de saberes, valores, crenças, costumes, língua e modos de vida partilhados por um grupo e transmitidos entre gerações.</span></button>
+    <button class="flip"><b>Etnia</b><span class="back">Grupo que partilha uma identidade cultural: origem comum, língua, tradições, sentimento de pertença.</span></button>
+    <button class="flip"><b>«Raça»</b><span class="back">Categoria social construída a partir de traços físicos. A genética mostra que não existem raças humanas biologicamente separadas.</span></button>
+  </div>
+  
+</section>
+
+<!-- 5 -->
+<section class="slide" data-sec="Abertura" data-title="Barómetro de opiniões">
+  <span class="tag">Atividade · barómetro de opiniões · 15 minutos</span>
+  <h2>Concordo, discordo, não sei</h2>
+  <p class="lead">Para cada afirmação, cada pessoa coloca-se num lado da sala (ou levanta um cartão). Depois, quem quiser explica porquê.</p>
+  <ol class="order done">
+    <li>«Há culturas melhores do que outras.»</li>
+    <li>«Os imigrantes vêm tirar empregos aos portugueses.»</li>
+    <li>«Uma piada racista é só uma piada.»</li>
+    <li>«Eu não tenho preconceitos.»</li>
+    <li>«Portugal é um país sem racismo.»</li>
+  </ol>
+  
+</section>
+
+<!-- 6 -->
+<section class="slide sep" data-sec="Estereótipo e preconceito" data-title="Separador: do estereótipo à discriminação">
+  <span class="tag">Parte 1</span>
+  <h1>Pensar, sentir, agir</h1>
+  <p class="lead">Como é que uma ideia feita sobre «os outros» se transforma num comportamento que exclui?</p>
+  
+</section>
+
+<!-- 7 -->
+<section class="slide" data-sec="Estereótipo e preconceito" data-title="Categorizar é natural">
+  <span class="tag">Gordon Allport · «The Nature of Prejudice», 1954</span>
+  <h2>O cérebro gosta de atalhos</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Categorizar é útil</h3><p>Arrumamos o mundo em categorias para decidir depressa: «cão», «cadeira», «médico». Sem isso, cada situação seria nova.</p></div>
+    <div class="card"><h3>O risco é generalizar</h3><p>Com pessoas, a categoria pode esconder o indivíduo: deixamos de ver a Ana ou o Ravi e passamos a ver «uma mulher», «um indiano».</p></div>
+  </div>
+  <p class="strip">O problema não é reparar nas diferenças. É tirar conclusões sobre uma pessoa só pelo grupo a que pertence.</p>
+  
+</section>
+
+<!-- 8 -->
+<section class="slide" data-sec="Estereótipo e preconceito" data-title="Estereótipo">
+  <span class="tag">Pensar</span>
+  <h2>Estereótipo</h2>
+  <p class="quote">Crença generalizada e simplificada sobre as características de um grupo, aplicada a todos os seus membros.</p>
+  <div class="grid g3">
+    <div class="card"><h3>Simplifica</h3><p>Reduz um grupo a meia dúzia de traços.</p></div>
+    <div class="card"><h3>Generaliza</h3><p>Aplica esses traços a todas as pessoas do grupo.</p></div>
+    <div class="card"><h3>Resiste</h3><p>Lembramos o que confirma o estereótipo e esquecemos o que o contraria.</p></div>
+  </div>
+  <p class="muted small">Mesmo os estereótipos «positivos» («são todos muito trabalhadores») criam expectativas injustas e apagam a individualidade.</p>
+  
+</section>
+
+<!-- 9 -->
+<section class="slide" data-sec="Estereótipo e preconceito" data-title="Preconceito">
+  <span class="tag">Sentir</span>
+  <h2>Preconceito</h2>
+  <p class="quote">Atitude ou sentimento, geralmente negativo, em relação a um grupo e aos seus membros, formado antes de os conhecer.</p>
+  <div class="grid g2">
+    <div class="card"><h3>Pré-conceito</h3><p>Julgamento feito antes da experiência: «nem conheço, mas não gosto».</p></div>
+    <div class="card"><h3>Vem com emoção</h3><p>Desconfiança, antipatia, desprezo ou medo. Por isso é difícil de mudar só com argumentos.</p></div>
+  </div>
+  
+</section>
+
+<!-- 10 -->
+<section class="slide" data-sec="Estereótipo e preconceito" data-title="Discriminação">
+  <span class="tag">Agir</span>
+  <h2>Discriminação</h2>
+  <p class="quote">Comportamento que trata uma pessoa de forma desfavorável por pertencer a um grupo.</p>
+  <div class="grid g3">
+    <div class="card"><h3>No emprego</h3><p>Não chamar para entrevista por causa do nome ou da nacionalidade.</p></div>
+    <div class="card"><h3>Na habitação</h3><p>Recusar arrendar uma casa por causa da origem étnica.</p></div>
+    <div class="card"><h3>Nos serviços</h3><p>Atender com desconfiança ou recusar a entrada num espaço.</p></div>
+  </div>
+  
+</section>
+
+<!-- 11 -->
+<section class="slide" data-sec="Estereótipo e preconceito" data-title="Pensar, sentir, agir">
+  <span class="tag">Os três juntos</span>
+  <h2>Da ideia ao ato</h2>
+  <div class="tl">
+    <div><span class="tag">Estereótipo</span><b>Pensar</b>«As pessoas daquele bairro são problemáticas.»</div>
+    <div><span class="tag">Preconceito</span><b>Sentir</b>Desconfiança e receio de quem vem desse bairro.</div>
+    <div><span class="tag">Discriminação</span><b>Agir</b>Recusar um candidato a emprego por morar lá.</div>
+  </div>
+  <p class="strip">Não controlamos todos os pensamentos automáticos, mas controlamos o que fazemos com eles.</p>
+  
+</section>
+
+<!-- 12 -->
+<section class="slide" data-sec="Estereótipo e preconceito" data-title="Desconhecimento e medo">
+  <span class="tag">Resultado de aprendizagem · «o desconhecimento gera preconceitos e medo»</span>
+  <h2>Como o desconhecimento gera medo</h2>
+  <div class="tl">
+    <div><b>Pouco contacto</b>Não conheço ninguém daquele grupo.</div>
+    <div><b>Informação em segunda mão</b>Sei o que ouvi dizer, o que vi nas notícias ou nas redes.</div>
+    <div><b>Generalização</b>Um caso negativo passa a valer pelo grupo inteiro.</div>
+    <div><b>Medo</b>O desconhecido parece ameaçador.</div>
+    <div><b>Evitamento</b>Afasto-me e continuo sem conhecer.</div>
+  </div>
+  <p class="alerta">É um ciclo: o medo leva ao afastamento, e o afastamento mantém o desconhecimento.</p>
+  
+</section>
+
+<!-- 13 -->
+<section class="slide" data-sec="Estereótipo e preconceito" data-title="Nós e eles">
+  <span class="tag">Endogrupo e exogrupo</span>
+  <h2>«Nós» e «eles»</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Endogrupo · «nós»</h3><p>Vemos as diferenças entre nós: cada um tem o seu feitio. Tendemos a favorecer e desculpar quem é «dos nossos».</p></div>
+    <div class="card"><h3>Exogrupo · «eles»</h3><p>Vemo-los como todos iguais («são todos assim») e atribuímos os erros de um a todos.</p></div>
+  </div>
+  <p class="lead">O mesmo comportamento pode ser lido de forma diferente: se é «dos nossos», foi azar; se é «dos outros», é porque «eles são assim».</p>
+  
+</section>
+
+<!-- 14 -->
+<section class="slide" data-sec="Estereótipo e preconceito" data-title="Escala de Allport">
+  <span class="tag">Escala do preconceito · Allport, 1954</span>
+  <h2>Cinco degraus</h2>
+  <div class="escala">
+    <div style="--p:10%"><b>1</b><span><strong>Antilocução</strong> — piadas, comentários e boatos depreciativos.</span></div>
+    <div style="--p:30%"><b>2</b><span><strong>Evitamento</strong> — afastar-se, excluir do convívio.</span></div>
+    <div style="--p:55%"><b>3</b><span><strong>Discriminação</strong> — negar direitos e oportunidades (emprego, casa, serviços).</span></div>
+    <div style="--p:80%"><b>4</b><span><strong>Ataque físico</strong> — agressões, vandalismo, intimidação.</span></div>
+    <div style="--p:100%"><b>5</b><span><strong>Extermínio</strong> — tentativa de eliminar o grupo.</span></div>
+  </div>
+  
+</section>
+
+<!-- 15 -->
+<section class="slide" data-sec="Estereótipo e preconceito" data-title="Hipótese do contacto">
+  <span class="tag">Allport · hipótese do contacto</span>
+  <h2>Conhecer reduz o medo</h2>
+  <p class="lead">O contacto entre grupos tende a reduzir o preconceito quando acontece em boas condições:</p>
+  <div class="grid">
+    <div class="card"><div class="n">1</div><h3>Igual estatuto</h3><p>Ninguém está numa posição de superioridade.</p></div>
+    <div class="card"><div class="n">2</div><h3>Objetivos comuns</h3><p>Trabalham para o mesmo fim.</p></div>
+    <div class="card"><div class="n">3</div><h3>Cooperação</h3><p>Precisam uns dos outros, em vez de competir.</p></div>
+    <div class="card"><div class="n">4</div><h3>Apoio institucional</h3><p>A escola, a empresa ou a lei apoiam a convivência.</p></div>
+  </div>
+  
+</section>
+
+<!-- 16 -->
+<section class="slide" data-sec="Estereótipo e preconceito" data-title="Mini-quiz: pensar, sentir ou agir?">
+  <span class="tag">Mini-quiz · toca no cartão</span>
+  <h2>Estereótipo, preconceito ou discriminação?</h2>
+  <div class="grid g3">
+    <button class="flip">«Os ciganos não querem trabalhar.»<span class="back">Estereótipo — generalização sobre um grupo.</span></button>
+    <button class="flip">Sentir desconfiança quando um grupo de jovens negros entra na loja.<span class="back">Preconceito — atitude negativa antes de conhecer.</span></button>
+    <button class="flip">Seguir esses jovens pela loja com o segurança.<span class="back">Discriminação — comportamento desfavorável.</span></button>
+    <button class="flip">«As brasileiras são todas simpáticas.»<span class="back">Estereótipo «positivo» — continua a ser generalização.</span></button>
+    <button class="flip">Não convidar o colega muçulmano para o jantar de equipa.<span class="back">Discriminação (evitamento/exclusão).</span></button>
+    <button class="flip">Ficar irritado ao ouvir falar outra língua no autocarro.<span class="back">Preconceito.</span></button>
+  </div>
+  
+</section>
+
+<!-- 17 -->
+<section class="slide" data-sec="Estereótipo e preconceito" data-title="Síntese da parte 1">
+  <span class="tag">Síntese</span>
+  <h2>O que retemos</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Pensar</h3><p>O estereótipo generaliza.</p></div>
+    <div class="card"><h3>Sentir</h3><p>O preconceito julga antes de conhecer.</p></div>
+    <div class="card"><h3>Agir</h3><p>A discriminação tem consequências reais.</p></div>
+  </div>
+  <p class="strip">O desconhecimento alimenta o medo; o contacto em boas condições reduz o preconceito.</p>
+  
+</section>
+<!-- 18 -->
+<section class="slide sep" data-sec="Racismo e xenofobia" data-title="Separador: racismo e xenofobia">
+  <span class="tag">Parte 2</span>
+  <h1>Racismo e xenofobia</h1>
+  <p class="lead">Quando o preconceito se organiza à volta da cor, da origem ou da nacionalidade.</p>
+  
+</section>
+
+<!-- 19 -->
+<section class="slide" data-sec="Racismo e xenofobia" data-title="Definições">
+  <span class="tag">Conceitos</span>
+  <h2>Duas palavras, duas raízes</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Racismo</h3><p>Ideia de que existem grupos humanos superiores e inferiores, e comportamentos que daí resultam: desvalorizar, excluir ou agredir pessoas pela cor, origem ou ascendência.</p></div>
+    <div class="card"><h3>Xenofobia</h3><p>Do grego <i>xénos</i> (estrangeiro) e <i>phóbos</i> (medo): aversão, hostilidade ou medo em relação a estrangeiros ou ao que vem de fora.</p></div>
+  </div>
+  <p class="muted small">Muitas vezes andam juntos: um imigrante negro pode ser alvo das duas coisas ao mesmo tempo.</p>
+  
+</section>
+
+<!-- 20 -->
+<section class="slide" data-sec="Racismo e xenofobia" data-title="Racismo biológico">
+  <span class="tag">Formas de racismo · 1</span>
+  <h2>Racismo biológico</h2>
+  <div class="grid g2">
+    <div class="card"><h3>A ideia</h3><p>Grupos humanos seriam, por natureza, mais ou menos inteligentes, trabalhadores ou capazes.</p></div>
+    <div class="card"><h3>O que diz a ciência</h3><p>Não existem raças humanas biologicamente separadas. As diferenças visíveis (cor da pele, cabelo) não determinam capacidades.</p></div>
+  </div>
+  <p class="alerta">Foi este tipo de racismo que serviu para justificar a escravatura, o colonialismo e o genocídio.</p>
+  
+</section>
+
+<!-- 21 -->
+<section class="slide" data-sec="Racismo e xenofobia" data-title="Racismo cultural">
+  <span class="tag">Formas de racismo · 2</span>
+  <h2>Racismo cultural</h2>
+  <p class="quote">«Não tenho nada contra eles… mas a cultura deles não é compatível com a nossa.»</p>
+  <div class="grid g2">
+    <div class="card"><h3>A ideia</h3><p>Já não fala de biologia, mas de culturas: algumas seriam, por natureza, mais civilizadas do que outras.</p></div>
+    <div class="card"><h3>O efeito</h3><p>Produz a mesma hierarquia e a mesma exclusão, com um discurso mais aceite socialmente.</p></div>
+  </div>
+  
+</section>
+
+<!-- 22 -->
+<section class="slide" data-sec="Racismo e xenofobia" data-title="Flagrante e subtil">
+  <span class="tag">Pettigrew &amp; Meertens, 1995</span>
+  <h2>Racismo flagrante e racismo subtil</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Flagrante</h3><p>Aberto e direto: insultos, recusa explícita, defesa da superioridade de um grupo.</p></div>
+    <div class="card"><h3>Subtil</h3><p>Disfarçado e «educado»: exagerar as diferenças culturais, defender valores «tradicionais», negar emoções positivas em relação ao grupo.</p></div>
+  </div>
+  <p class="lead">Como o racismo aberto é hoje mal visto, muitas vezes passa a exprimir-se de forma subtil.</p>
+  
+</section>
+
+<!-- 23 -->
+<section class="slide" data-sec="Racismo e xenofobia" data-title="Individual, institucional, microagressões">
+  <span class="tag">Onde está o racismo</span>
+  <h2>Nas pessoas, nas regras e no dia a dia</h2>
+  <div class="grid">
+    <div class="card"><h3>Individual</h3><p>Atitudes e atos de uma pessoa.</p></div>
+    <div class="card"><h3>Institucional</h3><p>Regras e práticas de uma organização que, mesmo sem intenção, prejudicam sempre o mesmo grupo.</p></div>
+    <div class="card"><h3>Estrutural</h3><p>Desigualdades acumuladas na sociedade: habitação, escola, emprego, representação.</p></div>
+    <div class="card"><h3>Microagressões</h3><p>Comentários do dia a dia que dizem «não pertences aqui»: «falas tão bem português!», «de onde és mesmo?».</p></div>
+  </div>
+  
+</section>
+
+<!-- 24 -->
+<section class="slide" data-sec="Racismo e xenofobia" data-title="Xenofobia e imigração">
+  <span class="tag">Xenofobia associada à imigração</span>
+  <h2>Porque é que a imigração gera medo</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Ameaça económica</h3><p>«Vêm tirar-nos os empregos e os apoios.»</p></div>
+    <div class="card"><h3>Ameaça cultural</h3><p>«Vão mudar a nossa maneira de viver.»</p></div>
+    <div class="card"><h3>Ameaça à segurança</h3><p>«Com eles vem a criminalidade.»</p></div>
+  </div>
+  <p class="lead">Estas perceções de ameaça crescem em tempos de crise e quando há pouco contacto real com imigrantes.</p>
+  
+</section>
+
+<!-- 25 -->
+<section class="slide" data-sec="Racismo e xenofobia" data-title="Crenças racistas em Portugal">
+  <span class="tag">European Social Survey 2018/2019 · Portugal</span>
+  <h2>E em Portugal?</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">62%</div><p>concordaram com pelo menos uma de três crenças racistas.</p></div>
+    <div class="card"><div class="n">32%</div><p>concordaram com as três.</p></div>
+    <div class="card"><div class="n">11%</div><p>discordaram das três.</p></div>
+  </div>
+  <p class="muted small">As três crenças: alguns grupos étnicos nascem mais inteligentes; alguns nascem mais trabalhadores; algumas culturas são, por natureza, mais civilizadas. Amostra de 1055 pessoas.</p>
+  
+</section>
+
+<!-- 26 -->
+<section class="slide" data-sec="Racismo e xenofobia" data-title="Imigração em Portugal">
+  <span class="tag">AIMA · Relatório de Migrações e Asilo 2024</span>
+  <h2>Quem vive cá</h2>
+  <div class="grid g2">
+    <div class="card"><div class="n">1,54 M</div><p>estrangeiros a residir em Portugal no final de 2024 (1 543 697).</p></div>
+    <div class="card"><h3>Principais nacionalidades</h3><ul class="l"><li>Brasil — 31,4%</li><li>Índia — 7,4%</li><li>Angola — 6,9%</li><li>Ucrânia — 5,9%</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 27 -->
+<section class="slide" data-sec="Racismo e xenofobia" data-title="Mitos e factos">
+  <span class="tag">Mito e facto · toca no cartão</span>
+  <h2>«Vivem à custa dos nossos impostos»?</h2>
+  <div class="grid g2">
+    <button class="flip"><b>Mito:</b> os imigrantes recebem mais da Segurança Social do que pagam.<span class="back">Em 2025, os estrangeiros contribuíram com mais de 4,15 mil milhões de euros e receberam cerca de 822 milhões em prestações: saldo positivo de cerca de 3,3 mil milhões (Observatório das Migrações, 2026).</span></button>
+    <button class="flip"><b>Quanto pesam?</b> Que parte das contribuições para a Segurança Social vem de estrangeiros?<span class="back">Cerca de 14% do total das contribuições em 2025.</span></button>
+  </div>
+  
+</section>
+
+<!-- 28 -->
+<section class="slide" data-sec="Racismo e xenofobia" data-title="Síntese do bloco 1">
+  <span class="tag">Síntese do bloco 1</span>
+  <h2>Antes do intervalo</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Mecanismo</h3><p>Estereótipo → preconceito → discriminação.</p></div>
+    <div class="card"><h3>Formas</h3><p>Racismo biológico, cultural, subtil, institucional e microagressões.</p></div>
+    <div class="card"><h3>Dados</h3><p>Os factos desmontam mitos sobre a imigração.</p></div>
+  </div>
+  <p class="strip">Intervalo.</p>
+  
+</section>
+
+<!-- 29 -->
+<section class="slide sep" data-sec="Formas de discriminação" data-title="Separador: formas de discriminação">
+  <span class="tag">Bloco 2</span>
+  <h1>Formas de discriminação</h1>
+  <p class="lead">Nacionalidade, cor, género, religião, orientação sexual… e as várias maneiras de discriminar.</p>
+  
+</section>
+
+<!-- 30 -->
+<section class="slide" data-sec="Formas de discriminação" data-title="Fatores de discriminação">
+  <span class="tag">Constituição da República Portuguesa · artigo 13.º · princípio da igualdade</span>
+  <h2>Por que razões se discrimina</h2>
+  <div class="grid">
+    <div class="card"><h3>Nacionalidade</h3><p>Ser estrangeiro ou ter origem noutro país.</p></div>
+    <div class="card"><h3>Cor</h3><p>A cor da pele.</p></div>
+    <div class="card"><h3>Género</h3><p>Ser mulher, homem ou não se identificar com o género atribuído.</p></div>
+    <div class="card"><h3>Religião</h3><p>Ter, ou não ter, uma crença.</p></div>
+    <div class="card"><h3>Orientação sexual</h3><p>Por quem se sente atração.</p></div>
+    <div class="card"><h3>Outros</h3><p>Idade, deficiência, condição social, território de origem…</p></div>
+  </div>
+  
+</section>
+
+<!-- 31 -->
+<section class="slide" data-sec="Formas de discriminação" data-title="Lei n.º 93/2017">
+  <span class="tag">Lei n.º 93/2017, de 23 de agosto</span>
+  <h2>A lei contra a discriminação racial</h2>
+  <p class="lead">Estabelece o regime jurídico da prevenção, proibição e combate à discriminação em razão de:</p>
+  <div class="grid">
+    <div class="card"><h3>Origem racial e étnica</h3></div>
+    <div class="card"><h3>Cor</h3></div>
+    <div class="card"><h3>Nacionalidade</h3></div>
+    <div class="card"><h3>Ascendência</h3></div>
+    <div class="card"><h3>Território de origem</h3></div>
+  </div>
+  <p class="muted small">A mesma lei define discriminação direta, indireta, assédio e discriminação múltipla, e atribui à CICDR a receção de queixas.</p>
+  
+</section>
+
+<!-- 32 -->
+<section class="slide" data-sec="Formas de discriminação" data-title="Discriminação direta">
+  <span class="tag">Tipo 1 · Lei n.º 93/2017, artigo 3.º</span>
+  <h2>Discriminação direta</h2>
+  <p class="quote">Tratar uma pessoa de forma menos favorável do que outra em situação comparável, por causa de um fator de discriminação.</p>
+  <div class="card"><h3>Exemplo</h3><p>Um bar recusa a entrada a um cliente por ser brasileiro, enquanto deixa entrar outros clientes nas mesmas condições.</p></div>
+  
+</section>
+
+<!-- 33 -->
+<section class="slide" data-sec="Formas de discriminação" data-title="Discriminação indireta">
+  <span class="tag">Tipo 2</span>
+  <h2>Discriminação indireta</h2>
+  <p class="quote">Uma regra aparentemente neutra que, na prática, prejudica sobretudo as pessoas de um grupo, sem justificação objetiva.</p>
+  <div class="card"><h3>Exemplo</h3><p>Exigir «português como língua materna» para um trabalho de armazém, onde basta compreender as instruções.</p></div>
+  
+</section>
+
+<!-- 34 -->
+<section class="slide" data-sec="Formas de discriminação" data-title="Assédio">
+  <span class="tag">Tipo 3</span>
+  <h2>Assédio</h2>
+  <p class="quote">Comportamento ligado a um fator de discriminação que viola a dignidade da pessoa ou cria um ambiente intimidativo, hostil, degradante, humilhante ou ofensivo.</p>
+  <div class="card"><h3>Exemplo</h3><p>Um colega imita repetidamente o sotaque de outro para o ridicularizar à frente da equipa.</p></div>
+  
+</section>
+
+<!-- 35 -->
+<section class="slide" data-sec="Formas de discriminação" data-title="Discriminação múltipla">
+  <span class="tag">Tipo 4</span>
+  <h2>Discriminação múltipla</h2>
+  <p class="quote">Discriminação que resulta da combinação de dois ou mais fatores.</p>
+  <div class="card"><h3>Exemplo</h3><p>Uma mulher negra e muçulmana é preterida num processo de seleção: não só por ser mulher, nem só por ser negra, nem só por ser muçulmana, mas pela combinação dos três.</p></div>
+  <p class="muted small">Também se usa o termo «interseccionalidade», proposto por Kimberlé Crenshaw.</p>
+  
+</section>
+
+<!-- 36 -->
+<section class="slide" data-sec="Formas de discriminação" data-title="Onde acontece">
+  <span class="tag">Contextos</span>
+  <h2>Onde acontece a discriminação</h2>
+  <div class="grid">
+    <div class="card"><h3>Emprego</h3><p>Recrutamento, salário, promoções, despedimentos.</p></div>
+    <div class="card"><h3>Habitação</h3><p>Arrendamento e compra de casa.</p></div>
+    <div class="card"><h3>Escola e formação</h3><p>Expectativas, orientação, convivência.</p></div>
+    <div class="card"><h3>Serviços</h3><p>Lojas, restaurantes, transportes, saúde, serviços públicos.</p></div>
+    <div class="card"><h3>Espaço público</h3><p>Insultos, olhares, abordagens.</p></div>
+    <div class="card"><h3>Internet</h3><p>Comentários, discurso de ódio, partilhas.</p></div>
+  </div>
+  
+</section>
+
+<!-- 37 -->
+<section class="slide" data-sec="Formas de discriminação" data-title="Estudo de casos">
+  <span class="tag">Atividade · estudo de casos em grupo · 25 minutos</span>
+  <h2>Que tipo de discriminação é?</h2>
+  <p class="lead">Em grupos de 3 ou 4: identifiquem o fator, o tipo e o que a pessoa visada poderia fazer.</p>
+  <div class="grid g3">
+    <button class="flip"><b>Caso 1.</b> Uma imobiliária responde «já está arrendado» a um casal guineense e marca visita a um casal português no mesmo dia.<span class="back">Nacionalidade/cor · discriminação direta · queixa à CICDR.</span></button>
+    <button class="flip"><b>Caso 2.</b> Uma empresa só aceita candidaturas de quem tenha morada num concelho específico, sem razão ligada à função.<span class="back">Território de origem · discriminação indireta.</span></button>
+    <button class="flip"><b>Caso 3.</b> Num grupo de WhatsApp do trabalho, partilham-se memes que gozam com a religião de um colega.<span class="back">Religião · assédio · falar com a chefia/RH; ACT.</span></button>
+    <button class="flip"><b>Caso 4.</b> Uma formanda trans é repetidamente tratada pelo nome antigo, de propósito, à frente da turma.<span class="back">Identidade de género · assédio · falar com a coordenação.</span></button>
+    <button class="flip"><b>Caso 5.</b> Um segurança só pede a fatura à saída aos clientes negros.<span class="back">Cor · discriminação direta (perfilamento) · queixa à CICDR.</span></button>
+    <button class="flip"><b>Caso 6.</b> Uma imigrante idosa, com pouco português, é sempre a última a ser atendida no centro de saúde.<span class="back">Nacionalidade, idade e língua · discriminação múltipla.</span></button>
+  </div>
+  
+</section>
+
+<!-- 38 -->
+<section class="slide" data-sec="Formas de discriminação" data-title="Discurso de ódio online">
+  <span class="tag">Internet · Código Penal, artigo 240.º</span>
+  <h2>Discurso de ódio online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>O que é</h3><p>Expressões que incitam ao ódio, à discriminação ou à violência contra pessoas por pertencerem a um grupo.</p></div>
+    <div class="card"><h3>Não é «só opinião»</h3><p>O artigo 240.º do Código Penal pune a discriminação e o incitamento ao ódio e à violência, nomeadamente quando feitos publicamente, por qualquer meio destinado a divulgação.</p></div>
+  </div>
+  <p class="strip">Antes de partilhar: é verdade? É justo? Generaliza um grupo inteiro?</p>
+  
+</section>
+
+<!-- 39 -->
+<section class="slide" data-sec="Como agir" data-title="Testemunha ativa">
+  <span class="tag">Os 5 D da testemunha ativa</span>
+  <h2>Se eu assistir</h2>
+  <div class="grid">
+    <div class="card"><div class="n">1</div><h3>Distrair</h3><p>Interromper a situação com uma pergunta ou pretexto.</p></div>
+    <div class="card"><div class="n">2</div><h3>Delegar</h3><p>Pedir ajuda a outra pessoa: motorista, segurança, responsável.</p></div>
+    <div class="card"><div class="n">3</div><h3>Documentar</h3><p>Registar o que aconteceu, se for seguro, e entregar à vítima.</p></div>
+    <div class="card"><div class="n">4</div><h3>Depois</h3><p>Ir ter com a pessoa e perguntar se está bem.</p></div>
+    <div class="card"><div class="n">5</div><h3>Direto</h3><p>Dizer com calma que aquilo não está certo.</p></div>
+  </div>
+  <p class="alerta">A primeira regra é a nossa segurança. Nunca responder com insultos nem violência.</p>
+  
+</section>
+
+<!-- 40 -->
+<section class="slide" data-sec="Como agir" data-title="Se for comigo">
+  <span class="tag">Se eu for vítima</span>
+  <h2>Se for comigo</h2>
+  <div class="grid g2">
+    <div class="card"><h3>No momento</h3><ul class="l"><li>Afastar-me se me sentir em perigo</li><li>Procurar testemunhas</li><li>Pedir ajuda</li></ul></div>
+    <div class="card"><h3>Depois</h3><ul class="l"><li>Escrever o que aconteceu: data, hora, local, pessoas</li><li>Guardar provas: mensagens, capturas, faturas</li><li>Falar com alguém de confiança</li><li>Apresentar queixa</li></ul></div>
+  </div>
+  
+</section>
+
+<!-- 41 -->
+<section class="slide" data-sec="Como agir" data-title="Onde pedir ajuda">
+  <span class="tag">Entidades</span>
+  <h2>Onde pedir ajuda e apresentar queixa</h2>
+  <div class="tw"><table class="t">
+    <tr><th>Entidade</th><th>Quando</th></tr>
+    <tr><td><b>CICDR</b> — Comissão para a Igualdade e Contra a Discriminação Racial</td><td>Discriminação por origem racial e étnica, cor, nacionalidade, ascendência ou território de origem</td></tr>
+    <tr><td><b>PSP, GNR ou Ministério Público</b></td><td>Situações que possam ser crime (ameaças, agressões, incitamento ao ódio)</td></tr>
+    <tr><td><b>ACT</b> — Autoridade para as Condições do Trabalho</td><td>Discriminação no trabalho</td></tr>
+    <tr><td><b>CIG</b> — Comissão para a Cidadania e a Igualdade de Género</td><td>Discriminação em razão do sexo, orientação sexual ou identidade de género</td></tr>
+    <tr><td><b>APAV</b> — Associação Portuguesa de Apoio à Vítima</td><td>Apoio emocional, jurídico e social à vítima</td></tr>
+  </table></div>
+  
+</section>
+
+<!-- 42 -->
+<section class="slide" data-sec="Fecho" data-title="Ficha online">
+  <span class="tag">Ficha UFCD6671-S05 · 20 minutos · individual</span>
+  <h2>Ficha de trabalho online</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Como funciona</h3><ul class="l"><li>Abre a ligação dada pelo formador</li><li>Responde aos três grupos de questões</li><li>Não saias da página: as saídas ficam registadas</li><li>No fim, submete</li></ul></div>
+    <div class="poster"><h3>O que sai</h3><p>I. Do estereótipo à discriminação<br>II. Racismo e xenofobia<br>III. Formas de discriminação e como agir</p></div>
+  </div>
+  <p class="ans">Ligação da ficha: <a href="https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UFCD6671-S05" target="_blank" rel="noopener"><b>abrir a ficha UFCD6671-S05</b></a><br><span class="small muted" style="word-break:break-all">https://script.google.com/macros/s/AKfycbyv6klvJTyGuULvQ8Ok2ERVfT-Cl0m7SWSN9uYwvV2vF4106GBX9nYCKOimwkHX73fisA/exec?f=UFCD6671-S05</span></p>
+  
+</section>
+
+<!-- 43 -->
+<section class="slide" data-sec="Fecho" data-title="Síntese">
+  <span class="tag">Síntese</span>
+  <h2>Três ideias para levar</h2>
+  <div class="grid g3">
+    <div class="card"><div class="n">1</div><p>O preconceito alimenta-se do <b>desconhecimento</b>; conhecer pessoas reais reduz o medo.</p></div>
+    <div class="card"><div class="n">2</div><p>O racismo nem sempre é aberto: pode ser <b>cultural, subtil ou institucional</b>.</p></div>
+    <div class="card"><div class="n">3</div><p>A discriminação pode ser <b>direta, indireta, assédio ou múltipla</b> — e há onde pedir ajuda.</p></div>
+  </div>
+  
+</section>
+
+<!-- 44 -->
+<section class="slide" data-sec="Fecho" data-title="Próxima sessão">
+  <span class="tag">Sessão 6</span>
+  <h2>Na próxima sessão</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Tema</h3><p>Momentos históricos, personalidades e organizações determinantes na luta contra a discriminação; legislação de promoção da igualdade.</p></div>
+    <div class="poster"><h3>Tarefa</h3><p>Escolher uma personalidade ou organização que tenha lutado contra a discriminação (em Portugal ou no mundo) e trazer três factos sobre ela.</p></div>
+  </div>
+  
+</section>
+
+<!-- 45 -->
+<section class="slide" data-sec="Fecho" data-title="Sumário">
+  <span class="tag">Sumário · sessão 5</span>
+  <h2>Sumário</h2>
+  <p class="quote">Estereótipo, preconceito e discriminação: como o desconhecimento gera medo; escala de Allport e hipótese do contacto. Racismo e xenofobia associados à imigração: formas de racismo, dados sobre Portugal, mitos e factos. Formas de discriminação: fatores, discriminação direta, indireta, assédio e discriminação múltipla. Como agir e onde pedir ajuda. Resolução da ficha de trabalho n.º 5.</p>
+  
+</section>
+
+</main>
+<div class="ctrl">
+  <span class="count" id="count"></span>
+  <button id="bIdx" title="Índice (I)">ÍNDICE</button>
+  <button id="bNot" title="Notas do formador (N)">NOTAS</button>
+  <button id="bFs" title="Ecrã inteiro (F)">ECRÃ</button>
+  <button id="bPrev" title="Anterior (←)" aria-label="Diapositivo anterior">←</button>
+  <button id="bNext" title="Seguinte (→)" aria-label="Diapositivo seguinte">→</button>
+</div>
+<aside id="notas" hidden><h4 id="notasT"></h4><div id="notasC"></div></aside>
+<nav id="indice" hidden aria-label="Índice"><div class="cols" id="idxCols"></div></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')];let cur=0;
+const secs=[];S.forEach((s,i)=>{const n=s.dataset.sec;let g=secs.find(x=>x.n===n);if(!g){g={n,ids:[]};secs.push(g)}g.ids.push(i)});
+const segs=document.getElementById('segs');
+secs.forEach(g=>{const d=document.createElement('div');d.className='seg';d.style.setProperty('--w',g.ids.length);d.title=g.n;d.innerHTML='<i></i>';segs.appendChild(d);g.el=d});
+// índice
+const cols=document.getElementById('idxCols');
+secs.forEach(g=>{const c=document.createElement('div');c.innerHTML='<h3>'+g.n+'</h3><ol></ol>';const ol=c.querySelector('ol');
+  g.ids.forEach(i=>{const li=document.createElement('li');const b=document.createElement('button');b.dataset.i=i;
+  b.innerHTML='<span class="num">'+String(i+1).padStart(2,'0')+'</span>'+(S[i].dataset.title||S[i].querySelector('h1,h2')?.textContent||'');
+  b.onclick=()=>{go(i);toggleIdx(false)};li.appendChild(b);ol.appendChild(li)});cols.appendChild(c)});
+const notas=document.getElementById('notas'),idx=document.getElementById('indice');
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,k)=>s.classList.toggle('on',k===cur));S[cur].scrollTop=0;
+  document.getElementById('count').textContent=String(cur+1).padStart(2,'0')+' / '+S.length;
+  secs.forEach(g=>{const done=g.ids.filter(x=>x<=cur).length;g.el.style.setProperty('--p',done/g.ids.length)});
+  document.getElementById('seclabel').textContent=S[cur].dataset.sec;
+  const n=S[cur].querySelector('.notes');document.getElementById('notasT').textContent='Notas do formador · diapositivo '+(cur+1);
+  document.getElementById('notasC').innerHTML=n?n.innerHTML:'<p>Sem notas.</p>';
+  idx.querySelectorAll('button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===cur));
+  try{history.replaceState(null,'','#s'+(cur+1))}catch(e){}}
+function toggleNotas(v){notas.hidden=v===undefined?!notas.hidden:!v}
+function toggleIdx(v){idx.hidden=v===undefined?!idx.hidden:!v}
+async function fs(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){}}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bNot').onclick=()=>toggleNotas();document.getElementById('bIdx').onclick=()=>toggleIdx();document.getElementById('bFs').onclick=fs;
+addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;const k=e.key;
+  if(['ArrowRight','PageDown',' '].includes(k)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp'].includes(k)){e.preventDefault();go(cur-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(S.length-1);
+  else if(k==='n'||k==='N')toggleNotas();else if(k==='i'||k==='I')toggleIdx();else if(k==='f'||k==='F')fs();else if(k==='Escape'){toggleIdx(false);toggleNotas(false)}});
+let tx=null,ty=null;addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
+addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(cur+(dx<0?1:-1));tx=null});
+// revelar respostas
+document.querySelectorAll('[data-reveal]').forEach(b=>b.addEventListener('click',()=>{const t=document.getElementById(b.dataset.reveal);t.hidden=!t.hidden;b.textContent=t.hidden?b.dataset.l1||'Mostrar resposta':'Esconder'}));
+// cartões que viram
+document.querySelectorAll('.flip').forEach(f=>{const bk=f.querySelector('.back');bk.hidden=true;f.addEventListener('click',()=>{bk.hidden=!bk.hidden})});
+// quizzes de opção
+document.querySelectorAll('.quiz').forEach(q=>{const fb=q.querySelector('.fb');q.querySelectorAll('.opt').forEach(o=>o.addEventListener('click',()=>{
+  q.querySelectorAll('.opt').forEach(x=>x.classList.remove('certo','errado'));const ok=o.hasAttribute('data-ok');o.classList.add(ok?'certo':'errado');
+  if(fb)fb.textContent=ok?(q.dataset.ok||'Certo!'):(q.dataset.ko||'Ainda não. Tenta outra vez.')}))});
+// ordenação da linha do tempo
+document.querySelectorAll('[data-ordenar]').forEach(b=>b.addEventListener('click',()=>{const ol=document.getElementById(b.dataset.ordenar);
+  [...ol.children].sort((a,c)=>a.dataset.o-c.dataset.o).forEach(li=>ol.appendChild(li));ol.classList.add('done');
+  ol.querySelectorAll('.d').forEach(d=>d.hidden=false)}));
+// checklist
+document.querySelectorAll('[data-check]').forEach(box=>{const out=document.getElementById(box.dataset.check);const upd=()=>{const all=box.querySelectorAll('input'),on=[...all].filter(x=>x.checked).length;out.textContent=on+' de '+all.length+' pontos verificados'+(on===all.length?' — posto de trabalho em ordem.':'.')};box.addEventListener('change',upd);upd()});
+const h=location.hash.match(/^#s(\d+)$/);go(h?+h[1]-1:0);
+</script>
+
+</body>
+</html>
