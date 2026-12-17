@@ -12,7 +12,11 @@
   async function carregarSessao() {
     const r = await fetch('/api/eu', { cache: 'no-store', credentials: 'same-origin' });
     if (r.status === 401) { const d = await r.json().catch(() => ({})); return { erro: d.erro || '' }; }
-    if (!r.ok) throw new Error(r.status);
+    if (!r.ok) {
+      const d = await r.json().catch(() => null);
+      if (d && d.erro) return { erro: d.erro };
+      throw new Error(r.status);
+    }
     return r.json();
   }
   const area = (nome) => (CAT.areas && CAT.areas[nome]) || { cor: '#0B3B4F', icone: 'book-open' };
