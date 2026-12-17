@@ -25,6 +25,7 @@ Os formandos entram com **e-mail e senha**; o formador também pode usar «Entra
 - O servidor (`src/index.js`) pergunta à Sheet no login e volta a confirmar a cada 10 minutos: desativar um formando ou mudar as UC da turma tem efeito em pouco tempo.
 - `GAS_URL` (URL /exec) fica em `wrangler.jsonc` › `vars`. No Cloudflare (Settings › Variables and Secrets) só é preciso o secret `GAS_CHAVE` (menu «Mostrar chave do site»); `SESSAO_SEGREDO` é opcional.
 - Os materiais (`/m/…`) só são servidos a quem tem sessão e acesso a essa UC. O catálogo completo fica em `site/_privado/` e nunca é público.
+- Página **/acessos.html** (só formador): lista, cria e edita formandos, ativa/desativa, mostra/gera senhas e gere turmas. Fala com `/api/admin`, que exige sessão de Formador e só aceita as ações `admin_*`; a Sheet volta a confirmar o perfil em cada pedido.
 - Teste local: `.dev.vars` com as três variáveis e `npx wrangler dev`.
 
 ## Atualizar
