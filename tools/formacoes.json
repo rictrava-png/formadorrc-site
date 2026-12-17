@@ -147,8 +147,15 @@
   "sal": "073976083ed54d89780abfae7a11fb09",
   "gestao": [
     {
-      "titulo": "Formandos e turmas",
-      "descricao": "Acessos, senhas, turmas e UC de cada turma (Google Sheet).",
+      "titulo": "Acessos",
+      "descricao": "Formandos, senhas e turmas — aqui no portal, também no telemóvel.",
+      "icone": "user-cog",
+      "url": "/acessos.html",
+      "interno": true
+    },
+    {
+      "titulo": "Sheet de acessos",
+      "descricao": "A mesma informação na Google Sheet (base de dados).",
       "icone": "users",
       "url": "https://docs.google.com/spreadsheets/d/1ue-C4aGprtiqfUXI5g7LNd7yLMEsLnpuwj6y1eRdqJo/edit"
     },

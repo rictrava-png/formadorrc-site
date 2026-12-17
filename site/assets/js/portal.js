@@ -155,10 +155,10 @@
     const lista = CAT.gestao || [];
     $('#gestao').hidden = !lista.length;
     $('#gestao-lista').innerHTML = lista.map((g) => `
-      <a class="gestao__item" href="${esc(g.url)}" target="_blank" rel="noopener">
+      <a class="gestao__item${g.interno ? ' gestao__item--destaque' : ''}" href="${esc(g.url)}"${g.interno ? '' : ' target="_blank" rel="noopener"'}>
         <span class="gestao__icone"><i data-lucide="${esc(g.icone || 'external-link')}"></i></span>
         <span class="gestao__texto"><strong>${esc(g.titulo)}</strong><small>${esc(g.descricao || '')}</small></span>
-        <i data-lucide="arrow-up-right" class="gestao__seta"></i>
+        <i data-lucide="${g.interno ? 'arrow-right' : 'arrow-up-right'}" class="gestao__seta"></i>
       </a>`).join('');
     if (lista.length && location.hash === '#gestao') requestAnimationFrame(() => $('#gestao').scrollIntoView());
   }
@@ -301,6 +301,13 @@
         if (!CAT) { location.replace('/'); return; }
         paginaCurso();
       }
+    }
+    if (pagina === 'acessos') {
+      let dados = null;
+      try { dados = await carregarSessao(); } catch { dados = null; }
+      if (!dados || !dados.ok || !dados.turma?.formador) { location.replace('/'); return; }
+      CAT = dados;
+      window.PortalAcessos?.();
     }
     comum();
     window.lucide?.createIcons();

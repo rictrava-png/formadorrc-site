@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ricardo Carvalho">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B3B4F">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/portal.css">
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js" defer></script>
+<script src="/assets/js/acessos.js" defer></script>
+<script src="/assets/js/portal.js" defer></script>
+<title>Acessos · Ricardo Carvalho</title>
+</head>
+<body data-pagina="acessos">
+<header class="topo"><div class="envolve">
+  <a class="marca" href="/"><span class="marca__mono">RC</span><span class="marca__nome"><span data-formador>Ricardo Carvalho</span><small>Formação profissional</small></span></a>
+  <nav aria-label="Principal"><a href="/" id="nav-turma" hidden><i data-lucide="layout-grid"></i><span class="txt">A minha turma</span></a><a href="/#gestao" id="nav-gestao" hidden><i data-lucide="settings-2"></i><span class="txt">Gestão</span></a><a href="/#como"><i data-lucide="circle-help"></i><span class="txt">Como funciona</span></a><button type="button" class="sair" id="sair" hidden><i data-lucide="log-out"></i><span class="txt">Sair</span></button></nav>
+</div></header>
+<main>
+  <section class="banda banda--acessos"><div class="envolve">
+    <nav class="trilho" aria-label="Caminho"><a href="/">Todas as formações</a><span>›</span><a href="/#gestao">Gestão</a><span>›</span><span>Acessos</span></nav>
+    <h1>Acessos</h1>
+    <p class="lead">Formandos, senhas e turmas. Tudo o que muda aqui fica gravado na Sheet «Portal Formação — Acessos».</p>
+    <div class="numeros numeros--banda" id="ac-numeros"></div>
+  </div></section>
+
+  <div class="envolve acessos">
+    <div class="abas" role="tablist" aria-label="Gestão de acessos">
+      <button class="aba" role="tab" id="aba-formandos" aria-controls="painel-formandos" aria-selected="true"><i data-lucide="user-round"></i>Formandos</button>
+      <button class="aba" role="tab" id="aba-turmas" aria-controls="painel-turmas" aria-selected="false"><i data-lucide="users"></i>Turmas</button>
+    </div>
+
+    <p class="carregar" id="ac-estado"><i data-lucide="loader-circle" class="roda"></i>A ler a Sheet…</p>
+
+    <section id="painel-formandos" role="tabpanel" aria-labelledby="aba-formandos" hidden>
+      <div class="ferr">
+        <label class="ferr__busca"><i data-lucide="search"></i><input id="ac-procurar" type="search" placeholder="Procurar nome ou e-mail" aria-label="Procurar formando"></label>
+        <select id="ac-filtro-turma" aria-label="Filtrar por turma"></select>
+        <button class="btn btn--acento" type="button" id="ac-novo-formando"><i data-lucide="user-plus"></i>Novo formando</button>
+      </div>
+      <div class="lista-pessoas" id="ac-formandos"></div>
+    </section>
+
+    <section id="painel-turmas" role="tabpanel" aria-labelledby="aba-turmas" hidden>
+      <div class="ferr ferr--fim">
+        <button class="btn btn--acento" type="button" id="ac-nova-turma"><i data-lucide="plus"></i>Nova turma</button>
+      </div>
+      <div class="grelha-turmas" id="ac-turmas"></div>
+    </section>
+  </div>
+</main>
+
+<dialog class="modal" id="dlg-formando">
+  <form method="dialog" id="form-formando">
+    <header class="modal__cab"><h2 id="dlg-formando-titulo">Novo formando</h2><button class="icone-btn" value="cancelar" formnovalidate aria-label="Fechar"><i data-lucide="x"></i></button></header>
+    <label class="campo-f"><span>Nome</span><input name="nome" required autocomplete="off"></label>
+    <label class="campo-f"><span>E-mail</span><input name="email" type="email" required autocomplete="off" inputmode="email"></label>
+    <label class="campo-f"><span>Turma</span><select name="turma" id="dlg-formando-turma"></select></label>
+    <label class="campo-f"><span>Senha</span><input name="senha" autocomplete="off" id="dlg-formando-senha"><small id="dlg-formando-ajuda">Deixe vazio para gerar uma senha automaticamente.</small></label>
+    <p class="aviso" id="dlg-formando-erro" hidden></p>
+    <footer class="modal__rodape"><button class="btn btn--claro" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn--acento" value="guardar" id="dlg-formando-guardar"><i data-lucide="check"></i>Guardar</button></footer>
+  </form>
+</dialog>
+
+<dialog class="modal" id="dlg-turma">
+  <form method="dialog" id="form-turma">
+    <header class="modal__cab"><h2 id="dlg-turma-titulo">Nova turma</h2><button class="icone-btn" value="cancelar" formnovalidate aria-label="Fechar"><i data-lucide="x"></i></button></header>
+    <label class="campo-f"><span>Nome da turma</span><input name="nome" required autocomplete="off" placeholder="Ex.: Groz-Beckert Excel jan 2027"></label>
+    <fieldset class="escolha-ucs"><legend>Formações que esta turma vê <small id="dlg-turma-conta"></small></legend><div id="dlg-turma-ucs"></div></fieldset>
+    <p class="aviso" id="dlg-turma-erro" hidden></p>
+    <footer class="modal__rodape"><button class="btn btn--claro" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn--acento" value="guardar" id="dlg-turma-guardar"><i data-lucide="check"></i>Guardar</button></footer>
+  </form>
+</dialog>
+
+<dialog class="modal" id="dlg-credenciais">
+  <div>
+    <header class="modal__cab"><h2>Acesso de <span id="cred-nome"></span></h2><button class="icone-btn" type="button" data-fechar aria-label="Fechar"><i data-lucide="x"></i></button></header>
+    <pre class="credenciais" id="cred-texto"></pre>
+    <p class="aviso" id="cred-erro" hidden></p>
+    <footer class="modal__rodape">
+      <button class="btn btn--claro" type="button" id="cred-nova"><i data-lucide="refresh-cw"></i>Gerar nova senha</button>
+      <button class="btn btn--acento" type="button" id="cred-copiar"><i data-lucide="copy"></i>Copiar mensagem</button>
+    </footer>
+  </div>
+</dialog>
+
+<div class="toast" id="ac-toast" role="status" hidden></div>
+
+<footer class="rodape"><div class="envolve">
+  <span><strong data-formador>Ricardo Carvalho</strong> · Formador certificado</span>
+  <span>© <span id="ano">2026</span> · Materiais de apoio às sessões de formação</span>
+</div></footer>
+</body>
+</html>

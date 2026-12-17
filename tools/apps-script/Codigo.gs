@@ -139,6 +139,144 @@ function respostaFormando_(v) {
 
 const ativo_ = (v) => String(v[4] || '').trim().toLowerCase() === 'sim';
 
+/* ------------------------------------------------------------ gestão de acessos (só formador, pelo site) */
+
+function eAdmin_(email) {
+  const f = procurarFormando_(String(email || '').trim().toLowerCase());
+  return Boolean(f && ativo_(f.v) && String(f.v[5]).trim() === 'Formador');
+}
+
+function mapaFormacoes_() {
+  const porId = {};
+  const porEtiqueta = {};
+  linhas_(FOLHA_FORMACOES).forEach((l) => {
+    const et = String(l[0]).trim();
+    const id = String(l[1]).trim();
+    if (et && id) { porId[id] = et; porEtiqueta[et] = id; }
+  });
+  return { porId: porId, porEtiqueta: porEtiqueta };
+}
+
+function novaSenha_() {
+  const c = 'bcdfghjkmnprstvz';
+  const v = 'aeiou';
+  const r = (t) => t.charAt(Math.floor(Math.random() * t.length));
+  return r(c) + r(v) + r(c) + r(v) + String(Math.floor(1000 + Math.random() * 9000));
+}
+
+function escreverSenha_(folha, linha, senha) {
+  const celula = folha.getRange(linha, 3);
+  celula.setNumberFormat('@');
+  celula.setValue(senha);
+}
+
+const dataTexto_ = (d) => (d instanceof Date ? Utilities.formatDate(d, Session.getScriptTimeZone(), 'yyyy-MM-dd HH:mm') : String(d || ''));
+
+function adminDados_() {
+  const mapa = mapaFormacoes_();
+  return {
+    ok: true,
+    formandos: linhas_(FOLHA_FORMANDOS).filter((l) => String(l[0]).trim()).map((l) => ({
+      email: String(l[0]).trim().toLowerCase(),
+      nome: String(l[1] || '').trim(),
+      turma: String(l[3] || '').trim(),
+      ativo: ativo_(l),
+      perfil: String(l[5] || 'Formando').trim() === 'Formador' ? 'Formador' : 'Formando',
+      ultimo: dataTexto_(l[6]),
+    })),
+    turmas: linhas_(FOLHA_TURMAS).filter((l) => String(l[0]).trim()).map((l) => ({
+      nome: String(l[0]).trim(),
+      ucs: l.slice(1, 1 + N_UC).map((v) => mapa.porEtiqueta[String(v).trim()]).filter(Boolean),
+    })),
+    formacoes: linhas_(FOLHA_FORMACOES).filter((l) => l[0] && l[1]).map((l) => ({ id: String(l[1]).trim(), etiqueta: String(l[0]).trim() })),
+  };
+}
+
+function turmaExiste_(nome) {
+  return linhas_(FOLHA_TURMAS).some((l) => String(l[0]).trim() === nome);
+}
+
+function adminGuardarFormando_(p) {
+  const email = String(p.email || '').trim().toLowerCase();
+  const nome = String(p.nome || '').trim();
+  const turma = String(p.turma || '').trim();
+  const original = String(p.original || '').trim().toLowerCase();
+  let senha = String(p.senha || '').trim();
+  if (!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(email)) return { ok: false, erro: 'E-mail inválido.' };
+  if (!nome) return { ok: false, erro: 'Indique o nome.' };
+  if (turma && !turmaExiste_(turma)) return { ok: false, erro: 'Essa turma não existe.' };
+  const alvo = original ? procurarFormando_(original) : null;
+  if (original && !alvo) return { ok: false, erro: 'Formando não encontrado.' };
+  const repetido = procurarFormando_(email);
+  if (repetido && (!alvo || repetido.linha !== alvo.linha)) return { ok: false, erro: 'Já existe alguém com esse e-mail.' };
+  const f = SpreadsheetApp.getActive().getSheetByName(FOLHA_FORMANDOS);
+  if (alvo) {
+    f.getRange(alvo.linha, 1, 1, 2).setValues([[email, nome]]);
+    f.getRange(alvo.linha, 4).setValue(turma);
+    if (senha) escreverSenha_(f, alvo.linha, senha);
+    return { ok: true, senha: senha || null };
+  }
+  if (!senha) senha = novaSenha_();
+  f.appendRow([email, nome, '', turma, 'Sim', 'Formando', '']);
+  escreverSenha_(f, f.getLastRow(), senha);
+  return { ok: true, senha: senha };
+}
+
+function adminAtivo_(p) {
+  const email = String(p.email || '').trim().toLowerCase();
+  if (email === String(p.admin || '').trim().toLowerCase()) return { ok: false, erro: 'Não pode desativar a sua própria conta.' };
+  const alvo = procurarFormando_(email);
+  if (!alvo) return { ok: false, erro: 'Formando não encontrado.' };
+  alvo.folha.getRange(alvo.linha, 5).setValue(p.ativo ? 'Sim' : 'Não');
+  return { ok: true };
+}
+
+function adminSenha_(p) {
+  const alvo = procurarFormando_(String(p.email || '').trim().toLowerCase());
+  if (!alvo) return { ok: false, erro: 'Formando não encontrado.' };
+  if (p.nova) {
+    const senha = novaSenha_();
+    escreverSenha_(alvo.folha, alvo.linha, senha);
+    return { ok: true, senha: senha };
+  }
+  return { ok: true, senha: String(alvo.v[2]) };
+}
+
+function adminGuardarTurma_(p) {
+  const nome = String(p.nome || '').trim();
+  const original = String(p.original || '').trim();
+  const ids = Array.isArray(p.ucs) ? p.ucs : [];
+  if (!nome) return { ok: false, erro: 'Indique o nome da turma.' };
+  if (ids.length > N_UC) return { ok: false, erro: 'Cada turma pode ter no máximo ' + N_UC + ' UC.' };
+  const mapa = mapaFormacoes_();
+  const etiquetas = ids.map((id) => mapa.porId[id]);
+  if (etiquetas.some((e) => !e)) return { ok: false, erro: 'Há uma formação desconhecida. Atualize a lista de formações.' };
+  while (etiquetas.length < N_UC) etiquetas.push('');
+  const f = SpreadsheetApp.getActive().getSheetByName(FOLHA_TURMAS);
+  const dados = linhas_(FOLHA_TURMAS);
+  const pos = original ? dados.findIndex((l) => String(l[0]).trim() === original) : -1;
+  if (original && pos < 0) return { ok: false, erro: 'Turma não encontrada.' };
+  if (nome !== original && turmaExiste_(nome)) return { ok: false, erro: 'Já existe uma turma com esse nome.' };
+  if (pos >= 0) {
+    f.getRange(pos + 2, 1, 1, 1 + N_UC).setValues([[nome].concat(etiquetas)]);
+    if (nome !== original) {
+      const fo = SpreadsheetApp.getActive().getSheetByName(FOLHA_FORMANDOS);
+      linhas_(FOLHA_FORMANDOS).forEach((l, i) => { if (String(l[3]).trim() === original) fo.getRange(i + 2, 4).setValue(nome); });
+    }
+  } else {
+    f.appendRow([nome].concat(etiquetas));
+  }
+  return { ok: true };
+}
+
+const ACOES_ADMIN_ = {
+  admin_dados: adminDados_,
+  admin_guardar_formando: adminGuardarFormando_,
+  admin_ativo: adminAtivo_,
+  admin_senha: adminSenha_,
+  admin_guardar_turma: adminGuardarTurma_,
+};
+
 /* ------------------------------------------------------------ Aplicação Web */
 
 function doPost(e) {
@@ -146,6 +284,21 @@ function doPost(e) {
   let p;
   try { p = JSON.parse(e.postData.contents); } catch (err) { return saida({ ok: false, erro: 'Pedido inválido.' }); }
   if (p.chave !== chave_()) return saida({ ok: false, erro: 'Não autorizado.' });
+
+  if (String(p.acao || '').indexOf('admin_') === 0) {
+    const fn = ACOES_ADMIN_[p.acao];
+    if (!fn) return saida({ ok: false, erro: 'Ação desconhecida.' });
+    if (!eAdmin_(p.admin)) return saida({ ok: false, erro: 'Só o formador pode gerir acessos.' });
+    const tranca = LockService.getScriptLock();
+    tranca.waitLock(10000);
+    try {
+      const r = fn(p);
+      SpreadsheetApp.flush();
+      return saida(r);
+    } finally {
+      tranca.releaseLock();
+    }
+  }
 
   const email = String(p.email || '').trim().toLowerCase();
   const f = procurarFormando_(email);

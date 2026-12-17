@@ -126,6 +126,8 @@ const podeVer = (s, idCurso) => s.p === 'Formador' || (s.u || []).includes(idCur
 
 /* ------------------------------------------------------------ pedidos */
 
+const ACOES_ADMIN = ['admin_dados', 'admin_guardar_formando', 'admin_ativo', 'admin_senha', 'admin_guardar_turma'];
+
 export { validarTokenGoogle };
 
 export default {
@@ -183,6 +185,21 @@ export default {
       }
       const cat = await catalogo(env, request);
       return json({ ok: true, formacoes: cat.cursos.map((c) => ({ id: c.id, etiqueta: c.codigo ? `${c.codigo} · ${c.titulo}` : c.titulo })) });
+    }
+
+    // Gestão de acessos (página /acessos.html): só a sessão do formador; a Sheet volta a confirmar o perfil
+    if (caminho === '/api/admin' && request.method === 'POST') {
+      const origem = request.headers.get('origin');
+      if (origem && origem !== url.origin) return json({ ok: false, erro: 'Origem inválida.' }, 403);
+      const s = await lerSessao(env, request);
+      if (!s || s.p !== 'Formador') return json({ ok: false, erro: 'Só o formador pode gerir acessos.' }, 403);
+      let corpo;
+      try { corpo = await request.json(); } catch { return json({ ok: false, erro: 'Pedido inválido.' }, 400); }
+      if (!ACOES_ADMIN.includes(corpo.acao)) return json({ ok: false, erro: 'Ação desconhecida.' }, 400);
+      let r;
+      try { r = await perguntarSheets(env, { ...corpo, admin: s.e }); }
+      catch { return json({ ok: false, erro: 'A Sheet não respondeu. Tente outra vez.' }, 502); }
+      return json(r, r.ok ? 200 : 400);
     }
 
     // A partir daqui é preciso sessão
