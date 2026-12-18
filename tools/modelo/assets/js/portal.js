@@ -94,7 +94,7 @@
           } catch { mostrarEntrada('Sem ligação ao servidor. Tente outra vez.'); }
         },
       });
-      google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'signin_with', locale: 'pt-PT' });
+      google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', locale: 'pt-PT', width: Math.min(400, Math.max(240, el.clientWidth || 320)) });
       $('#formador-google').hidden = false;
     };
     if (window.google?.accounts?.id) { iniciar(); return; }

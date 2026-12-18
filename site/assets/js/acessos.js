@@ -8,7 +8,7 @@ window.PortalAcessos = (() => {
   const icones = () => window.lucide?.createIcons();
   const MAX_UC = 5;
   const MAX_UC_FORMANDO = 3;
-  const ESTADOS = { criada: ['Conta criada', 'chip--ok'], definida: ['Senha dada pelo formador', 'chip--ok'], pendente: ['Ainda não criou conta', 'chip--pendente'] };
+  const ESTADOS = { criada: ['Conta criada', 'chip--ok'], definida: ['Senha dada pelo formador', 'chip--ok'], pendente: ['Sem senha (Google ou primeiro acesso)', 'chip--pendente'] };
   const SITE = location.origin;
 
   let D = { formandos: [], turmas: [], formacoes: [] };
@@ -204,7 +204,10 @@ window.PortalAcessos = (() => {
     const site = SITE.replace(/^https?:\/\//, '');
     const linhas = [`Olá ${f.nome.split(' ')[0] || ''},`, '', `Os materiais da formação estão no portal ${site}`, ''];
     if (senha) linhas.push(`E-mail: ${f.email}`, `Senha: ${senha}`);
-    else linhas.push('Na primeira vez, carregue em «Primeiro acesso»,', `escreva o e-mail ${f.email}`, 'e crie a sua senha.');
+    else {
+      linhas.push('Se este e-mail for uma conta Google (Gmail, escola ou empresa),', 'carregue em «Continuar com Google».', '');
+      linhas.push('Caso contrário, carregue em «Primeiro acesso»,', `escreva o e-mail ${f.email}`, 'e crie a sua senha.');
+    }
     linhas.push('', 'Ricardo Carvalho');
     return linhas.join('\n');
   }
@@ -215,7 +218,7 @@ window.PortalAcessos = (() => {
     const estado = {
       criada: 'O formando já criou a sua senha (não é visível). Se a esqueceu, reponha o primeiro acesso ou gere uma senha.',
       definida: 'Senha dada por si. Pode enviá-la ao formando com a mensagem abaixo.',
-      pendente: 'Ainda não criou conta. Envie-lhe esta mensagem para fazer o primeiro acesso.',
+      pendente: 'Ainda não entrou. Envie-lhe esta mensagem: entra com a conta Google ou cria a senha no primeiro acesso.',
     }[conta || (senha ? 'definida' : 'pendente')];
     $('#cred-estado').textContent = estado;
     const mostraMsg = conta !== 'criada';

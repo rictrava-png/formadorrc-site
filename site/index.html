@@ -27,6 +27,11 @@
       <span class="etiqueta"><i data-lucide="graduation-cap"></i>Portal de formação</span>
       <h1>Bem-vindo à sua <span>formação.</span></h1>
       <p class="lead" id="lead-entrada">Aqui encontra as apresentações, as fichas online e os manuais da sua formação. Entre com o seu e-mail e a sua senha.</p>
+      <div class="entrar-google" id="formador-google" hidden>
+        <div id="google-entrar" data-cliente="553656701843-cvfceaq5ipr60gi6kgddb8ofmn8nc139.apps.googleusercontent.com"></div>
+        <p class="entrar-google__nota">Para e-mails Gmail ou da escola/empresa no Google. Não precisa de criar senha.</p>
+        <div class="divisor"><span>ou com e-mail e senha</span></div>
+      </div>
       <div class="modos" role="tablist" aria-label="Entrar ou criar conta">
         <button type="button" class="modo" role="tab" id="modo-entrar" aria-selected="true">Entrar</button>
         <button type="button" class="modo" role="tab" id="modo-registar" aria-selected="false">Primeiro acesso</button>
@@ -39,11 +44,7 @@
         <button class="btn btn--acento" type="submit" id="entrar"><i data-lucide="log-in"></i><span id="entrar-texto">Entrar</span></button>
       </form>
       <p class="aviso" id="erro-login" role="alert" hidden></p>
-      <div class="formador-google" id="formador-google" hidden>
-        <span>Formador?</span>
-        <div id="google-entrar" data-cliente="553656701843-cvfceaq5ipr60gi6kgddb8ofmn8nc139.apps.googleusercontent.com"></div>
-      </div>
-      <p class="ajuda" id="ajuda-entrada">Primeira vez? Carregue em «Primeiro acesso» e crie a sua senha com o e-mail que deu ao formador. Esqueceu-se da senha? Peça ao formador para a repor.</p>
+      <p class="ajuda" id="ajuda-entrada">Primeira vez sem conta Google? Carregue em «Primeiro acesso» e crie a sua senha com o e-mail que deu ao formador. Esqueceu-se da senha? Peça ao formador para a repor.</p>
     </div>
     <div class="mosaico" aria-hidden="true">
       <div class="mosaico__item" style="--area:#1D4ED8"><i data-lucide="monitor"></i></div>
@@ -88,7 +89,7 @@
   <section class="seccao" id="como"><div class="envolve">
     <div class="seccao__cab"><h2>Como funciona</h2><p>Antes, durante e depois de cada sessão.</p></div>
     <div class="passos">
-      <div class="passo"><div class="passo__icone"><i data-lucide="log-in"></i></div><h3>Criar a conta</h3><p>Na primeira vez, use «Primeiro acesso» com o e-mail que deu ao formador e escolha a sua senha. Fica com sessão iniciada neste dispositivo.</p></div>
+      <div class="passo"><div class="passo__icone"><i data-lucide="log-in"></i></div><h3>Entrar</h3><p>Com a conta Google, num clique, ou na primeira vez em «Primeiro acesso» com o e-mail que deu ao formador. Fica com sessão iniciada neste dispositivo.</p></div>
       <div class="passo"><div class="passo__icone"><i data-lucide="presentation"></i></div><h3>Rever a apresentação</h3><p>Abra a apresentação da sessão no computador ou no telemóvel e avance com as setas.</p></div>
       <div class="passo"><div class="passo__icone"><i data-lucide="clipboard-check"></i></div><h3>Fazer a ficha online</h3><p>Responda à ficha da sessão no browser e mantenha-a aberta até terminar.</p></div>
       <div class="passo"><div class="passo__icone"><i data-lucide="file-down"></i></div><h3>Descarregar os materiais</h3><p>Guarde o PDF de cada sessão e o manual da formação para estudar quando quiser.</p></div>
@@ -97,7 +98,7 @@
 </main>
 <footer class="rodape"><div class="envolve">
   <span><strong data-formador>Ricardo Carvalho</strong> · Formador certificado</span>
-  <span>© <span id="ano">2026</span> · Materiais de apoio às sessões de formação</span>
+  <span>© <span id="ano">2026</span> · Materiais de apoio às sessões de formação · <a href="/privacidade.html">Privacidade</a></span>
 </div></footer>
 </body>
 </html>

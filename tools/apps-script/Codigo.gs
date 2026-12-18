@@ -401,6 +401,7 @@ function doPost(e) {
 
   if (p.acao === 'verificar') {
     if (!f || !ativo_(f.v)) return saida({ ok: false });
+    if (p.marcar) f.folha.getRange(f.linha, 7).setValue(new Date()); // entrada com Google
     return saida(respostaFormando_(f.v));
   }
 

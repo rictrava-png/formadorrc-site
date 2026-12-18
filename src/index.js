@@ -88,7 +88,7 @@ async function revalidar(env, s, forcar = false) {
   }
 }
 
-/* ------------------------------------------------------------ Google (só formador) */
+/* ------------------------------------------------------------ Entrar com Google (e-mails autorizados na Sheet) */
 
 let chavesGoogle = null; // { exp, keys }
 
@@ -186,10 +186,10 @@ export default {
       try { email = await validarTokenGoogle(corpo.credential, cat.google_client_id); } catch { email = null; }
       if (!email) return json({ ok: false, erro: 'Não foi possível confirmar a conta Google.' }, 401);
       let r;
-      try { r = await perguntarSheets(env, { acao: 'verificar', email }); }
+      try { r = await perguntarSheets(env, { acao: 'verificar', email, marcar: true }); }
       catch { return json({ ok: false, erro: 'Não foi possível validar o acesso. Tente daqui a pouco.' }, 502); }
-      if (!r.ok || r.perfil !== 'Formador') {
-        return json({ ok: false, erro: 'O acesso com Google é só para o formador. Entre com o e-mail e a senha.' }, 403);
+      if (!r.ok) {
+        return json({ ok: false, erro: `A conta ${email} não está autorizada. Peça ao formador para registar este e-mail.` }, 403);
       }
       const { cookie } = await novaSessao(env, r);
       return json({ ok: true }, 200, { 'set-cookie': cookie });
