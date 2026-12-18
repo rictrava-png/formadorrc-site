@@ -94,8 +94,8 @@
           } catch { mostrarEntrada('Sem ligação ao servidor. Tente outra vez.'); }
         },
       });
+      $('#formador-google').hidden = false; // primeiro visível, para o botão ocupar a largura do formulário
       google.accounts.id.renderButton(el, { theme: 'outline', size: 'large', shape: 'pill', text: 'continue_with', logo_alignment: 'center', locale: 'pt-PT', width: Math.min(400, Math.max(240, el.clientWidth || 320)) });
-      $('#formador-google').hidden = false;
     };
     if (window.google?.accounts?.id) { iniciar(); return; }
     const sc = document.createElement('script');
