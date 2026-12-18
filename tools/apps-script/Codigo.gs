@@ -364,6 +364,7 @@ function doPost(e) {
     try {
       const r = fn(p);
       SpreadsheetApp.flush();
+      if (r.ok && p.acao !== 'admin_dados') r.dados = adminDados_(); // poupa um segundo pedido ao site
       return saida(r);
     } finally {
       tranca.releaseLock();

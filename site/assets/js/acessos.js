@@ -171,7 +171,7 @@ window.PortalAcessos = (() => {
       if (!ucs.length && !dados.turma) throw new Error('Escolha pelo menos uma formação (ou uma turma).');
       const r = await pedir('admin_guardar_formando', dados);
       $('#dlg-formando').close();
-      D = await pedir('admin_dados');
+      D = r.dados || await pedir('admin_dados');
       desenhar();
       const pessoaF = { nome: dados.nome.trim(), email: dados.email.trim().toLowerCase() };
       if (!editarEmail || r.senha) mostrarCredenciais(pessoaF, r.senha, r.conta);
@@ -186,9 +186,9 @@ window.PortalAcessos = (() => {
   async function mudarAtivo(email, input) {
     input.disabled = true;
     try {
-      await pedir('admin_ativo', { email, ativo: input.checked });
-      const f = D.formandos.find((x) => x.email === email);
-      if (f) f.ativo = input.checked;
+      const r = await pedir('admin_ativo', { email, ativo: input.checked });
+      if (r.dados) D = r.dados;
+      else { const f = D.formandos.find((x) => x.email === email); if (f) f.ativo = input.checked; }
       desenhar();
       aviso(input.checked ? 'Acesso ativado.' : 'Acesso desativado. Sai do portal em 10 minutos, no máximo.');
     } catch (e) {
@@ -243,7 +243,7 @@ window.PortalAcessos = (() => {
     try {
       const r = await pedir('admin_senha', { email: credAtual.email, [tipo]: true });
       mostrarCredenciais(credAtual, r.senha, r.conta);
-      D = await pedir('admin_dados');
+      D = r.dados || await pedir('admin_dados');
       desenhar();
       aviso(tipo === 'nova' ? 'Nova senha gravada. A anterior deixou de funcionar.' : 'Senha apagada. O formando pode fazer de novo o primeiro acesso.');
     } catch (e) {
@@ -294,9 +294,9 @@ window.PortalAcessos = (() => {
     btn.disabled = true;
     try {
       const ucs = [...document.querySelectorAll('#dlg-turma-ucs input:checked')].map((i) => i.value);
-      await pedir('admin_guardar_turma', { original: editarTurma, nome: form.nome.value, ucs });
+      const r = await pedir('admin_guardar_turma', { original: editarTurma, nome: form.nome.value, ucs });
       $('#dlg-turma').close();
-      D = await pedir('admin_dados');
+      D = r.dados || await pedir('admin_dados');
       desenhar();
       aviso('Turma guardada.');
     } catch (e) {

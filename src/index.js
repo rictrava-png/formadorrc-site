@@ -74,8 +74,11 @@ async function perguntarSheets(env, dados) {
 }
 
 /** Confirma no Sheets se a sessão continua válida (ativo, turma, UC); devolve sessão atualizada ou null. */
-async function revalidar(env, s) {
-  if (agora() - s.t < REVALIDAR_APOS) return { sessao: s, cookie: null };
+// /api/eu (cada página aberta) confirma sempre com a Sheet, para as UC novas aparecerem logo;
+// os ficheiros (/m/…) usam a sessão guardada até 10 minutos.
+async function revalidar(env, s, forcar = false) {
+  const idade = agora() - s.t;
+  if (idade < (forcar ? 15 : REVALIDAR_APOS)) return { sessao: s, cookie: null };
   try {
     const r = await perguntarSheets(env, { acao: 'verificar', email: s.e });
     if (!r.ok) return null;
@@ -230,7 +233,7 @@ export default {
     if (!lida) {
       return caminho === '/api/eu' ? json({ ok: false }, 401) : Response.redirect(new URL('/', url), 302);
     }
-    const atual = await revalidar(env, lida);
+    const atual = await revalidar(env, lida, caminho === '/api/eu');
     if (!atual) {
       const sair = { 'set-cookie': cabecalhoCookie('', 0) };
       return caminho === '/api/eu'
