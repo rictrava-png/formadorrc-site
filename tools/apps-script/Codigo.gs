@@ -2,7 +2,9 @@
  * Portal Formação — Acessos (formadorrc.pt)
  *
  * Folhas:
- *   Formandos  — E-mail | Nome | Senha | Turma | Ativo | Perfil | Último acesso
+ *   Formandos  — E-mail | Nome | Senha | Turma | Ativo | Perfil | Último acesso | UC 1 | UC 2 | UC 3
+ *                (cada formando vê as UC da sua turma + as UC 1–3 da sua linha;
+ *                 a senha fica vazia até o formando fazer o «Primeiro acesso» no site)
  *   Turmas     — Turma | UC 1 | UC 2 | UC 3 | UC 4 | UC 5
  *   Formações  — lista das formações do site (atualizada pelo menu; não editar)
  *
@@ -18,6 +20,8 @@ const FOLHA_TURMAS = 'Turmas';
 const FOLHA_FORMACOES = 'Formações';
 const SITE = 'https://formadorrc.pt';
 const N_UC = 5;
+const N_UC_FORMANDO = 3; // colunas H, I, J da folha Formandos
+const CAB_FORMANDOS = ['E-mail', 'Nome', 'Senha', 'Turma', 'Ativo', 'Perfil', 'Último acesso', 'UC 1', 'UC 2', 'UC 3'];
 
 /* ------------------------------------------------------------ menu */
 
@@ -67,7 +71,8 @@ function prepararFolhas() {
 
   const forms = folha(FOLHA_FORMACOES, ['Formação', 'ID (não alterar)'], [460, 320]);
   const turmas = folha(FOLHA_TURMAS, ['Turma'].concat(Array.from({ length: N_UC }, (_, i) => 'UC ' + (i + 1))), [260, 300, 300, 300, 300, 300]);
-  const formandos = folha(FOLHA_FORMANDOS, ['E-mail', 'Nome', 'Senha', 'Turma', 'Ativo', 'Perfil', 'Último acesso'], [260, 220, 140, 260, 80, 110, 160]);
+  const formandos = folha(FOLHA_FORMANDOS, CAB_FORMANDOS, [260, 220, 140, 260, 80, 110, 160, 300, 300, 300]);
+  garantirColunas_();
 
   // Validações
   const lista = (valores) => SpreadsheetApp.newDataValidation().requireValueInList(valores, true).setAllowInvalid(false).build();
@@ -77,6 +82,8 @@ function prepararFolhas() {
     SpreadsheetApp.newDataValidation().requireValueInRange(turmas.getRange('A2:A'), true).setAllowInvalid(true).build());
   turmas.getRange(2, 2, turmas.getMaxRows() - 1, N_UC).setDataValidation(
     SpreadsheetApp.newDataValidation().requireValueInRange(forms.getRange('A2:A'), true).setAllowInvalid(false).build());
+  formandos.getRange(2, 8, formandos.getMaxRows() - 1, N_UC_FORMANDO).setDataValidation(
+    SpreadsheetApp.newDataValidation().requireValueInRange(forms.getRange('A2:A'), true).setAllowInvalid(false).build());
 
   // Exemplo: o próprio formador
   if (formandos.getLastRow() === 1) {
@@ -85,6 +92,45 @@ function prepararFolhas() {
   chave_();
   try { atualizarFormacoes(true); } catch (e) { /* o site pode ainda não ter a chave */ }
   SpreadsheetApp.getActive().toast('Folhas preparadas. Falta implementar como Aplicação Web.', 'Portal Formação', 8);
+}
+
+/** Acrescenta as colunas UC 1–3 à folha Formandos, se ainda não existirem (folhas antigas). */
+function garantirColunas_() {
+  const f = SpreadsheetApp.getActive().getSheetByName(FOLHA_FORMANDOS);
+  if (!f) return;
+  if (f.getMaxColumns() < CAB_FORMANDOS.length) f.insertColumnsAfter(f.getMaxColumns(), CAB_FORMANDOS.length - f.getMaxColumns());
+  const cab = f.getRange(1, 1, 1, CAB_FORMANDOS.length).getValues()[0];
+  if (String(cab[7]).trim() !== 'UC 1') {
+    f.getRange(1, 8, 1, N_UC_FORMANDO).setValues([CAB_FORMANDOS.slice(7)])
+      .setFontWeight('bold').setBackground('#0B3B4F').setFontColor('#FFFFFF');
+    const forms = SpreadsheetApp.getActive().getSheetByName(FOLHA_FORMACOES);
+    if (forms) {
+      f.getRange(2, 8, f.getMaxRows() - 1, N_UC_FORMANDO).setDataValidation(
+        SpreadsheetApp.newDataValidation().requireValueInRange(forms.getRange('A2:A'), true).setAllowInvalid(false).build());
+    }
+    for (let c = 8; c < 8 + N_UC_FORMANDO; c++) f.setColumnWidth(c, 300);
+  }
+}
+
+/* ------------------------------------------------------------ senhas */
+
+// Senhas criadas pelo formando no site guardam-se cifradas (h:sal:hash). As que o formador escreve na Sheet ficam em texto.
+function hashSenha_(senha, sal) {
+  const bytes = Utilities.computeHmacSha256Signature(String(senha), sal + ':' + chave_());
+  return 'h:' + sal + ':' + bytes.map((b) => ('0' + (b & 0xff).toString(16)).slice(-2)).join('');
+}
+
+function senhaConfere_(guardada, dada) {
+  const g = String(guardada || '');
+  if (!g || !dada) return false;
+  if (g.indexOf('h:') === 0) return hashSenha_(dada, g.split(':')[1]) === g;
+  return g === String(dada);
+}
+
+function estadoConta_(guardada) {
+  const g = String(guardada || '');
+  if (!g) return 'pendente';
+  return g.indexOf('h:') === 0 ? 'criada' : 'definida';
 }
 
 /** Vai buscar ao site a lista atual de formações (para os menus da folha Turmas). */
@@ -133,8 +179,18 @@ function respostaFormando_(v) {
     email: String(v[0]).trim().toLowerCase(),
     nome: String(v[1] || '').trim(),
     perfil: perfil,
-    ucs: perfil === 'Formador' ? [] : ucsDaTurma_(v[3]),
+    ucs: perfil === 'Formador' ? [] : ucsDoFormando_(v),
   };
+}
+
+function ucsPessoais_(v, mapa) {
+  const m = mapa || mapaFormacoes_();
+  return v.slice(7, 7 + N_UC_FORMANDO).map((e) => m.porEtiqueta[String(e).trim()]).filter(Boolean);
+}
+
+function ucsDoFormando_(v) {
+  const todas = ucsDaTurma_(v[3]).concat(ucsPessoais_(v));
+  return todas.filter((id, i) => todas.indexOf(id) === i);
 }
 
 const ativo_ = (v) => String(v[4] || '').trim().toLowerCase() === 'sim';
@@ -183,6 +239,8 @@ function adminDados_() {
       ativo: ativo_(l),
       perfil: String(l[5] || 'Formando').trim() === 'Formador' ? 'Formador' : 'Formando',
       ultimo: dataTexto_(l[6]),
+      conta: estadoConta_(l[2]),
+      ucs: ucsPessoais_(l, mapa),
     })),
     turmas: linhas_(FOLHA_TURMAS).filter((l) => String(l[0]).trim()).map((l) => ({
       nome: String(l[0]).trim(),
@@ -201,7 +259,14 @@ function adminGuardarFormando_(p) {
   const nome = String(p.nome || '').trim();
   const turma = String(p.turma || '').trim();
   const original = String(p.original || '').trim().toLowerCase();
-  let senha = String(p.senha || '').trim();
+  const senha = String(p.senha || '').trim();
+  const ids = Array.isArray(p.ucs) ? p.ucs : [];
+  if (ids.length > N_UC_FORMANDO) return { ok: false, erro: 'Cada formando pode ter no máximo ' + N_UC_FORMANDO + ' UC próprias (use uma turma para mais).' };
+  const mapa = mapaFormacoes_();
+  const etiquetas = ids.map((id) => mapa.porId[id]);
+  if (etiquetas.some((e) => !e)) return { ok: false, erro: 'Há uma formação desconhecida. Atualize a lista de formações.' };
+  while (etiquetas.length < N_UC_FORMANDO) etiquetas.push('');
+  garantirColunas_();
   if (!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(email)) return { ok: false, erro: 'E-mail inválido.' };
   if (!nome) return { ok: false, erro: 'Indique o nome.' };
   if (turma && !turmaExiste_(turma)) return { ok: false, erro: 'Essa turma não existe.' };
@@ -213,13 +278,13 @@ function adminGuardarFormando_(p) {
   if (alvo) {
     f.getRange(alvo.linha, 1, 1, 2).setValues([[email, nome]]);
     f.getRange(alvo.linha, 4).setValue(turma);
+    f.getRange(alvo.linha, 8, 1, N_UC_FORMANDO).setValues([etiquetas]);
     if (senha) escreverSenha_(f, alvo.linha, senha);
-    return { ok: true, senha: senha || null };
+    return { ok: true, senha: senha || null, conta: senha ? 'definida' : estadoConta_(alvo.v[2]) };
   }
-  if (!senha) senha = novaSenha_();
-  f.appendRow([email, nome, '', turma, 'Sim', 'Formando', '']);
-  escreverSenha_(f, f.getLastRow(), senha);
-  return { ok: true, senha: senha };
+  f.appendRow([email, nome, '', turma, 'Sim', 'Formando', ''].concat(etiquetas));
+  if (senha) escreverSenha_(f, f.getLastRow(), senha);
+  return { ok: true, senha: senha || null, conta: senha ? 'definida' : 'pendente' };
 }
 
 function adminAtivo_(p) {
@@ -237,9 +302,14 @@ function adminSenha_(p) {
   if (p.nova) {
     const senha = novaSenha_();
     escreverSenha_(alvo.folha, alvo.linha, senha);
-    return { ok: true, senha: senha };
+    return { ok: true, senha: senha, conta: 'definida' };
   }
-  return { ok: true, senha: String(alvo.v[2]) };
+  if (p.limpar) {
+    alvo.folha.getRange(alvo.linha, 3).setValue('');
+    return { ok: true, senha: null, conta: 'pendente' };
+  }
+  const conta = estadoConta_(alvo.v[2]);
+  return { ok: true, conta: conta, senha: conta === 'definida' ? String(alvo.v[2]) : null };
 }
 
 function adminGuardarTurma_(p) {
@@ -303,8 +373,26 @@ function doPost(e) {
   const email = String(p.email || '').trim().toLowerCase();
   const f = procurarFormando_(email);
 
+  if (p.acao === 'registar') {
+    if (!f || !ativo_(f.v)) return saida({ ok: false, erro: 'Este e-mail não está autorizado. Confirme com o formador qual o e-mail que ele registou.' });
+    if (String(f.v[2] || '').trim()) return saida({ ok: false, erro: 'Este e-mail já tem conta. Entre com a sua senha ou peça ao formador para a repor.' });
+    const senha = String(p.senha || '');
+    if (senha.length < 6) return saida({ ok: false, erro: 'A senha tem de ter pelo menos 6 caracteres.' });
+    const tranca = LockService.getScriptLock();
+    tranca.waitLock(10000);
+    try {
+      escreverSenha_(f.folha, f.linha, hashSenha_(senha, Utilities.getUuid().slice(0, 8)));
+      f.folha.getRange(f.linha, 7).setValue(new Date());
+      SpreadsheetApp.flush();
+    } finally {
+      tranca.releaseLock();
+    }
+    return saida(respostaFormando_(f.v));
+  }
+
   if (p.acao === 'login') {
-    if (!f || String(f.v[2]) !== String(p.senha) ) return saida({ ok: false, erro: 'E-mail ou senha incorretos.' });
+    if (f && !String(f.v[2] || '').trim() && ativo_(f.v)) return saida({ ok: false, erro: 'Ainda não criou a sua conta. Carregue em «Primeiro acesso».' });
+    if (!f || !senhaConfere_(f.v[2], p.senha)) return saida({ ok: false, erro: 'E-mail ou senha incorretos.' });
     if (!ativo_(f.v)) return saida({ ok: false, erro: 'O seu acesso não está ativo. Fale com o formador.' });
     f.folha.getRange(f.linha, 7).setValue(new Date());
     return saida(respostaFormando_(f.v));

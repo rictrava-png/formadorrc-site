@@ -157,6 +157,24 @@ export default {
       return json({ ok: true }, 200, { 'set-cookie': cookie });
     }
 
+    if (caminho === '/api/registar' && request.method === 'POST') {
+      let corpo;
+      try { corpo = await request.json(); } catch { return json({ ok: false, erro: 'Pedido inválido.' }, 400); }
+      const email = String(corpo.email || '').trim().toLowerCase();
+      const senha = String(corpo.senha || '');
+      if (!email || !senha) return json({ ok: false, erro: 'Indique o e-mail e a senha.' }, 400);
+      if (senha.length < 6) return json({ ok: false, erro: 'A senha tem de ter pelo menos 6 caracteres.' }, 400);
+      let r;
+      try { r = await perguntarSheets(env, { acao: 'registar', email, senha }); }
+      catch { return json({ ok: false, erro: 'Não foi possível criar a conta. Tente daqui a pouco.' }, 502); }
+      if (!r.ok) {
+        await new Promise((res) => setTimeout(res, 800));
+        return json({ ok: false, erro: r.erro || 'Não foi possível criar a conta.' }, 400);
+      }
+      const { cookie } = await novaSessao(env, r);
+      return json({ ok: true }, 200, { 'set-cookie': cookie });
+    }
+
     if (caminho === '/api/google' && request.method === 'POST') {
       let corpo;
       try { corpo = await request.json(); } catch { return json({ ok: false, erro: 'Pedido inválido.' }, 400); }

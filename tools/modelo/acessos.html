@@ -59,8 +59,9 @@
     <header class="modal__cab"><h2 id="dlg-formando-titulo">Novo formando</h2><button class="icone-btn" value="cancelar" formnovalidate aria-label="Fechar"><i data-lucide="x"></i></button></header>
     <label class="campo-f"><span>Nome</span><input name="nome" required autocomplete="off"></label>
     <label class="campo-f"><span>E-mail</span><input name="email" type="email" required autocomplete="off" inputmode="email"></label>
-    <label class="campo-f"><span>Turma</span><select name="turma" id="dlg-formando-turma"></select></label>
-    <label class="campo-f"><span>Senha</span><input name="senha" autocomplete="off" id="dlg-formando-senha"><small id="dlg-formando-ajuda">Deixe vazio para gerar uma senha automaticamente.</small></label>
+    <fieldset class="escolha-ucs"><legend>Formações que vê <small id="dlg-formando-conta"></small></legend><div id="dlg-formando-ucs" class="lista-ucs"></div></fieldset>
+    <label class="campo-f"><span>Turma <small>(opcional — junta as formações da turma)</small></span><select name="turma" id="dlg-formando-turma"></select></label>
+    <label class="campo-f"><span>Senha <small>(opcional)</small></span><input name="senha" autocomplete="off" id="dlg-formando-senha"><small id="dlg-formando-ajuda">Deixe vazio: o formando cria a senha em «Primeiro acesso».</small></label>
     <p class="aviso" id="dlg-formando-erro" hidden></p>
     <footer class="modal__rodape"><button class="btn btn--claro" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn--acento" value="guardar" id="dlg-formando-guardar"><i data-lucide="check"></i>Guardar</button></footer>
   </form>
@@ -70,7 +71,7 @@
   <form method="dialog" id="form-turma">
     <header class="modal__cab"><h2 id="dlg-turma-titulo">Nova turma</h2><button class="icone-btn" value="cancelar" formnovalidate aria-label="Fechar"><i data-lucide="x"></i></button></header>
     <label class="campo-f"><span>Nome da turma</span><input name="nome" required autocomplete="off" placeholder="Ex.: Groz-Beckert Excel jan 2027"></label>
-    <fieldset class="escolha-ucs"><legend>Formações que esta turma vê <small id="dlg-turma-conta"></small></legend><div id="dlg-turma-ucs"></div></fieldset>
+    <fieldset class="escolha-ucs"><legend>Formações que esta turma vê <small id="dlg-turma-conta"></small></legend><div id="dlg-turma-ucs" class="lista-ucs"></div></fieldset>
     <p class="aviso" id="dlg-turma-erro" hidden></p>
     <footer class="modal__rodape"><button class="btn btn--claro" value="cancelar" formnovalidate>Cancelar</button><button class="btn btn--acento" value="guardar" id="dlg-turma-guardar"><i data-lucide="check"></i>Guardar</button></footer>
   </form>
@@ -79,10 +80,12 @@
 <dialog class="modal" id="dlg-credenciais">
   <div>
     <header class="modal__cab"><h2>Acesso de <span id="cred-nome"></span></h2><button class="icone-btn" type="button" data-fechar aria-label="Fechar"><i data-lucide="x"></i></button></header>
+    <p class="cred-estado" id="cred-estado"></p>
     <pre class="credenciais" id="cred-texto"></pre>
     <p class="aviso" id="cred-erro" hidden></p>
     <footer class="modal__rodape">
-      <button class="btn btn--claro" type="button" id="cred-nova"><i data-lucide="refresh-cw"></i>Gerar nova senha</button>
+      <button class="btn btn--claro" type="button" id="cred-limpar"><i data-lucide="rotate-ccw"></i>Repor (novo primeiro acesso)</button>
+      <button class="btn btn--claro" type="button" id="cred-nova"><i data-lucide="refresh-cw"></i>Gerar senha</button>
       <button class="btn btn--acento" type="button" id="cred-copiar"><i data-lucide="copy"></i>Copiar mensagem</button>
     </footer>
   </div>

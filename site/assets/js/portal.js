@@ -117,12 +117,35 @@
       const s = $('#senha');
       s.type = s.type === 'password' ? 'text' : 'password';
     };
-    $('#form-login').onsubmit = async (ev) => {
+    const form = $('#form-login');
+    const modo = (m) => {
+      form.dataset.modo = m;
+      const reg = m === 'registar';
+      $('#modo-entrar').setAttribute('aria-selected', String(!reg));
+      $('#modo-registar').setAttribute('aria-selected', String(reg));
+      $('#campo-senha2').hidden = !reg;
+      $('#senha2').required = reg;
+      $('#senha').setAttribute('autocomplete', reg ? 'new-password' : 'current-password');
+      $('#senha').placeholder = reg ? 'Crie uma senha (mínimo 6 caracteres)' : 'Senha';
+      $('#entrar-texto').textContent = reg ? 'Criar conta e entrar' : 'Entrar';
+      $('#lead-entrada').textContent = reg
+        ? 'Use o e-mail que deu ao formador e escolha a sua senha. Só funciona com e-mails autorizados pelo formador.'
+        : 'Aqui encontra as apresentações, as fichas online e os manuais da sua formação. Entre com o seu e-mail e a sua senha.';
+      $('#erro-login').hidden = true;
+    };
+    $('#modo-entrar').onclick = () => modo('entrar');
+    $('#modo-registar').onclick = () => modo('registar');
+    form.onsubmit = async (ev) => {
       ev.preventDefault();
+      const reg = form.dataset.modo === 'registar';
+      if (reg) {
+        if ($('#senha').value.length < 6) { mostrarEntrada('A senha tem de ter pelo menos 6 caracteres.'); return; }
+        if ($('#senha').value !== $('#senha2').value) { mostrarEntrada('As duas senhas não são iguais.'); return; }
+      }
       const btn = $('#entrar');
       btn.disabled = true;
       try {
-        const r = await fetch('/api/login', {
+        const r = await fetch(reg ? '/api/registar' : '/api/login', {
           method: 'POST', credentials: 'same-origin', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ email: $('#email').value, senha: $('#senha').value }),
         });

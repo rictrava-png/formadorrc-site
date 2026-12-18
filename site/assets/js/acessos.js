@@ -7,6 +7,8 @@ window.PortalAcessos = (() => {
   const iniciais = (nome) => String(nome).trim().split(/\s+/).filter(Boolean).map((p) => p[0]).slice(0, 2).join('').toUpperCase() || '?';
   const icones = () => window.lucide?.createIcons();
   const MAX_UC = 5;
+  const MAX_UC_FORMANDO = 3;
+  const ESTADOS = { criada: ['Conta criada', 'chip--ok'], definida: ['Senha dada pelo formador', 'chip--ok'], pendente: ['Ainda não criou conta', 'chip--pendente'] };
   const SITE = location.origin;
 
   let D = { formandos: [], turmas: [], formacoes: [] };
@@ -54,7 +56,7 @@ window.PortalAcessos = (() => {
   function pessoa(f) {
     const formador = f.perfil === 'Formador';
     const info = [
-      f.turma ? esc(f.turma) : (formador ? 'Vê todas as formações' : 'Sem turma'),
+      formador ? 'Vê todas as formações' : (f.turma ? `turma ${esc(f.turma)}` : 'sem turma'),
       f.ultimo ? `último acesso ${esc(f.ultimo)}` : 'ainda não entrou',
     ].join(' · ');
     return `
@@ -64,6 +66,10 @@ window.PortalAcessos = (() => {
           <strong>${esc(f.nome || f.email)}${formador ? ' <span class="selo">Formador</span>' : ''}</strong>
           <span class="pessoa__email">${esc(f.email)}</span>
           <small>${info}</small>
+          ${formador ? '' : `<div class="pessoa__chips">
+            <span class="chip ${ESTADOS[f.conta]?.[1] || ''}">${esc(ESTADOS[f.conta]?.[0] || '')}</span>
+            ${(f.ucs || []).map((id) => `<span class="chip">${esc(etiqueta(id))}</span>`).join('')}
+          </div>`}
         </div>
         <div class="pessoa__acoes">
           ${formador ? '' : `<label class="interruptor"><input type="checkbox" data-acao="ativo"${f.ativo ? ' checked' : ''}><span aria-hidden="true"></span><em>${f.ativo ? 'Ativo' : 'Inativo'}</em></label>`}
@@ -138,10 +144,21 @@ window.PortalAcessos = (() => {
     form.nome.value = f?.nome || '';
     form.email.value = f?.email || '';
     opcoesTurma($('#dlg-formando-turma'), f ? f.turma : $('#ac-filtro-turma').value, 'Sem turma');
-    $('#dlg-formando-ajuda').textContent = f ? 'Deixe vazio para manter a senha atual.' : 'Deixe vazio para gerar uma senha automaticamente.';
+    $('#dlg-formando-ucs').innerHTML = D.formacoes.map((x) => `
+      <label class="opcao-uc"><input type="checkbox" value="${esc(x.id)}"${f?.ucs?.includes(x.id) ? ' checked' : ''}><span>${esc(x.etiqueta)}</span></label>`).join('');
+    contarUcsFormando();
+    $('#dlg-formando-ajuda').textContent = f
+      ? 'Deixe vazio para manter a senha atual.'
+      : 'Deixe vazio: o formando cria a senha em «Primeiro acesso».';
     $('#dlg-formando-erro').hidden = true;
     $('#dlg-formando').showModal();
     icones();
+  }
+
+  function contarUcsFormando() {
+    const marcadas = [...document.querySelectorAll('#dlg-formando-ucs input:checked')];
+    $('#dlg-formando-conta').textContent = `(${marcadas.length} de ${MAX_UC_FORMANDO})`;
+    document.querySelectorAll('#dlg-formando-ucs input').forEach((i) => { i.disabled = !i.checked && marcadas.length >= MAX_UC_FORMANDO; });
   }
 
   async function guardarFormando() {
@@ -149,12 +166,15 @@ window.PortalAcessos = (() => {
     const btn = $('#dlg-formando-guardar');
     btn.disabled = true;
     try {
-      const dados = { original: editarEmail, nome: form.nome.value, email: form.email.value, turma: form.turma.value, senha: form.senha.value };
+      const ucs = [...document.querySelectorAll('#dlg-formando-ucs input:checked')].map((i) => i.value);
+      const dados = { original: editarEmail, nome: form.nome.value, email: form.email.value, turma: form.turma.value, senha: form.senha.value, ucs };
+      if (!ucs.length && !dados.turma) throw new Error('Escolha pelo menos uma formação (ou uma turma).');
       const r = await pedir('admin_guardar_formando', dados);
       $('#dlg-formando').close();
       D = await pedir('admin_dados');
       desenhar();
-      if (r.senha) mostrarCredenciais({ nome: dados.nome.trim(), email: dados.email.trim().toLowerCase() }, r.senha);
+      const pessoaF = { nome: dados.nome.trim(), email: dados.email.trim().toLowerCase() };
+      if (!editarEmail || r.senha) mostrarCredenciais(pessoaF, r.senha, r.conta);
       else aviso('Formando guardado.');
     } catch (e) {
       const erro = $('#dlg-formando-erro');
@@ -181,23 +201,28 @@ window.PortalAcessos = (() => {
   /* ------------------------------------------------------------ credenciais */
 
   function mensagem(f, senha) {
-    return [
-      `Olá ${f.nome.split(' ')[0] || ''},`,
-      '',
-      'Os materiais da formação estão no portal:',
-      SITE.replace(/^https?:\/\//, ''),
-      '',
-      `E-mail: ${f.email}`,
-      `Senha: ${senha}`,
-      '',
-      'Ricardo Carvalho',
-    ].join('\n');
+    const site = SITE.replace(/^https?:\/\//, '');
+    const linhas = [`Olá ${f.nome.split(' ')[0] || ''},`, '', `Os materiais da formação estão no portal ${site}`, ''];
+    if (senha) linhas.push(`E-mail: ${f.email}`, `Senha: ${senha}`);
+    else linhas.push('Na primeira vez, carregue em «Primeiro acesso»,', `escreva o e-mail ${f.email}`, 'e crie a sua senha.');
+    linhas.push('', 'Ricardo Carvalho');
+    return linhas.join('\n');
   }
 
-  function mostrarCredenciais(f, senha) {
-    credAtual = { ...f, senha };
+  function mostrarCredenciais(f, senha, conta) {
+    credAtual = { ...f, senha, conta };
     $('#cred-nome').textContent = f.nome || f.email;
-    $('#cred-texto').textContent = mensagem(f, senha);
+    const estado = {
+      criada: 'O formando já criou a sua senha (não é visível). Se a esqueceu, reponha o primeiro acesso ou gere uma senha.',
+      definida: 'Senha dada por si. Pode enviá-la ao formando com a mensagem abaixo.',
+      pendente: 'Ainda não criou conta. Envie-lhe esta mensagem para fazer o primeiro acesso.',
+    }[conta || (senha ? 'definida' : 'pendente')];
+    $('#cred-estado').textContent = estado;
+    const mostraMsg = conta !== 'criada';
+    $('#cred-texto').hidden = !mostraMsg;
+    $('#cred-copiar').hidden = !mostraMsg;
+    if (mostraMsg) $('#cred-texto').textContent = mensagem(f, senha);
+    $('#cred-limpar').hidden = conta === 'pendente';
     $('#cred-erro').hidden = true;
     const dlg = $('#dlg-credenciais');
     if (!dlg.open) dlg.showModal();
@@ -207,18 +232,20 @@ window.PortalAcessos = (() => {
   async function abrirSenha(f) {
     try {
       const r = await pedir('admin_senha', { email: f.email });
-      mostrarCredenciais(f, r.senha);
+      mostrarCredenciais(f, r.senha, r.conta);
     } catch (e) { aviso(e.message); }
   }
 
-  async function novaSenha() {
+  async function mudarSenha(tipo) {
     if (!credAtual) return;
-    const btn = $('#cred-nova');
+    const btn = tipo === 'nova' ? $('#cred-nova') : $('#cred-limpar');
     btn.disabled = true;
     try {
-      const r = await pedir('admin_senha', { email: credAtual.email, nova: true });
-      mostrarCredenciais(credAtual, r.senha);
-      aviso('Nova senha gravada. A anterior deixou de funcionar.');
+      const r = await pedir('admin_senha', { email: credAtual.email, [tipo]: true });
+      mostrarCredenciais(credAtual, r.senha, r.conta);
+      D = await pedir('admin_dados');
+      desenhar();
+      aviso(tipo === 'nova' ? 'Nova senha gravada. A anterior deixou de funcionar.' : 'Senha apagada. O formando pode fazer de novo o primeiro acesso.');
     } catch (e) {
       $('#cred-erro').textContent = e.message;
       $('#cred-erro').hidden = false;
@@ -326,7 +353,9 @@ window.PortalAcessos = (() => {
     });
     $('#dlg-turma-ucs').addEventListener('change', contarUcs);
     $('#cred-copiar').onclick = copiar;
-    $('#cred-nova').onclick = novaSenha;
+    $('#cred-nova').onclick = () => mudarSenha('nova');
+    $('#cred-limpar').onclick = () => mudarSenha('limpar');
+    $('#dlg-formando-ucs').addEventListener('change', contarUcsFormando);
     document.querySelector('#dlg-credenciais [data-fechar]').onclick = () => $('#dlg-credenciais').close();
   }
 
